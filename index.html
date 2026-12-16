@@ -362,11 +362,239 @@
   .page-footer a:hover {
     text-decoration: underline;
   }
+
+  /* Catalog Group / Filter / Sort Bar */
+  .catalog-bar {
+    padding: 14px 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .catalog-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .catalog-group-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .catalog-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-right: 4px;
+  }
+  .seg-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 3px;
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .seg-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s;
+    white-space: nowrap;
+  }
+  .seg-btn:hover {
+    color: var(--text);
+    background: var(--card-2);
+  }
+  .seg-btn.active {
+    background: var(--cyan-soft);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .filter-chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--canvas-bg);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11.8px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.14s;
+    white-space: nowrap;
+  }
+  .filter-chip:hover {
+    border-color: var(--cyan);
+    color: var(--text);
+  }
+  .filter-chip.active {
+    background: var(--chip-soft, var(--cyan-soft));
+    border-color: var(--chip-accent, var(--cyan));
+    color: var(--chip-accent, var(--cyan));
+  }
+  .chip-count {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    opacity: 0.85;
+  }
+  .sort-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sort-select {
+    background: var(--canvas-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+  }
+  .sort-select:focus { border-color: var(--cyan); }
+  .catalog-count {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Domain / Type Section Containers */
+  #catalogRoot {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+  .domain-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--sec-accent, var(--cyan));
+    border-radius: 13px;
+    box-shadow: var(--shadow);
+  }
+  .section-head-left {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+  .section-num {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 9px;
+    background: var(--sec-soft, var(--cyan-soft));
+    border: 1px solid var(--sec-accent, var(--cyan));
+    color: var(--sec-accent, var(--cyan));
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 800;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .section-en {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  .section-flow {
+    margin: 3px 0 0;
+    font-size: 12.2px;
+    color: var(--text-muted);
+  }
+  .section-count {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 11px;
+    border-radius: 99px;
+    background: var(--sec-soft, var(--cyan-soft));
+    color: var(--sec-accent, var(--cyan));
+    border: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+
+  /* Card Kicker (Order # + Type Chip) */
+  .sim-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: -4px;
+  }
+  .sim-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent, var(--cyan));
+    letter-spacing: 0.03em;
+  }
+  .sim-type-chip {
+    font-family: var(--mono);
+    font-size: 10.4px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+
 </style>
 </head>
 <body>
 <div class="shell">
-
   <!-- HEADER -->
   <header class="hero">
     <div class="brand">
@@ -393,818 +621,916 @@
 
   <!-- META STRIP -->
   <div class="meta-strip">
-    <span class="meta-pill"><span class="meta-dot"></span>시뮬레이터 11종</span>
+    <span class="meta-pill"><span class="meta-dot"></span>시뮬레이터 11종 · 4대 영역 · 5대 유형</span>
     <span class="meta-pill">3GPP TR 38.811 / 38.821 · ITU-R P.526/676/681/838/618/531 · 2체 케플러 모델</span>
     <span class="meta-pill">Zero-Dependency 단일 HTML · 오프라인 실행</span>
     <span class="meta-pill">CSV / PNG 내보내기 · 다크/라이트 테마</span>
   </div>
 
-  <!-- SIMULATOR SHOWCASE CARDS -->
-  <main class="sim-grid">
+  <!-- GROUPING, FILTERING & SORTING CONTROLS -->
+  <section class="catalog-bar" aria-label="시뮬레이터 영역·유형별 그룹 및 정렬">
+    <div class="catalog-row">
+      <div class="catalog-group-wrap">
+        <span class="catalog-label">그룹 기준</span>
+        <div class="seg-group" id="groupModeBtns" role="group" aria-label="그룹 기준 선택">
+          <button class="seg-btn active" data-group="domain" type="button">영역별 그룹 (4)</button>
+          <button class="seg-btn" data-group="type" type="button">유형별 그룹 (5)</button>
+          <button class="seg-btn" data-group="flat" type="button">전체 평면 보기</button>
+        </div>
+      </div>
+      <div class="sort-wrap">
+        <span class="catalog-label">정렬</span>
+        <select class="sort-select" id="sortSelect" aria-label="정렬 기준">
+          <option value="curriculum" selected>학습 순서 (기초 → 시스템)</option>
+          <option value="title">이름순 (가나다 / ABC)</option>
+          <option value="file">파일명순 (A → Z)</option>
+        </select>
+        <span class="catalog-count" id="visibleCount">11 / 11종</span>
+      </div>
+    </div>
 
-    <!-- Card 1: LEO RTT Visualizer -->
-    <a class="sim-card" href="./leo-rtt-visualizer.html" style="--accent: var(--cyan); --badge-bg: var(--cyan-soft); --badge-bd: rgba(56,189,248,0.38);">
-      <div class="sim-preview">
-        <span class="sim-badge">PROPAGATION · RTT</span>
-        <span class="sim-file">leo-rtt-visualizer.html</span>
-        <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <radialGradient id="rttGlow" cx="50%" cy="62%" r="55%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
-              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="earthGrad1" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
-              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.03"/>
-            </linearGradient>
-          </defs>
-          <rect width="520" height="196" fill="url(#rttGlow)"/>
-          <!-- Earth arc -->
-          <path d="M40 196 Q260 128 480 196 Z" fill="url(#earthGrad1)"/>
-          <path d="M40 196 Q260 128 480 196" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.6" stroke-dasharray="4 4"/>
-          <!-- Orbit arc -->
-          <path d="M55 112 Q260 18 465 112" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"/>
-          <!-- Satellite motion delta-s -->
-          <path d="M185 68 Q258 55 325 68" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
-          <!-- DL & UL rays -->
-          <line x1="185" y1="68" x2="260" y2="162" stroke="#38bdf8" stroke-width="2.2"/>
-          <line x1="260" y1="162" x2="325" y2="68" stroke="#fb923c" stroke-width="2.2"/>
-          <!-- Nodes -->
-          <circle cx="185" cy="68" r="5.5" fill="#38bdf8"/>
-          <circle cx="325" cy="68" r="5.5" fill="#fb923c"/>
-          <circle cx="260" cy="162" r="5" fill="#facc15"/>
-          <!-- Labels -->
-          <text x="150" y="56" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">S₀ (DL 송신)</text>
-          <text x="308" y="56" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">S₂ (UL 수신)</text>
-          <text x="234" y="47" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">Δs = v·RTT</text>
-          <text x="172" y="128" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">t_DL</text>
-          <text x="306" y="128" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">t_UL</text>
-          <text x="235" y="182" fill="var(--text)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">UE (지상국)</text>
-        </svg>
+    <div class="catalog-row">
+      <div class="catalog-group-wrap" id="domainFilters">
+        <span class="catalog-label">영역 필터</span>
+        <button class="filter-chip active" data-domain-filter="all" type="button">전체 <span class="chip-count">11</span></button>
+        <button class="filter-chip" data-domain-filter="orbit" style="--chip-accent:var(--amber);--chip-soft:var(--amber-soft);" type="button">01 궤도·위성군 <span class="chip-count">3</span></button>
+        <button class="filter-chip" data-domain-filter="channel" style="--chip-accent:var(--cyan);--chip-soft:var(--cyan-soft);" type="button">02 전자기·전파·채널 <span class="chip-count">4</span></button>
+        <button class="filter-chip" data-domain-filter="rf" style="--chip-accent:var(--emerald);--chip-soft:var(--emerald-soft);" type="button">03 RF·링크·다중빔 <span class="chip-count">2</span></button>
+        <button class="filter-chip" data-domain-filter="network" style="--chip-accent:var(--violet);--chip-soft:var(--violet-soft);" type="button">04 NTN PHY·광ISL <span class="chip-count">2</span></button>
       </div>
-      <div class="sim-body">
-        <h2>LEO 위성 왕복 전파(RTT) · 시공간 교차 시뮬레이터</h2>
-        <p>
-          이동하는 LEO 위성과 지상 단말 간의 Downlink(S₀→UE) 및 Uplink(UE→S₂) 신호 교차점(Rendezvous)을 Newton-Raphson으로 정밀 해석하여, RTT·UL/DL 시간 비대칭·앙각 변화량(Δθ)·위성 이동거리(Δs)를 3D 곡면과 2D 차트로 시각화합니다.
-        </p>
-        <div class="tag-row">
-          <span class="tag">3D 고도×앙각 곡면</span>
-          <span class="tag">3D·1:1 시공간 교차도</span>
-          <span class="tag">t_UL − t_DL 정밀해</span>
-          <span class="tag">상승/하강 앙각 스윕</span>
-          <span class="tag">오프-제니스 θ_max</span>
-        </div>
-        <div class="sim-footer">
-          <span class="sim-params">h: 200–2000 km · θ₀: 0–90° · T_proc</span>
-          <span class="sim-cta">시뮬레이터 열기 →</span>
-        </div>
-      </div>
-    </a>
 
-    <!-- Card 2: LEO Off-Orbit Cell Doppler Visualizer -->
-    <a class="sim-card" href="./leo-doppler-visualizer.html" style="--accent: var(--amber); --badge-bg: var(--amber-soft); --badge-bd: rgba(251,146,60,0.38);">
-      <div class="sim-preview">
-        <span class="sim-badge">DOPPLER · OFF-ORBIT CELL</span>
-        <span class="sim-file">leo-doppler-visualizer.html</span>
-        <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <radialGradient id="dopGlow" cx="55%" cy="55%" r="55%">
-              <stop offset="0%" stop-color="#fb923c" stop-opacity="0.16"/>
-              <stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="cellResGrad" x1="0" y1="0" x2="1" y2="0.6">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.88"/>
-              <stop offset="50%" stop-color="#334155" stop-opacity="0.72"/>
-              <stop offset="100%" stop-color="#fb923c" stop-opacity="0.92"/>
-            </linearGradient>
-          </defs>
-          <rect width="520" height="196" fill="url(#dopGlow)"/>
-          <!-- Ground track -->
-          <path d="M35 128 Q260 112 485 162" stroke="#38bdf8" stroke-opacity="0.72" stroke-width="1.8" stroke-dasharray="5 4"/>
-          <!-- Orbit arc -->
-          <path d="M45 64 Q260 22 475 96" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"/>
-          <!-- Off-orbit arc -->
-          <path d="M236 123 Q272 138 308 150" stroke="#a78bfa" stroke-width="2.2"/>
-          <!-- Off-orbit tilted residual Doppler cell disk -->
-          <ellipse cx="322" cy="153" rx="52" ry="24" transform="rotate(-10 322 153)" fill="url(#cellResGrad)" stroke="#f8fafc" stroke-opacity="0.85" stroke-width="1.6"/>
-          <!-- Zero iso-Doppler line inside cell -->
-          <line x1="336" y1="130" x2="308" y2="176" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 2.5"/>
-          <!-- Gradient arrow inside cell -->
-          <line x1="322" y1="153" x2="356" y2="160" stroke="#facc15" stroke-width="2.2" stroke-linecap="round"/>
-          <polygon points="360,161 352,156 353,164" fill="#facc15"/>
-          <!-- Satellite & LOS rays -->
-          <line x1="175" y1="47" x2="322" y2="153" stroke="#38bdf8" stroke-width="2"/>
-          <line x1="175" y1="47" x2="274" y2="156" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1.2"/>
-          <line x1="175" y1="47" x2="370" y2="149" stroke="#fb923c" stroke-opacity="0.32" stroke-width="1.2"/>
-          <circle cx="175" cy="47" r="5.5" fill="#facc15"/>
-          <circle cx="322" cy="153" r="3.6" fill="#ffffff" stroke="#a78bfa" stroke-width="1.8"/>
-          <!-- Labels -->
-          <text x="188" y="42" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">SAT · f_D(C, t)</text>
-          <text x="206" y="149" fill="var(--violet)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">y_off (β)</text>
-          <text x="382" y="156" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">+f_res</text>
-          <text x="236" y="176" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">−f_res</text>
-          <text x="48" y="146" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10.5">Ground Track</text>
-        </svg>
+      <div class="catalog-group-wrap" id="typeFilters">
+        <span class="catalog-label">유형 필터</span>
+        <button class="filter-chip active" data-type-filter="all" type="button">전체 유형</button>
+        <button class="filter-chip" data-type-filter="orbit3d" type="button">3D 궤도·기하 <span class="chip-count">3</span></button>
+        <button class="filter-chip" data-type-filter="wave" type="button">파동·채널 물리 <span class="chip-count">2</span></button>
+        <button class="filter-chip" data-type-filter="spatiotemporal" type="button">시공간 전파 기하 <span class="chip-count">2</span></button>
+        <button class="filter-chip" data-type-filter="system" type="button">링크·시스템 분석 <span class="chip-count">2</span></button>
+        <button class="filter-chip" data-type-filter="protocol" type="button">PHY·네트워크 <span class="chip-count">2</span></button>
       </div>
-      <div class="sim-body">
-        <h2>LEO 위성 오프-오빗 셀 도플러 · 잔여 도플러 시공간 시뮬레이터</h2>
-        <p>
-          위성 고도와 궤도면 외(Off-Orbit Plane) 셀 중심 위치가 주어졌을 때, 셀 중심 도플러 편이·도플러 변화율과 셀 전역 잔여 도플러(Residual Doppler)의 공간 기울기 회전(ψ_∇)을 3D 궤도/곡면, 2D 셀 히트맵, 시간×공간 호브묄러 맵으로 시각화합니다.
-        </p>
-        <div class="tag-row">
-          <span class="tag">3D 궤도·잔여 곡면</span>
-          <span class="tag">2D 셀 등도플러선</span>
-          <span class="tag">u/v·방위각·Off-Orbit 맵</span>
-          <span class="tag">기울기 회전 ψ_∇(t)</span>
-          <span class="tag">★UE 인터랙티브 배치</span>
-        </div>
-        <div class="sim-footer">
-          <span class="sim-params">h: 200–2000 km · y_off · D_cell · f_c</span>
-          <span class="sim-cta">시뮬레이터 열기 →</span>
-        </div>
-      </div>
-    </a>
+    </div>
+  </section>
 
-    <!-- Card 3: Orbital Maneuver & SatCom Link Simulator -->
-    <a class="sim-card" href="./orbital-maneuver-simulator.html" style="--accent: var(--emerald); --badge-bg: var(--emerald-soft); --badge-bd: rgba(52,211,153,0.38);">
-      <div class="sim-preview">
-        <span class="sim-badge">ORBIT · MANEUVER</span>
-        <span class="sim-file">orbital-maneuver-simulator.html</span>
-        <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <radialGradient id="orbGlow" cx="44%" cy="54%" r="55%">
-              <stop offset="0%" stop-color="#34d399" stop-opacity="0.16"/>
-              <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
-            </radialGradient>
-            <radialGradient id="earthOrbGrad" cx="38%" cy="38%" r="65%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72"/>
-              <stop offset="100%" stop-color="#0f2757" stop-opacity="0.92"/>
-            </radialGradient>
-          </defs>
-          <rect width="520" height="196" fill="url(#orbGlow)"/>
-          <!-- Final outer orbit -->
-          <ellipse cx="222" cy="108" rx="166" ry="70" stroke="#34d399" stroke-opacity="0.82" stroke-width="1.9"/>
-          <!-- Initial inner orbit -->
-          <ellipse cx="222" cy="108" rx="68" ry="34" stroke="#38bdf8" stroke-opacity="0.85" stroke-width="1.8" stroke-dasharray="4 3"/>
-          <!-- Hohmann transfer half-ellipse -->
-          <path d="M154 108 C154 44 388 38 388 108" stroke="#fb923c" stroke-width="2.6" stroke-linecap="round"/>
-          <!-- Earth -->
-          <circle cx="222" cy="108" r="26" fill="url(#earthOrbGrad)" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.4"/>
-          <!-- SatCom beam cone from transfer sat -->
-          <path d="M276 58 L206 94 L238 94 Z" fill="#34d399" fill-opacity="0.22"/>
-          <line x1="276" y1="58" x2="222" y2="90" stroke="#34d399" stroke-width="1.3" stroke-dasharray="3 2.5"/>
-          <!-- Burn 1 & Burn 2 nodes + dv vectors -->
-          <circle cx="154" cy="108" r="5.5" fill="#facc15"/>
-          <line x1="154" y1="108" x2="154" y2="74" stroke="#facc15" stroke-width="2.2" stroke-linecap="round"/>
-          <polygon points="154,68 149,77 159,77" fill="#facc15"/>
-          <circle cx="388" cy="108" r="5.5" fill="#facc15"/>
-          <line x1="388" y1="108" x2="388" y2="142" stroke="#facc15" stroke-width="2.2" stroke-linecap="round"/>
-          <polygon points="388,148 383,139 393,139" fill="#facc15"/>
-          <!-- Moving spacecraft on transfer -->
-          <circle cx="276" cy="58" r="5" fill="#ffffff" stroke="#fb923c" stroke-width="2.2"/>
-          <!-- Labels -->
-          <text x="106" y="75" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">Δv₁</text>
-          <text x="398" y="142" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">Δv₂</text>
-          <text x="288" y="54" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">Transfer · T_H</text>
-          <text x="342" y="176" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">Final Orbit (r₂)</text>
-          <text x="58" y="150" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">Initial (r₁)</text>
-        </svg>
-      </div>
-      <div class="sim-body">
-        <h2>궤도 기동(Orbital Maneuver) · SatCom 링크 연계 시뮬레이터</h2>
-        <p>
-          호만·쌍타원 천이, 궤도면 복합 변경(최적 α*), 동일궤도 위상 랑데부, 자유 멀티번 Δv 노드를 3D ECI 지구·2D 궤도면·호도그래프·지상궤적으로 해석하고 기동 전/후 RTT·도플러·커버리지·FSPL 통신 링크 영향을 비교합니다.
-        </p>
-        <div class="tag-row">
-          <span class="tag">호만·쌍타원(11.94/15.58)</span>
-          <span class="tag">복합 궤도면 최적 α*</span>
-          <span class="tag">위상 랑데부(Chaser/Target)</span>
-          <span class="tag">자유 멀티번 VNB Δv</span>
-          <span class="tag">SatCom RTT·f_D·FSPL</span>
+  <!-- GROUPED SIMULATOR SHOWCASE -->
+  <main id="catalogRoot">
+    <section class="domain-section" data-section-id="orbit" style="--sec-accent: var(--amber); --sec-soft: var(--amber-soft);">
+      <div class="section-head">
+        <div class="section-head-left">
+          <span class="section-num">01</span>
+          <div>
+            <h2>궤도 동역학 & 위성군 <span class="section-en">Orbital Mechanics & Constellations</span></h2>
+            <p class="section-flow">케플러 6요소·좌표변환·J₂/일식 → 궤도 기동·천이(Δv) → 다중 셸 위성군·Revisit·ISL</p>
+          </div>
         </div>
-        <div class="sim-footer">
-          <span class="sim-params">5 Maneuver Modes · 3D/2D · SatCom Link</span>
-          <span class="sim-cta">시뮬레이터 열기 →</span>
-        </div>
+        <span class="section-count">3종</span>
       </div>
-    </a>
+      <div class="sim-grid">
+      <a class="sim-card" data-order="1" data-domain="orbit" data-type="orbit3d" data-type-label="3D 궤도·기하" data-title="6대 케플러 궤도요소(COE)·좌표계·J2 섭동·이클립스" data-file="kepler-coe-perturbations-simulator.html" href="./kepler-coe-perturbations-simulator.html" style="--accent: var(--amber); --badge-bg: var(--amber-soft); --badge-bd: rgba(251,146,60,0.42);">
+            <div class="sim-preview">
+              <span class="sim-badge">COE · FRAMES · J₂ · ECLIPSE</span>
+              <span class="sim-file">kepler-coe-perturbations-simulator.html</span>
+              <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="coeGlow" cx="38%" cy="54%" r="58%">
+                    <stop offset="0%" stop-color="#fb923c" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="umbraGrad10" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#fb7185" stop-opacity="0.34"/>
+                    <stop offset="100%" stop-color="#fb7185" stop-opacity="0.03"/>
+                  </linearGradient>
+                  <radialGradient id="earthCoeGrad" cx="32%" cy="40%" r="65%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.88"/>
+                    <stop offset="65%" stop-color="#14366b" stop-opacity="0.96"/>
+                    <stop offset="100%" stop-color="#071022" stop-opacity="0.98"/>
+                  </radialGradient>
+                </defs>
+                <rect width="520" height="196" fill="url(#coeGlow)"/>
+                <!-- Conical Umbra Shadow extending right from Earth -->
+                <polygon points="184,74 306,82 306,126 184,134" fill="url(#umbraGrad10)"/>
+                <line x1="184" y1="74" x2="306" y2="82" stroke="#fb7185" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 3"/>
+                <line x1="184" y1="134" x2="306" y2="126" stroke="#fb7185" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 3"/>
+                <!-- Equatorial Reference Plane -->
+                <ellipse cx="184" cy="104" rx="116" ry="34" fill="#38bdf8" fill-opacity="0.06" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="4 3"/>
+                <!-- Ghost initial orbit (J2 precessed comparison) -->
+                <ellipse cx="184" cy="104" rx="112" ry="52" transform="rotate(-18 184 104)" stroke="#94a3b8" stroke-opacity="0.36" stroke-width="1.3" stroke-dasharray="4 4"/>
+                <!-- Active inclined eccentric orbit -->
+                <ellipse cx="184" cy="104" rx="112" ry="52" transform="rotate(-30 184 104)" stroke="#38bdf8" stroke-width="2.2"/>
+                <!-- Eclipse highlighted segment on orbit -->
+                <path d="M276 62 A112 52 -30 0 1 285 96" stroke="#fb7185" stroke-width="3.2" stroke-linecap="round"/>
+                <!-- Line of Nodes -->
+                <line x1="88" y1="126" x2="280" y2="82" stroke="#34d399" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <!-- Earth Sphere -->
+                <circle cx="184" cy="104" r="30" fill="url(#earthCoeGrad)" stroke="#38bdf8" stroke-opacity="0.72" stroke-width="1.4"/>
+                <!-- Orbit normal h vector & i arc -->
+                <line x1="184" y1="104" x2="184" y2="48" stroke="#94a3b8" stroke-opacity="0.65" stroke-width="1.2"/>
+                <line x1="184" y1="104" x2="156" y2="54" stroke="#a78bfa" stroke-width="1.9"/>
+                <path d="M184 68 A36 36 0 0 0 166 73" stroke="#a78bfa" stroke-width="1.8" fill="none"/>
+                <!-- Perigee vector & Satellite -->
+                <line x1="184" y1="104" x2="112" y2="146" stroke="#fb7185" stroke-width="1.5"/>
+                <circle cx="112" cy="146" r="4" fill="#fb7185"/>
+                <circle cx="242" cy="88" r="4.2" fill="#34d399"/>
+                <circle cx="222" cy="54" r="5.5" fill="#facc15" stroke="#ffffff" stroke-width="1.5"/>
+                <!-- Sun indicator on left -->
+                <circle cx="52" cy="104" r="7.5" fill="#facc15"/>
+                <line x1="65" y1="104" x2="108" y2="104" stroke="#facc15" stroke-width="1.6"/>
+                <polygon points="113,104 105,100 105,108" fill="#facc15"/>
+                <!-- Right Side Mini Analemma & J2 Panel -->
+                <rect x="334" y="48" width="160" height="118" rx="9" fill="#0f172a" fill-opacity="0.62" stroke="#334a78" stroke-width="1.3"/>
+                <text x="346" y="64" fill="var(--text-muted)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">보조원 · Analemma · J₂</text>
+                <!-- Mini Figure-8 Analemma -->
+                <path d="M376 112 C360 96 364 78 376 78 C388 78 392 96 376 112 C356 128 360 152 376 152 C392 152 396 128 376 112 Z" stroke="#38bdf8" stroke-width="1.9" fill="none"/>
+                <circle cx="376" cy="112" r="3.4" fill="#facc15"/>
+                <!-- Mini J2 Ω̇ & ω̇ curves -->
+                <line x1="414" y1="114" x2="484" y2="114" stroke="#64748b" stroke-width="1"/>
+                <path d="M414 142 Q449 114 484 86" stroke="#34d399" stroke-width="1.8" fill="none"/>
+                <path d="M414 82 Q449 142 484 82" stroke="#fb7185" stroke-width="1.7" fill="none"/>
+                <circle cx="432" cy="114" r="2.8" fill="#facc15"/>
+                <text x="414" y="156" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="8.8" font-weight="700">63.4° · SSO</text>
+                <!-- Labels -->
+                <text x="38" y="88" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">☉ 태양</text>
+                <text x="134" y="54" fill="var(--violet)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">h · i</text>
+                <text x="234" y="54" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">SAT (ν)</text>
+                <text x="249" y="86" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">☊ Ω</text>
+                <text x="256" y="122" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">Umbra</text>
+                <text x="40" y="182" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">a·e·i·Ω·ω·ν · ECI↔ECEF↔SEZ · J₂ · Drag · SoC</text>
+              </svg>
+            </div>
+            <div class="sim-body">
+              <div class="sim-kicker"><span class="sim-num">#01</span><span class="sim-type-chip">3D 궤도·기하</span></div>
+              <h2>6대 케플러 궤도요소(COE) · 좌표계 변환 &amp; J₂ 섭동·이클립스 시뮬레이터</h2>
+              <p>
+                케플러 6요소(a, e, i, Ω, ω, ν)·보조원·면적속도 일정, ECI↔ECEF↔SEZ(Az/El) 좌표 변환과 GEO 8자 Analemma, 그리고 365일 J₂ 세차(SSO·63.435° 동결궤도)·대기항력 고도붕괴·원뿔 그림자(Umbra/Penumbra)·배터리 SoC·GEO Station-Keeping을 통합 시각화합니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">3D COE·보조원(M/E/ν)</span>
+                <span class="tag">ECI↔ECEF↔SEZ·하늘도</span>
+                <span class="tag">GEO 8자 Analemma</span>
+                <span class="tag">J₂ SSO·63.4° 동결·항력</span>
+                <span class="tag">Umbra/Penumbra·SoC·SK</span>
+              </div>
+              <div class="sim-footer">
+                <span class="sim-params">10 Presets · Short/365d · 3D/5-Tab/6-Charts</span>
+                <span class="sim-cta">시뮬레이터 열기 →</span>
+              </div>
+            </div>
+          </a>
 
-    <!-- Card 4: Constellation & Multi-Orbit Simulator -->
-    <a class="sim-card" href="./constellation-orbit-simulator.html" style="--accent: var(--violet); --badge-bg: var(--violet-soft); --badge-bd: rgba(167,139,250,0.40);">
-      <div class="sim-preview">
-        <span class="sim-badge">CONSTELLATION · ISL · REVISIT</span>
-        <span class="sim-file">constellation-orbit-simulator.html</span>
-        <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <radialGradient id="constGlow" cx="50%" cy="52%" r="55%">
-              <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.18"/>
-              <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
-            </radialGradient>
-            <radialGradient id="earthConstGrad" cx="38%" cy="38%" r="65%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.78"/>
-              <stop offset="100%" stop-color="#0f2757" stop-opacity="0.94"/>
-            </radialGradient>
-          </defs>
-          <rect width="520" height="196" fill="url(#constGlow)"/>
-          <!-- Multi-shell Walker & HEO ellipses -->
-          <ellipse cx="260" cy="102" rx="146" ry="52" transform="rotate(-24 260 102)" stroke="#38bdf8" stroke-opacity="0.72" stroke-width="1.6"/>
-          <ellipse cx="260" cy="102" rx="146" ry="52" transform="rotate(24 260 102)" stroke="#a78bfa" stroke-opacity="0.78" stroke-width="1.6"/>
-          <ellipse cx="260" cy="102" rx="112" ry="68" transform="rotate(80 260 102)" stroke="#34d399" stroke-opacity="0.62" stroke-width="1.4" stroke-dasharray="4 3"/>
-          <!-- Earth -->
-          <circle cx="260" cy="102" r="30" fill="url(#earthConstGrad)" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.4"/>
-          <!-- ISL Min & Max LoS Links -->
-          <line x1="158" y1="74" x2="218" y2="54" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="4 3"/>
-          <line x1="158" y1="74" x2="366" y2="68" stroke="#34d399" stroke-width="2.0" stroke-dasharray="6 4"/>
-          <line x1="218" y1="54" x2="266" y2="86" stroke="#facc15" stroke-width="1.8"/>
-          <!-- Satellites -->
-          <circle cx="158" cy="74" r="5" fill="#38bdf8" stroke="#080d1a" stroke-width="1.2"/>
-          <circle cx="218" cy="54" r="5.2" fill="#a78bfa" stroke="#facc15" stroke-width="1.5"/>
-          <circle cx="366" cy="68" r="5" fill="#34d399" stroke="#080d1a" stroke-width="1.2"/>
-          <circle cx="332" cy="144" r="4.5" fill="#38bdf8"/>
-          <circle cx="192" cy="146" r="4.5" fill="#a78bfa"/>
-          <circle cx="266" cy="86" r="3.6" fill="#facc15"/>
-          <!-- Labels -->
-          <text x="128" y="54" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">d_min (ISL)</text>
-          <text x="278" y="49" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">d_LoS,max</text>
-          <text x="378" y="72" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">Walker Δ/★</text>
-          <text x="276" y="102" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">★ GS (θ_min)</text>
-          <text x="44" y="176" fill="var(--violet)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">LEO · MEO · GEO · HEO · SSO</text>
-          <text x="348" y="176" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">Revisit · CDF · Heatmap</text>
-        </svg>
-      </div>
-      <div class="sim-body">
-        <h2>위성궤도 · 위성군(Constellation) 통합 시뮬레이터</h2>
-        <p>
-          LEO·MEO·GEO·HEO(몰니야/툰드라)·SSO·Walker Delta/Star 및 다층 복합 위성군을 자유 구성하고, 최소 앙각 기준 재방문 시간(Revisit 분포·CDF), 가시시간, 위성간 최단·평균·가시 최장거리(ISL LoS)와 전지구 커버리지를 3D·2D로 분석합니다.
-        </p>
-        <div class="tag-row">
-          <span class="tag">LEO/MEO/GEO/HEO/SSO</span>
-          <span class="tag">Walker Δ·★ &amp; 다층셸</span>
-          <span class="tag">Revisit 분포·CDF</span>
-          <span class="tag">최소앙각 가시시간·하늘도</span>
-          <span class="tag">ISL 최단·평균·가시최장</span>
-        </div>
-        <div class="sim-footer">
-          <span class="sim-params">11 Presets · Multi-Shell · J₂ · 3D/2D/Matrix</span>
-          <span class="sim-cta">시뮬레이터 열기 →</span>
-        </div>
-      </div>
-    </a>
+      <a class="sim-card" data-order="2" data-domain="orbit" data-type="orbit3d" data-type-label="3D 궤도·기하" data-title="궤도 기동(Orbital Maneuver)·SatCom 링크 연계" data-file="orbital-maneuver-simulator.html" href="./orbital-maneuver-simulator.html" style="--accent: var(--emerald); --badge-bg: var(--emerald-soft); --badge-bd: rgba(52,211,153,0.38);">
+            <div class="sim-preview">
+              <span class="sim-badge">ORBIT · MANEUVER</span>
+              <span class="sim-file">orbital-maneuver-simulator.html</span>
+              <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="orbGlow" cx="44%" cy="54%" r="55%">
+                    <stop offset="0%" stop-color="#34d399" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+                  </radialGradient>
+                  <radialGradient id="earthOrbGrad" cx="38%" cy="38%" r="65%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72"/>
+                    <stop offset="100%" stop-color="#0f2757" stop-opacity="0.92"/>
+                  </radialGradient>
+                </defs>
+                <rect width="520" height="196" fill="url(#orbGlow)"/>
+                <!-- Final outer orbit -->
+                <ellipse cx="222" cy="108" rx="166" ry="70" stroke="#34d399" stroke-opacity="0.82" stroke-width="1.9"/>
+                <!-- Initial inner orbit -->
+                <ellipse cx="222" cy="108" rx="68" ry="34" stroke="#38bdf8" stroke-opacity="0.85" stroke-width="1.8" stroke-dasharray="4 3"/>
+                <!-- Hohmann transfer half-ellipse -->
+                <path d="M154 108 C154 44 388 38 388 108" stroke="#fb923c" stroke-width="2.6" stroke-linecap="round"/>
+                <!-- Earth -->
+                <circle cx="222" cy="108" r="26" fill="url(#earthOrbGrad)" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.4"/>
+                <!-- SatCom beam cone from transfer sat -->
+                <path d="M276 58 L206 94 L238 94 Z" fill="#34d399" fill-opacity="0.22"/>
+                <line x1="276" y1="58" x2="222" y2="90" stroke="#34d399" stroke-width="1.3" stroke-dasharray="3 2.5"/>
+                <!-- Burn 1 & Burn 2 nodes + dv vectors -->
+                <circle cx="154" cy="108" r="5.5" fill="#facc15"/>
+                <line x1="154" y1="108" x2="154" y2="74" stroke="#facc15" stroke-width="2.2" stroke-linecap="round"/>
+                <polygon points="154,68 149,77 159,77" fill="#facc15"/>
+                <circle cx="388" cy="108" r="5.5" fill="#facc15"/>
+                <line x1="388" y1="108" x2="388" y2="142" stroke="#facc15" stroke-width="2.2" stroke-linecap="round"/>
+                <polygon points="388,148 383,139 393,139" fill="#facc15"/>
+                <!-- Moving spacecraft on transfer -->
+                <circle cx="276" cy="58" r="5" fill="#ffffff" stroke="#fb923c" stroke-width="2.2"/>
+                <!-- Labels -->
+                <text x="106" y="75" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">Δv₁</text>
+                <text x="398" y="142" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">Δv₂</text>
+                <text x="288" y="54" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">Transfer · T_H</text>
+                <text x="342" y="176" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">Final Orbit (r₂)</text>
+                <text x="58" y="150" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">Initial (r₁)</text>
+              </svg>
+            </div>
+            <div class="sim-body">
+              <div class="sim-kicker"><span class="sim-num">#02</span><span class="sim-type-chip">3D 궤도·기하</span></div>
+              <h2>궤도 기동(Orbital Maneuver) · SatCom 링크 연계 시뮬레이터</h2>
+              <p>
+                호만·쌍타원 천이, 궤도면 복합 변경(최적 α*), 동일궤도 위상 랑데부, 자유 멀티번 Δv 노드를 3D ECI 지구·2D 궤도면·호도그래프·지상궤적으로 해석하고 기동 전/후 RTT·도플러·커버리지·FSPL 통신 링크 영향을 비교합니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">호만·쌍타원(11.94/15.58)</span>
+                <span class="tag">복합 궤도면 최적 α*</span>
+                <span class="tag">위상 랑데부(Chaser/Target)</span>
+                <span class="tag">자유 멀티번 VNB Δv</span>
+                <span class="tag">SatCom RTT·f_D·FSPL</span>
+              </div>
+              <div class="sim-footer">
+                <span class="sim-params">5 Maneuver Modes · 3D/2D · SatCom Link</span>
+                <span class="sim-cta">시뮬레이터 열기 →</span>
+              </div>
+            </div>
+          </a>
 
-    <!-- Card 5: RF Noise (G/T, Friis) & End-to-End Link Budget Waterfall Simulator -->
-    <a class="sim-card" href="./rf-link-budget-simulator.html" style="--accent: var(--rose); --badge-bg: rgba(251,113,133,0.16); --badge-bd: rgba(251,113,133,0.40);">
-      <div class="sim-preview">
-        <span class="sim-badge">RF NOISE · G/T · LINK BUDGET</span>
-        <span class="sim-file">rf-link-budget-simulator.html</span>
-        <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <radialGradient id="rfGlow" cx="50%" cy="50%" r="58%">
-              <stop offset="0%" stop-color="#fb7185" stop-opacity="0.16"/>
-              <stop offset="100%" stop-color="#fb7185" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="520" height="196" fill="url(#rfGlow)"/>
-          <!-- Waterfall Grid Baseline & Noise Floor -->
-          <line x1="36" y1="154" x2="314" y2="154" stroke="#facc15" stroke-width="1.6" stroke-dasharray="5 3.5"/>
-          <rect x="36" y="154" width="278" height="22" fill="#facc15" fill-opacity="0.09"/>
-          <!-- Waterfall Bars: EIRP -> -FSPL -> -Rain -> +Grx -> C_ant -->
-          <rect x="48" y="60" width="32" height="54" rx="3.5" fill="#fb923c" fill-opacity="0.28" stroke="#fb923c" stroke-width="1.8"/>
-          <line x1="80" y1="60" x2="98" y2="60" stroke="#94a3b8" stroke-opacity="0.55" stroke-dasharray="2.5 2"/>
-          <rect x="98" y="60" width="32" height="64" rx="3.5" fill="#fb7185" fill-opacity="0.26" stroke="#fb7185" stroke-width="1.8"/>
-          <line x1="130" y1="124" x2="148" y2="124" stroke="#94a3b8" stroke-opacity="0.55" stroke-dasharray="2.5 2"/>
-          <rect x="148" y="124" width="32" height="22" rx="3.5" fill="#fb7185" fill-opacity="0.40" stroke="#fb7185" stroke-width="1.8"/>
-          <line x1="180" y1="146" x2="198" y2="146" stroke="#94a3b8" stroke-opacity="0.55" stroke-dasharray="2.5 2"/>
-          <rect x="198" y="110" width="32" height="36" rx="3.5" fill="#34d399" fill-opacity="0.26" stroke="#34d399" stroke-width="1.8"/>
-          <line x1="230" y1="110" x2="248" y2="110" stroke="#94a3b8" stroke-opacity="0.55" stroke-dasharray="2.5 2"/>
-          <rect x="248" y="110" width="32" height="44" rx="3.5" fill="#38bdf8" fill-opacity="0.28" stroke="#38bdf8" stroke-width="1.8"/>
-          <!-- Margin bracket -->
-          <line x1="290" y1="110" x2="290" y2="154" stroke="#34d399" stroke-width="2.2"/>
-          <line x1="286" y1="110" x2="294" y2="110" stroke="#34d399" stroke-width="1.8"/>
-          <line x1="286" y1="154" x2="294" y2="154" stroke="#34d399" stroke-width="1.8"/>
-          <!-- Right Side: RF Friis Chain Mini Schematic -->
-          <rect x="332" y="54" width="160" height="108" rx="9" fill="#0f172a" fill-opacity="0.55" stroke="#334a78" stroke-width="1.3"/>
-          <rect x="344" y="74" width="36" height="24" rx="4" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="1.4"/>
-          <rect x="394" y="74" width="38" height="24" rx="4" fill="#34d399" fill-opacity="0.24" stroke="#34d399" stroke-width="1.5"/>
-          <rect x="446" y="74" width="34" height="24" rx="4" fill="#fb923c" fill-opacity="0.22" stroke="#fb923c" stroke-width="1.4"/>
-          <line x1="380" y1="86" x2="394" y2="86" stroke="#94a3b8" stroke-width="1.4"/>
-          <line x1="432" y1="86" x2="446" y2="86" stroke="#94a3b8" stroke-width="1.4"/>
-          <!-- Stacked T_sys bar inside schematic -->
-          <rect x="344" y="116" width="46" height="12" rx="2" fill="#38bdf8"/>
-          <rect x="390" y="116" width="54" height="12" rx="1" fill="#34d399"/>
-          <rect x="444" y="116" width="26" height="12" rx="1" fill="#fb923c"/>
-          <rect x="470" y="116" width="10" height="12" rx="2" fill="#a78bfa"/>
-          <!-- Labels -->
-          <text x="50" y="53" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">EIRP</text>
-          <text x="97" y="53" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">−FSPL</text>
-          <text x="148" y="118" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">−Rain</text>
-          <text x="200" y="104" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">+G_rx</text>
-          <text x="250" y="104" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">C_ant</text>
-          <text x="296" y="136" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">C/N</text>
-          <text x="46" y="170" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">N = k_B · T_sys · B (Noise Floor)</text>
-          <text x="352" y="90" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">Ant</text>
-          <text x="403" y="90" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">LNA</text>
-          <text x="453" y="90" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="9" font-weight="700">IFL</text>
-          <text x="344" y="67" fill="var(--text-muted)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">Friis Cascade · G/T</text>
-          <text x="344" y="147" fill="var(--violet)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">T_sys = T_A + T₁ + T₂/g₁</text>
-        </svg>
+      <a class="sim-card" data-order="3" data-domain="orbit" data-type="orbit3d" data-type-label="3D 궤도·기하" data-title="위성궤도·위성군(Constellation) 통합 시뮬레이터" data-file="constellation-orbit-simulator.html" href="./constellation-orbit-simulator.html" style="--accent: var(--violet); --badge-bg: var(--violet-soft); --badge-bd: rgba(167,139,250,0.40);">
+            <div class="sim-preview">
+              <span class="sim-badge">CONSTELLATION · ISL · REVISIT</span>
+              <span class="sim-file">constellation-orbit-simulator.html</span>
+              <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="constGlow" cx="50%" cy="52%" r="55%">
+                    <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.18"/>
+                    <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+                  </radialGradient>
+                  <radialGradient id="earthConstGrad" cx="38%" cy="38%" r="65%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.78"/>
+                    <stop offset="100%" stop-color="#0f2757" stop-opacity="0.94"/>
+                  </radialGradient>
+                </defs>
+                <rect width="520" height="196" fill="url(#constGlow)"/>
+                <!-- Multi-shell Walker & HEO ellipses -->
+                <ellipse cx="260" cy="102" rx="146" ry="52" transform="rotate(-24 260 102)" stroke="#38bdf8" stroke-opacity="0.72" stroke-width="1.6"/>
+                <ellipse cx="260" cy="102" rx="146" ry="52" transform="rotate(24 260 102)" stroke="#a78bfa" stroke-opacity="0.78" stroke-width="1.6"/>
+                <ellipse cx="260" cy="102" rx="112" ry="68" transform="rotate(80 260 102)" stroke="#34d399" stroke-opacity="0.62" stroke-width="1.4" stroke-dasharray="4 3"/>
+                <!-- Earth -->
+                <circle cx="260" cy="102" r="30" fill="url(#earthConstGrad)" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.4"/>
+                <!-- ISL Min & Max LoS Links -->
+                <line x1="158" y1="74" x2="218" y2="54" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="4 3"/>
+                <line x1="158" y1="74" x2="366" y2="68" stroke="#34d399" stroke-width="2.0" stroke-dasharray="6 4"/>
+                <line x1="218" y1="54" x2="266" y2="86" stroke="#facc15" stroke-width="1.8"/>
+                <!-- Satellites -->
+                <circle cx="158" cy="74" r="5" fill="#38bdf8" stroke="#080d1a" stroke-width="1.2"/>
+                <circle cx="218" cy="54" r="5.2" fill="#a78bfa" stroke="#facc15" stroke-width="1.5"/>
+                <circle cx="366" cy="68" r="5" fill="#34d399" stroke="#080d1a" stroke-width="1.2"/>
+                <circle cx="332" cy="144" r="4.5" fill="#38bdf8"/>
+                <circle cx="192" cy="146" r="4.5" fill="#a78bfa"/>
+                <circle cx="266" cy="86" r="3.6" fill="#facc15"/>
+                <!-- Labels -->
+                <text x="128" y="54" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">d_min (ISL)</text>
+                <text x="278" y="49" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">d_LoS,max</text>
+                <text x="378" y="72" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">Walker Δ/★</text>
+                <text x="276" y="102" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">★ GS (θ_min)</text>
+                <text x="44" y="176" fill="var(--violet)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">LEO · MEO · GEO · HEO · SSO</text>
+                <text x="348" y="176" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">Revisit · CDF · Heatmap</text>
+              </svg>
+            </div>
+            <div class="sim-body">
+              <div class="sim-kicker"><span class="sim-num">#03</span><span class="sim-type-chip">3D 궤도·기하</span></div>
+              <h2>위성궤도 · 위성군(Constellation) 통합 시뮬레이터</h2>
+              <p>
+                LEO·MEO·GEO·HEO(몰니야/툰드라)·SSO·Walker Delta/Star 및 다층 복합 위성군을 자유 구성하고, 최소 앙각 기준 재방문 시간(Revisit 분포·CDF), 가시시간, 위성간 최단·평균·가시 최장거리(ISL LoS)와 전지구 커버리지를 3D·2D로 분석합니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">LEO/MEO/GEO/HEO/SSO</span>
+                <span class="tag">Walker Δ·★ &amp; 다층셸</span>
+                <span class="tag">Revisit 분포·CDF</span>
+                <span class="tag">최소앙각 가시시간·하늘도</span>
+                <span class="tag">ISL 최단·평균·가시최장</span>
+              </div>
+              <div class="sim-footer">
+                <span class="sim-params">11 Presets · Multi-Shell · J₂ · 3D/2D/Matrix</span>
+                <span class="sim-cta">시뮬레이터 열기 →</span>
+              </div>
+            </div>
+          </a>
       </div>
-      <div class="sim-body">
-        <h2>RF 잡음(G/T · Friis) · 엔드-투-엔드 링크 버짓 워터폴 시뮬레이터</h2>
-        <p>
-          수신 프론트엔드(안테나·급전선·LNA·케이블·믹서) 블록 순서를 드래그로 바꾸며 Friis 등가 잡음온도(T_sys)·G/T 변화를 체감하고, EIRP→FSPL·대기·이중 강우 페널티→잡음 바닥 전력 워터폴과 Bent-Pipe vs OBP·DVB-S2X ACM을 통합 분석합니다.
-        </p>
-        <div class="tag-row">
-          <span class="tag">드래그 Friis RF 체인</span>
-          <span class="tag">이중 강우 페널티(T_sky↑)</span>
-          <span class="tag">전력·C/N₀ 워터폴</span>
-          <span class="tag">Bent-Pipe vs OBP</span>
-          <span class="tag">Shannon · DVB-S2X ACM</span>
-        </div>
-        <div class="sim-footer">
-          <span class="sim-params">6 Mission · 5 RF Presets · ITU-R P.676/838</span>
-          <span class="sim-cta">시뮬레이터 열기 →</span>
-        </div>
-      </div>
-    </a>
+    </section>
 
-    <!-- Card 6: Optical ISL Routing, PAA & Transcontinental Latency Race -->
-    <a class="sim-card" href="./optical-isl-routing-simulator.html" style="--accent: var(--gold); --badge-bg: rgba(250,204,21,0.16); --badge-bd: rgba(250,204,21,0.42);">
-      <div class="sim-preview">
-        <span class="sim-badge">OPTICAL ISL · PAA · RACE</span>
-        <span class="sim-file">optical-isl-routing-simulator.html</span>
-        <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <radialGradient id="islGlow" cx="50%" cy="56%" r="58%">
-              <stop offset="0%" stop-color="#34d399" stop-opacity="0.16"/>
-              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="earthIslGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
-              <stop offset="100%" stop-color="#0f2757" stop-opacity="0.06"/>
-            </linearGradient>
-          </defs>
-          <rect width="520" height="196" fill="url(#islGlow)"/>
-          <!-- Curved Earth Horizon -->
-          <path d="M24 196 Q260 118 496 196 Z" fill="url(#earthIslGrad)"/>
-          <path d="M24 196 Q260 118 496 196" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1.5"/>
-          <!-- Subsea Fiber Cable Path (0.681c) -->
-          <path d="M88 164 Q180 144 260 148 T432 164" stroke="#fb923c" stroke-width="2.4" stroke-dasharray="6 4"/>
-          <circle cx="242" cy="147" r="5" fill="#fb923c" stroke="#ffffff" stroke-width="1.5"/>
-          <!-- Background +Grid mesh -->
-          <line x1="120" y1="74" x2="188" y2="54" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.1"/>
-          <line x1="188" y1="54" x2="262" y2="70" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.1"/>
-          <line x1="262" y1="70" x2="342" y2="52" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.1"/>
-          <line x1="342" y1="52" x2="404" y2="76" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.1"/>
-          <!-- Active Dijkstra 1550 nm Optical ISL Path -->
-          <line x1="88" y1="164" x2="132" y2="86" stroke="#facc15" stroke-width="2" stroke-dasharray="3.5 2.5"/>
-          <line x1="132" y1="86" x2="210" y2="62" stroke="#38bdf8" stroke-width="2.8"/>
-          <line x1="210" y1="62" x2="306" y2="60" stroke="#34d399" stroke-width="2.8"/>
-          <line x1="306" y1="60" x2="388" y2="86" stroke="#38bdf8" stroke-width="2.8"/>
-          <line x1="388" y1="86" x2="432" y2="164" stroke="#facc15" stroke-width="2" stroke-dasharray="3.5 2.5"/>
-          <!-- PAA Lead Angle hint on middle hop -->
-          <line x1="210" y1="62" x2="306" y2="48" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="3 2"/>
-          <!-- Racing Laser Photon -->
-          <circle cx="352" cy="74" r="5.5" fill="#ffffff" stroke="#38bdf8" stroke-width="2.2"/>
-          <!-- Satellites & Cities -->
-          <circle cx="132" cy="86" r="4.6" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
-          <circle cx="210" cy="62" r="4.8" fill="#34d399" stroke="#ffffff" stroke-width="1.2"/>
-          <circle cx="306" cy="60" r="4.8" fill="#34d399" stroke="#ffffff" stroke-width="1.2"/>
-          <circle cx="388" cy="86" r="4.6" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
-          <circle cx="88" cy="164" r="5" fill="#fb7185" stroke="#ffffff" stroke-width="1.4"/>
-          <circle cx="432" cy="164" r="5" fill="#facc15" stroke="#ffffff" stroke-width="1.4"/>
-          <!-- Labels -->
-          <text x="196" y="42" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">θ_PAA = 2v⊥/c</text>
-          <text x="318" y="44" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">1550 nm (1.0c)</text>
-          <text x="206" y="135" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">해저 광케이블 (0.681c)</text>
-          <text x="58" y="182" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">SRC 서울</text>
-          <text x="412" y="182" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">DST 뉴욕</text>
-        </svg>
-      </div>
-      <div class="sim-body">
-        <h2>광 ISL 라우팅 · 선행 지향각(PAA) · 대륙간 지연시간 레이스</h2>
-        <p>
-          1550 nm 초협빔 광학 단말(회절 빔폭·링크버짓)과 선행 지향각(θ_PAA = 2v⊥/c)의 2배 계수 원리를 시공간 단면으로 해부하고, Walker +Grid 토폴로지 Dijkstra 최단경로 vs 해저 광케이블(0.681c) 실시간 대륙간 패킷 레이스와 교차거리 D*를 시각화합니다.
-        </p>
-        <div class="tag-row">
-          <span class="tag">1550 nm 초협빔·링크버짓</span>
-          <span class="tag">선행 지향각 2v⊥/c</span>
-          <span class="tag">+Grid Dijkstra · 토러스</span>
-          <span class="tag">해저케이블 0.681c 레이스</span>
-          <span class="tag">교차거리 D* · 장애 우회</span>
+    <section class="domain-section" data-section-id="channel" style="--sec-accent: var(--cyan); --sec-soft: var(--cyan-soft);">
+      <div class="section-head">
+        <div class="section-head-left">
+          <span class="section-num">02</span>
+          <div>
+            <h2>전자기파 · 전파 전파 & 위성 채널 <span class="section-en">EM Waves, Propagation & NTN Channel</span></h2>
+            <p class="section-flow">평면파·편파·대기/강우 감쇠 → 다중경로 페이딩·섀도잉 → 왕복 전파(RTT) → 오프-오빗 도플러</p>
+          </div>
         </div>
-        <div class="sim-footer">
-          <span class="sim-params">9 Intercontinental Routes · 6 Constellations · 3D/2D/Torus</span>
-          <span class="sim-cta">시뮬레이터 열기 →</span>
-        </div>
+        <span class="section-count">4종</span>
       </div>
-    </a>
+      <div class="sim-grid">
+      <a class="sim-card" data-order="4" data-domain="channel" data-type="wave" data-type-label="파동·채널 물리" data-title="전자기파·편파 & 대기·강우·전리층 감쇠" data-file="em-polarization-propagation-simulator.html" href="./em-polarization-propagation-simulator.html" style="--accent: var(--cyan); --badge-bg: var(--cyan-soft); --badge-bd: rgba(56,189,248,0.40);">
+            <div class="sim-preview">
+              <span class="sim-badge">EM WAVE · POLARIZATION · ITU-R</span>
+              <span class="sim-file">em-polarization-propagation-simulator.html</span>
+              <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="emGlow" cx="38%" cy="52%" r="58%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="520" height="196" fill="url(#emGlow)"/>
+                <!-- Propagation axis +z -->
+                <line x1="34" y1="106" x2="296" y2="106" stroke="#94a3b8" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="4 3"/>
+                <!-- Ionosphere & Rain translucent zone strips -->
+                <rect x="116" y="48" width="70" height="114" rx="6" fill="#a78bfa" fill-opacity="0.13" stroke="#a78bfa" stroke-opacity="0.38" stroke-width="1"/>
+                <rect x="194" y="48" width="84" height="114" rx="6" fill="#38bdf8" fill-opacity="0.12" stroke="#38bdf8" stroke-opacity="0.38" stroke-width="1"/>
+                <!-- 3D Helical E-field & orthogonal H-field -->
+                <path d="M40 106 Q62 56 84 106 T128 106 T172 106 Q194 74 216 106 T256 106 T284 106" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M40 106 Q62 146 84 106 T128 106 T172 106 Q194 130 216 106 T256 106 T284 106" stroke="#fb923c" stroke-width="1.8" stroke-dasharray="3 2.5" stroke-linecap="round"/>
+                <!-- Mini Poincaré Sphere on right -->
+                <circle cx="386" cy="94" r="44" fill="#111c33" fill-opacity="0.55" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="1.3"/>
+                <ellipse cx="386" cy="94" rx="44" ry="14" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.3"/>
+                <ellipse cx="386" cy="94" rx="17" ry="44" stroke="#94a3b8" stroke-opacity="0.28" stroke-width="1"/>
+                <!-- Faraday & Rain arcs on sphere -->
+                <path d="M386 50 Q410 56 418 76" stroke="#fb923c" stroke-width="2.2"/>
+                <circle cx="386" cy="50" r="4.5" fill="#38bdf8"/>
+                <circle cx="418" cy="76" r="4.5" fill="#facc15"/>
+                <circle cx="386" cy="138" r="3.6" fill="#fb7185"/>
+                <!-- Mini Radio Window silhouette bottom-right -->
+                <path d="M326 176 L360 175 L386 173 L398 158 L410 173 L432 170 L446 138 L456 170 L488 168" stroke="#fb7185" stroke-width="1.8" fill="none"/>
+                <!-- Labels -->
+                <text x="122" y="42" fill="var(--violet)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">전리층 Ω_F</text>
+                <text x="206" y="42" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">강우 A_rain</text>
+                <text x="40" y="64" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">E⊥H⊥k</text>
+                <text x="364" y="42" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">+S₃ RHCP</text>
+                <text x="430" y="78" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">ARR · PLF</text>
+                <text x="366" y="188" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">22.2G H₂O · 60G O₂ Window</text>
+                <text x="40" y="182" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">Jones · Stokes · ITU-R P.676/838/618/531</text>
+              </svg>
+            </div>
+            <div class="sim-body">
+              <div class="sim-kicker"><span class="sim-num">#04</span><span class="sim-type-chip">파동·채널 물리</span></div>
+              <h2>전자기파 · 편파 &amp; 대기·강우·전리층 감쇠 시뮬레이터</h2>
+              <p>
+                3D 평면 전자기파(E⊥H⊥k)의 선형·원형·타원 편파, 푸앵카레 구와 편파 부정합 손실(PLF/XPD)을 시각화하고, 0.1–100 GHz 대기 투과 창(22.2 GHz H₂O · 60 GHz O₂), 강우 감쇠·교차편파, 전리층 패러데이 회전·군지연·굴절을 통합 분석합니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">3D E⊥H 편파 나선</span>
+                <span class="tag">푸앵카레 구 · PLF/XPD</span>
+                <span class="tag">Radio Window (0.1–100G)</span>
+                <span class="tag">ITU-R 강우·가스·구름</span>
+                <span class="tag">전리층 TEC·패러데이·FSO</span>
+              </div>
+              <div class="sim-footer">
+                <span class="sim-params">9 Presets · 0.1–100 GHz · 3D/Poincaré/Heatmap</span>
+                <span class="sim-cta">시뮬레이터 열기 →</span>
+              </div>
+            </div>
+          </a>
 
-    <!-- Card 7: EM Wave, Polarization & Atmospheric/Rain/Ionospheric Attenuation Simulator -->
-    <a class="sim-card" href="./em-polarization-propagation-simulator.html" style="--accent: var(--cyan); --badge-bg: var(--cyan-soft); --badge-bd: rgba(56,189,248,0.40);">
-      <div class="sim-preview">
-        <span class="sim-badge">EM WAVE · POLARIZATION · ITU-R</span>
-        <span class="sim-file">em-polarization-propagation-simulator.html</span>
-        <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <radialGradient id="emGlow" cx="38%" cy="52%" r="58%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
-              <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="520" height="196" fill="url(#emGlow)"/>
-          <!-- Propagation axis +z -->
-          <line x1="34" y1="106" x2="296" y2="106" stroke="#94a3b8" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="4 3"/>
-          <!-- Ionosphere & Rain translucent zone strips -->
-          <rect x="116" y="48" width="70" height="114" rx="6" fill="#a78bfa" fill-opacity="0.13" stroke="#a78bfa" stroke-opacity="0.38" stroke-width="1"/>
-          <rect x="194" y="48" width="84" height="114" rx="6" fill="#38bdf8" fill-opacity="0.12" stroke="#38bdf8" stroke-opacity="0.38" stroke-width="1"/>
-          <!-- 3D Helical E-field & orthogonal H-field -->
-          <path d="M40 106 Q62 56 84 106 T128 106 T172 106 Q194 74 216 106 T256 106 T284 106" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M40 106 Q62 146 84 106 T128 106 T172 106 Q194 130 216 106 T256 106 T284 106" stroke="#fb923c" stroke-width="1.8" stroke-dasharray="3 2.5" stroke-linecap="round"/>
-          <!-- Mini Poincaré Sphere on right -->
-          <circle cx="386" cy="94" r="44" fill="#111c33" fill-opacity="0.55" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="1.3"/>
-          <ellipse cx="386" cy="94" rx="44" ry="14" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.3"/>
-          <ellipse cx="386" cy="94" rx="17" ry="44" stroke="#94a3b8" stroke-opacity="0.28" stroke-width="1"/>
-          <!-- Faraday & Rain arcs on sphere -->
-          <path d="M386 50 Q410 56 418 76" stroke="#fb923c" stroke-width="2.2"/>
-          <circle cx="386" cy="50" r="4.5" fill="#38bdf8"/>
-          <circle cx="418" cy="76" r="4.5" fill="#facc15"/>
-          <circle cx="386" cy="138" r="3.6" fill="#fb7185"/>
-          <!-- Mini Radio Window silhouette bottom-right -->
-          <path d="M326 176 L360 175 L386 173 L398 158 L410 173 L432 170 L446 138 L456 170 L488 168" stroke="#fb7185" stroke-width="1.8" fill="none"/>
-          <!-- Labels -->
-          <text x="122" y="42" fill="var(--violet)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">전리층 Ω_F</text>
-          <text x="206" y="42" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">강우 A_rain</text>
-          <text x="40" y="64" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">E⊥H⊥k</text>
-          <text x="364" y="42" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">+S₃ RHCP</text>
-          <text x="430" y="78" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">ARR · PLF</text>
-          <text x="366" y="188" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">22.2G H₂O · 60G O₂ Window</text>
-          <text x="40" y="182" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">Jones · Stokes · ITU-R P.676/838/618/531</text>
-        </svg>
-      </div>
-      <div class="sim-body">
-        <h2>전자기파 · 편파 &amp; 대기·강우·전리층 감쇠 시뮬레이터</h2>
-        <p>
-          3D 평면 전자기파(E⊥H⊥k)의 선형·원형·타원 편파, 푸앵카레 구와 편파 부정합 손실(PLF/XPD)을 시각화하고, 0.1–100 GHz 대기 투과 창(22.2 GHz H₂O · 60 GHz O₂), 강우 감쇠·교차편파, 전리층 패러데이 회전·군지연·굴절을 통합 분석합니다.
-        </p>
-        <div class="tag-row">
-          <span class="tag">3D E⊥H 편파 나선</span>
-          <span class="tag">푸앵카레 구 · PLF/XPD</span>
-          <span class="tag">Radio Window (0.1–100G)</span>
-          <span class="tag">ITU-R 강우·가스·구름</span>
-          <span class="tag">전리층 TEC·패러데이·FSO</span>
-        </div>
-        <div class="sim-footer">
-          <span class="sim-params">9 Presets · 0.1–100 GHz · 3D/Poincaré/Heatmap</span>
-          <span class="sim-cta">시뮬레이터 열기 →</span>
-        </div>
-      </div>
-    </a>
+      <a class="sim-card" data-order="5" data-domain="channel" data-type="wave" data-type-label="파동·채널 물리" data-title="위성 다중경로 페이딩 & 섀도잉 (LMS/NTN)" data-file="lms-ntn-channel-simulator.html" href="./lms-ntn-channel-simulator.html" style="--accent: var(--violet); --badge-bg: var(--violet-soft); --badge-bd: rgba(167,139,250,0.42);">
+            <div class="sim-preview">
+              <span class="sim-badge">LMS · NTN FADING · SHADOWING</span>
+              <span class="sim-file">lms-ntn-channel-simulator.html</span>
+              <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="lmsGlow" cx="34%" cy="46%" r="58%">
+                    <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.18"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="520" height="196" fill="url(#lmsGlow)"/>
+                <!-- Ground surface -->
+                <line x1="22" y1="164" x2="296" y2="164" stroke="#94a3b8" stroke-opacity="0.55" stroke-width="1.5"/>
+                <!-- Building obstacle intruding near 1st Fresnel zone -->
+                <rect x="134" y="108" width="32" height="56" rx="2" fill="#a78bfa" fill-opacity="0.22" stroke="#fb7185" stroke-width="1.6"/>
+                <!-- Background urban building -->
+                <rect x="200" y="122" width="28" height="42" rx="2" fill="#334155" fill-opacity="0.35" stroke="#64748b" stroke-opacity="0.45" stroke-width="1.1"/>
+                <!-- 1st Fresnel zone ellipsoid along LoS ray -->
+                <ellipse cx="152" cy="100" rx="108" ry="18" transform="rotate(-29 152 100)" fill="#34d399" fill-opacity="0.11" stroke="#34d399" stroke-opacity="0.72" stroke-width="1.3" stroke-dasharray="4 3"/>
+                <!-- Direct LoS ray -->
+                <line x1="246" y1="48" x2="58" y2="152" stroke="#38bdf8" stroke-width="2.4"/>
+                <!-- 2-Ray ground reflection -->
+                <polyline points="256,56 126,164 58,152" stroke="#fb923c" stroke-width="1.8" stroke-dasharray="5 3" fill="none"/>
+                <circle cx="126" cy="164" r="3.6" fill="#fb923c"/>
+                <!-- Multipath scatter rays -->
+                <line x1="208" y1="126" x2="58" y2="152" stroke="#a78bfa" stroke-opacity="0.6" stroke-width="1.3"/>
+                <line x1="150" y1="112" x2="58" y2="152" stroke="#a78bfa" stroke-opacity="0.6" stroke-width="1.3"/>
+                <!-- Satellite & UE -->
+                <circle cx="246" cy="48" r="5.2" fill="#facc15" stroke="#080d1a" stroke-width="1.2"/>
+                <circle cx="58" cy="152" r="4.5" fill="#ffffff" stroke="#34d399" stroke-width="2"/>
+                <!-- Right panel: Mini Complex Phasor + Fading Envelope -->
+                <rect x="314" y="48" width="182" height="122" rx="9" fill="#0f172a" fill-opacity="0.82" stroke="#334a78" stroke-width="1.3"/>
+                <!-- Mini Phasor circle -->
+                <circle cx="358" cy="106" r="30" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+                <circle cx="358" cy="106" r="11" fill="#fb7185" fill-opacity="0.18" stroke="#fb7185" stroke-dasharray="2.5 2" stroke-width="1.2"/>
+                <line x1="358" y1="106" x2="379" y2="98" stroke="#34d399" stroke-width="2"/>
+                <line x1="379" y1="98" x2="384" y2="88" stroke="#fb923c" stroke-width="1.6"/>
+                <polyline points="384,88 377,81 368,85 372,94" stroke="#a78bfa" stroke-width="1.3" fill="none"/>
+                <line x1="358" y1="106" x2="372" y2="94" stroke="#38bdf8" stroke-width="2.2"/>
+                <!-- Mini scrolling fading waveform -->
+                <line x1="400" y1="128" x2="486" y2="128" stroke="#fb7185" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <path d="M400 94 Q410 88 418 102 T434 136 T450 92 T466 108 T484 86" stroke="#38bdf8" stroke-width="2" fill="none"/>
+                <path d="M400 96 Q424 114 446 106 T484 92" stroke="#fb923c" stroke-width="1.3" stroke-dasharray="3 2" fill="none"/>
+                <!-- Labels -->
+                <text x="196" y="42" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">SAT (θ_el)</text>
+                <text x="92" y="88" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">1차 프레넬 r_F1</text>
+                <text x="112" y="178" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">2-Ray |Γ|</text>
+                <text x="42" y="178" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">UE</text>
+                <text x="326" y="64" fill="#c4b5fd" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">Phasor · |h(t)| Fading</text>
+                <text x="326" y="158" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">Abdi SR · Loo · TR 38.811</text>
+              </svg>
+            </div>
+            <div class="sim-body">
+              <div class="sim-kicker"><span class="sim-num">#05</span><span class="sim-type-chip">파동·채널 물리</span></div>
+              <h2>위성 다중경로 페이딩 &amp; 섀도잉 (LMS / 3GPP NTN 채널) 시뮬레이터</h2>
+              <p>
+                2-Ray 지면 반사(H/V/RHCP)·1차 프레넬 존 회절을 직접 드래그로 탐색하고, 3GPP TR 38.811 앙각별 LoS 확률·Rician K·클러터 손실, Abdi Shadowed-Rician/Loo 분포, 실시간 복소 페이저 합성과 광대역 NTN-TDL 지연 확산을 통합 분석합니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">2-Ray 반사 · 프레넬 회절</span>
+                <span class="tag">3GPP TR 38.811 P_LoS·K</span>
+                <span class="tag">Abdi SR · Loo · 2-State</span>
+                <span class="tag">실시간 페이저·LCR/AFD</span>
+                <span class="tag">NTN-TDL 지연확산·B_c</span>
+              </div>
+              <div class="sim-footer">
+                <span class="sim-params">8 Presets · 4 Envs · Interactive Ray-Tracing</span>
+                <span class="sim-cta">시뮬레이터 열기 →</span>
+              </div>
+            </div>
+          </a>
 
-    <!-- Card 8: Multi-Beam Spot-Beam Frequency Reuse & Beam Hopping Simulator -->
-    <a class="sim-card" href="./multibeam-reuse-simulator.html" style="--accent: var(--emerald); --badge-bg: var(--emerald-soft); --badge-bd: rgba(52,211,153,0.40);">
-      <div class="sim-preview">
-        <span class="sim-badge">MULTI-BEAM · 4-COLOR · HOPPING</span>
-        <span class="sim-file">multibeam-reuse-simulator.html</span>
-        <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <radialGradient id="mbGlow" cx="35%" cy="54%" r="58%">
-              <stop offset="0%" stop-color="#34d399" stop-opacity="0.16"/>
-              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="520" height="196" fill="url(#mbGlow)"/>
-          <!-- 7-Cell 4-Color Hexagonal Spot-Beam Cluster (R=26, flat-top approx pointy-top) -->
-          <!-- Center Hex (170, 108) - Color 1 Cyan -->
-          <polygon points="170,82 193,95 193,121 170,134 147,121 147,95" fill="#38bdf8" fill-opacity="0.24" stroke="#38bdf8" stroke-width="1.8"/>
-          <!-- Right Hex (216, 108) - Color 2 Amber -->
-          <polygon points="216,82 239,95 239,121 216,134 193,121 193,95" fill="#fb923c" fill-opacity="0.22" stroke="#fb923c" stroke-width="1.5"/>
-          <!-- Left Hex (124, 108) - Color 2 Amber -->
-          <polygon points="124,82 147,95 147,121 124,134 101,121 101,95" fill="#fb923c" fill-opacity="0.22" stroke="#fb923c" stroke-width="1.5"/>
-          <!-- Top-Right Hex (193, 69) - Color 3 Emerald -->
-          <polygon points="193,43 216,56 216,82 193,95 170,82 170,56" fill="#34d399" fill-opacity="0.22" stroke="#34d399" stroke-width="1.5"/>
-          <!-- Top-Left Hex (147, 69) - Color 4 Violet -->
-          <polygon points="147,43 170,56 170,82 147,95 124,82 124,56" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
-          <!-- Bottom-Right Hex (193, 147) - Color 4 Violet -->
-          <polygon points="193,121 216,134 216,160 193,173 170,160 170,134" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
-          <!-- Bottom-Left Hex (147, 147) - Color 3 Emerald -->
-          <polygon points="147,121 170,134 170,160 147,173 124,160 124,134" fill="#34d399" fill-opacity="0.22" stroke="#34d399" stroke-width="1.5"/>
-          <!-- Outer Co-Channel Beam (262, 108) - Color 1 Cyan (2-ring reuse) -->
-          <polygon points="262,82 285,95 285,121 262,134 239,121 239,95" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="3.5 2"/>
-          <!-- Co-Channel Interferer Vector to UE -->
-          <line x1="262" y1="108" x2="176" y2="112" stroke="#fb7185" stroke-width="1.7" stroke-dasharray="4 3"/>
-          <circle cx="262" cy="108" r="3.6" fill="#fb7185"/>
-          <!-- Serving UE Star/Node -->
-          <circle cx="176" cy="112" r="5" fill="#facc15" stroke="#080d1a" stroke-width="1.4"/>
-          <!-- Cell Color Labels -->
-          <text x="158" y="103" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">F1·R</text>
-          <text x="204" y="111" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="9" font-weight="700">F1·L</text>
-          <text x="112" y="111" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="9" font-weight="700">F1·L</text>
-          <text x="181" y="72" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="9" font-weight="700">F2·R</text>
-          <text x="135" y="72" fill="var(--violet)" font-family="ui-monospace, monospace" font-size="9" font-weight="700">F2·L</text>
-          <text x="135" y="150" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="9" font-weight="700">F2·R</text>
-          <text x="181" y="150" fill="var(--violet)" font-family="ui-monospace, monospace" font-size="9" font-weight="700">F2·L</text>
-          <text x="250" y="102" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="9" font-weight="700">CCI</text>
-          <!-- Right Side: Mini BHTP Beam Hopping Time Plan Matrix -->
-          <rect x="316" y="52" width="176" height="114" rx="9" fill="#0f172a" fill-opacity="0.58" stroke="#334a78" stroke-width="1.3"/>
-          <text x="328" y="68" fill="var(--text-muted)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">BHTP 타임플랜 (t₁–t₆)</text>
-          <!-- Active Slot Column Highlight -->
-          <rect x="382" y="75" width="22" height="66" rx="3" fill="#34d399" fill-opacity="0.14" stroke="#34d399" stroke-opacity="0.55" stroke-width="1"/>
-          <!-- 4 Beams x 6 Slots grid -->
-          <rect x="330" y="79" width="20" height="11" rx="2.5" fill="#38bdf8" fill-opacity="0.82"/>
-          <rect x="356" y="79" width="20" height="11" rx="2.5" fill="#1e293b"/>
-          <rect x="383" y="79" width="20" height="11" rx="2.5" fill="#38bdf8" fill-opacity="0.88"/>
-          <rect x="409" y="79" width="20" height="11" rx="2.5" fill="#1e293b"/>
-          <rect x="435" y="79" width="20" height="11" rx="2.5" fill="#38bdf8" fill-opacity="0.82"/>
-          <rect x="461" y="79" width="20" height="11" rx="2.5" fill="#1e293b"/>
-          <rect x="330" y="95" width="20" height="11" rx="2.5" fill="#1e293b"/>
-          <rect x="356" y="95" width="20" height="11" rx="2.5" fill="#34d399" fill-opacity="0.85"/>
-          <rect x="383" y="95" width="20" height="11" rx="2.5" fill="#1e293b"/>
-          <rect x="409" y="95" width="20" height="11" rx="2.5" fill="#34d399" fill-opacity="0.85"/>
-          <rect x="435" y="95" width="20" height="11" rx="2.5" fill="#1e293b"/>
-          <rect x="461" y="95" width="20" height="11" rx="2.5" fill="#34d399" fill-opacity="0.85"/>
-          <rect x="330" y="111" width="20" height="11" rx="2.5" fill="#fb923c" fill-opacity="0.85"/>
-          <rect x="356" y="111" width="20" height="11" rx="2.5" fill="#fb923c" fill-opacity="0.85"/>
-          <rect x="383" y="111" width="20" height="11" rx="2.5" fill="#fb923c" fill-opacity="0.92"/>
-          <rect x="409" y="111" width="20" height="11" rx="2.5" fill="#1e293b"/>
-          <rect x="435" y="111" width="20" height="11" rx="2.5" fill="#fb923c" fill-opacity="0.85"/>
-          <rect x="461" y="111" width="20" height="11" rx="2.5" fill="#fb923c" fill-opacity="0.85"/>
-          <rect x="330" y="127" width="20" height="11" rx="2.5" fill="#1e293b"/>
-          <rect x="356" y="127" width="20" height="11" rx="2.5" fill="#a78bfa" fill-opacity="0.82"/>
-          <rect x="383" y="127" width="20" height="11" rx="2.5" fill="#1e293b"/>
-          <rect x="409" y="127" width="20" height="11" rx="2.5" fill="#a78bfa" fill-opacity="0.82"/>
-          <rect x="435" y="127" width="20" height="11" rx="2.5" fill="#1e293b"/>
-          <rect x="461" y="127" width="20" height="11" rx="2.5" fill="#1e293b"/>
-          <text x="328" y="156" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">전력 집중 부스트 · 핫스팟 수요적응</text>
-          <!-- Bottom caption -->
-          <text x="40" y="182" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">★ UE SINR · Earth-Fixed / Moving</text>
-        </svg>
-      </div>
-      <div class="sim-body">
-        <h2>다중 스폿빔(Multi-Beam) · 주파수 재사용 &amp; 빔 호핑 시뮬레이터</h2>
-        <p>
-          4-Color(2F×2P)·FFR(1-Color + 프리코딩)·3-Color·7-Color와 시분할 빔 호핑(BHTP)을 육각 37 스폿빔 격자에서 비교하고, C/(N+I) 히트맵·간섭원 분해·Earth-Fixed vs Earth-Moving 패스와 핫스팟 수요 충족률을 2D/3D/1D 단면으로 분석합니다.
-        </p>
-        <div class="tag-row">
-          <span class="tag">4-Color · FFR · 프리코딩</span>
-          <span class="tag">시분할 빔 호핑(BHTP)</span>
-          <span class="tag">2D SINR·C/I 히트맵</span>
-          <span class="tag">Earth-Fixed vs Moving</span>
-          <span class="tag">3D 빔콘 · 1D 단면 · ★UE</span>
-        </div>
-        <div class="sim-footer">
-          <span class="sim-params">7 Presets · 37 Spot Beams · 2D/3D/1D/BHTP</span>
-          <span class="sim-cta">시뮬레이터 열기 →</span>
-        </div>
-      </div>
-    </a>
+      <a class="sim-card" data-order="6" data-domain="channel" data-type="spatiotemporal" data-type-label="시공간 전파 기하" data-title="LEO 위성 왕복 전파(RTT)·시공간 교차" data-file="leo-rtt-visualizer.html" href="./leo-rtt-visualizer.html" style="--accent: var(--cyan); --badge-bg: var(--cyan-soft); --badge-bd: rgba(56,189,248,0.38);">
+            <div class="sim-preview">
+              <span class="sim-badge">PROPAGATION · RTT</span>
+              <span class="sim-file">leo-rtt-visualizer.html</span>
+              <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="rttGlow" cx="50%" cy="62%" r="55%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="earthGrad1" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.03"/>
+                  </linearGradient>
+                </defs>
+                <rect width="520" height="196" fill="url(#rttGlow)"/>
+                <!-- Earth arc -->
+                <path d="M40 196 Q260 128 480 196 Z" fill="url(#earthGrad1)"/>
+                <path d="M40 196 Q260 128 480 196" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.6" stroke-dasharray="4 4"/>
+                <!-- Orbit arc -->
+                <path d="M55 112 Q260 18 465 112" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"/>
+                <!-- Satellite motion delta-s -->
+                <path d="M185 68 Q258 55 325 68" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+                <!-- DL & UL rays -->
+                <line x1="185" y1="68" x2="260" y2="162" stroke="#38bdf8" stroke-width="2.2"/>
+                <line x1="260" y1="162" x2="325" y2="68" stroke="#fb923c" stroke-width="2.2"/>
+                <!-- Nodes -->
+                <circle cx="185" cy="68" r="5.5" fill="#38bdf8"/>
+                <circle cx="325" cy="68" r="5.5" fill="#fb923c"/>
+                <circle cx="260" cy="162" r="5" fill="#facc15"/>
+                <!-- Labels -->
+                <text x="150" y="56" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">S₀ (DL 송신)</text>
+                <text x="308" y="56" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">S₂ (UL 수신)</text>
+                <text x="234" y="47" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">Δs = v·RTT</text>
+                <text x="172" y="128" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">t_DL</text>
+                <text x="306" y="128" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">t_UL</text>
+                <text x="235" y="182" fill="var(--text)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">UE (지상국)</text>
+              </svg>
+            </div>
+            <div class="sim-body">
+              <div class="sim-kicker"><span class="sim-num">#06</span><span class="sim-type-chip">시공간 전파 기하</span></div>
+              <h2>LEO 위성 왕복 전파(RTT) · 시공간 교차 시뮬레이터</h2>
+              <p>
+                이동하는 LEO 위성과 지상 단말 간의 Downlink(S₀→UE) 및 Uplink(UE→S₂) 신호 교차점(Rendezvous)을 Newton-Raphson으로 정밀 해석하여, RTT·UL/DL 시간 비대칭·앙각 변화량(Δθ)·위성 이동거리(Δs)를 3D 곡면과 2D 차트로 시각화합니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">3D 고도×앙각 곡면</span>
+                <span class="tag">3D·1:1 시공간 교차도</span>
+                <span class="tag">t_UL − t_DL 정밀해</span>
+                <span class="tag">상승/하강 앙각 스윕</span>
+                <span class="tag">오프-제니스 θ_max</span>
+              </div>
+              <div class="sim-footer">
+                <span class="sim-params">h: 200–2000 km · θ₀: 0–90° · T_proc</span>
+                <span class="sim-cta">시뮬레이터 열기 →</span>
+              </div>
+            </div>
+          </a>
 
-    <!-- Card 9: 3GPP NTN OFDMA Doppler ICI, Timing Advance & Long-RTT HARQ Simulator -->
-    <a class="sim-card" href="./ntn-ofdma-ta-harq-simulator.html" style="--accent: var(--violet); --badge-bg: var(--violet-soft); --badge-bd: rgba(167,139,250,0.42);">
-      <div class="sim-preview">
-        <span class="sim-badge">3GPP NTN PHY · ICI · TA · HARQ</span>
-        <span class="sim-file">ntn-ofdma-ta-harq-simulator.html</span>
-        <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <radialGradient id="ntnPhyGlow" cx="32%" cy="52%" r="60%">
-              <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.18"/>
-              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="520" height="196" fill="url(#ntnPhyGlow)"/>
-          <!-- Left Half: Shifted OFDMA Sinc Subcarriers & ICI Leakage at m=0 -->
-          <line x1="28" y1="156" x2="262" y2="156" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="1.2"/>
-          <!-- FFT sampling combs -->
-          <line x1="90" y1="54" x2="90" y2="156" stroke="#94a3b8" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="3 3"/>
-          <line x1="145" y1="48" x2="145" y2="156" stroke="#38bdf8" stroke-opacity="0.72" stroke-width="1.5" stroke-dasharray="4 3"/>
-          <line x1="200" y1="54" x2="200" y2="156" stroke="#94a3b8" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="3 3"/>
-          <!-- Adjacent Sinc k=-1 (shifted by +eps) -->
-          <path d="M36 156 Q68 152 84 114 Q102 62 118 114 Q134 148 164 156" stroke="#fb923c" stroke-opacity="0.82" stroke-width="1.7" fill="none"/>
-          <!-- Target Sinc k=0 (shifted by +eps) -->
-          <path d="M90 156 Q124 152 140 112 Q158 52 176 112 Q192 150 222 156" stroke="#38bdf8" stroke-width="2.4" fill="#38bdf8" fill-opacity="0.12"/>
-          <!-- Adjacent Sinc k=+1 -->
-          <path d="M148 156 Q178 152 195 116 Q212 66 230 116 Q244 150 262 156" stroke="#a78bfa" stroke-opacity="0.82" stroke-width="1.7" fill="none"/>
-          <!-- ICI Leakage Stem & Desired Sample at m=0 (x=145) -->
-          <line x1="145" y1="156" x2="145" y2="96" stroke="#38bdf8" stroke-width="2.4"/>
-          <circle cx="145" cy="96" r="4.2" fill="#38bdf8" stroke="#080d1a" stroke-width="1.2"/>
-          <line x1="141" y1="156" x2="141" y2="132" stroke="#fb7185" stroke-width="2.5"/>
-          <circle cx="141" cy="132" r="3.4" fill="#fb7185"/>
-          <text x="148" y="64" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="9.8" font-weight="700">ε = δf/Δf</text>
-          <text x="42" y="176" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">Sinc 직교성 붕괴 · ICI 누설</text>
+      <a class="sim-card" data-order="7" data-domain="channel" data-type="spatiotemporal" data-type-label="시공간 전파 기하" data-title="LEO 오프-오빗 셀 도플러·잔여 도플러" data-file="leo-doppler-visualizer.html" href="./leo-doppler-visualizer.html" style="--accent: var(--amber); --badge-bg: var(--amber-soft); --badge-bd: rgba(251,146,60,0.38);">
+            <div class="sim-preview">
+              <span class="sim-badge">DOPPLER · OFF-ORBIT CELL</span>
+              <span class="sim-file">leo-doppler-visualizer.html</span>
+              <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="dopGlow" cx="55%" cy="55%" r="55%">
+                    <stop offset="0%" stop-color="#fb923c" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="cellResGrad" x1="0" y1="0" x2="1" y2="0.6">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.88"/>
+                    <stop offset="50%" stop-color="#334155" stop-opacity="0.72"/>
+                    <stop offset="100%" stop-color="#fb923c" stop-opacity="0.92"/>
+                  </linearGradient>
+                </defs>
+                <rect width="520" height="196" fill="url(#dopGlow)"/>
+                <!-- Ground track -->
+                <path d="M35 128 Q260 112 485 162" stroke="#38bdf8" stroke-opacity="0.72" stroke-width="1.8" stroke-dasharray="5 4"/>
+                <!-- Orbit arc -->
+                <path d="M45 64 Q260 22 475 96" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"/>
+                <!-- Off-orbit arc -->
+                <path d="M236 123 Q272 138 308 150" stroke="#a78bfa" stroke-width="2.2"/>
+                <!-- Off-orbit tilted residual Doppler cell disk -->
+                <ellipse cx="322" cy="153" rx="52" ry="24" transform="rotate(-10 322 153)" fill="url(#cellResGrad)" stroke="#f8fafc" stroke-opacity="0.85" stroke-width="1.6"/>
+                <!-- Zero iso-Doppler line inside cell -->
+                <line x1="336" y1="130" x2="308" y2="176" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 2.5"/>
+                <!-- Gradient arrow inside cell -->
+                <line x1="322" y1="153" x2="356" y2="160" stroke="#facc15" stroke-width="2.2" stroke-linecap="round"/>
+                <polygon points="360,161 352,156 353,164" fill="#facc15"/>
+                <!-- Satellite & LOS rays -->
+                <line x1="175" y1="47" x2="322" y2="153" stroke="#38bdf8" stroke-width="2"/>
+                <line x1="175" y1="47" x2="274" y2="156" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1.2"/>
+                <line x1="175" y1="47" x2="370" y2="149" stroke="#fb923c" stroke-opacity="0.32" stroke-width="1.2"/>
+                <circle cx="175" cy="47" r="5.5" fill="#facc15"/>
+                <circle cx="322" cy="153" r="3.6" fill="#ffffff" stroke="#a78bfa" stroke-width="1.8"/>
+                <!-- Labels -->
+                <text x="188" y="42" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">SAT · f_D(C, t)</text>
+                <text x="206" y="149" fill="var(--violet)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">y_off (β)</text>
+                <text x="382" y="156" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">+f_res</text>
+                <text x="236" y="176" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">−f_res</text>
+                <text x="48" y="146" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10.5">Ground Track</text>
+              </svg>
+            </div>
+            <div class="sim-body">
+              <div class="sim-kicker"><span class="sim-num">#07</span><span class="sim-type-chip">시공간 전파 기하</span></div>
+              <h2>LEO 위성 오프-오빗 셀 도플러 · 잔여 도플러 시공간 시뮬레이터</h2>
+              <p>
+                위성 고도와 궤도면 외(Off-Orbit Plane) 셀 중심 위치가 주어졌을 때, 셀 중심 도플러 편이·도플러 변화율과 셀 전역 잔여 도플러(Residual Doppler)의 공간 기울기 회전(ψ_∇)을 3D 궤도/곡면, 2D 셀 히트맵, 시간×공간 호브묄러 맵으로 시각화합니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">3D 궤도·잔여 곡면</span>
+                <span class="tag">2D 셀 등도플러선</span>
+                <span class="tag">u/v·방위각·Off-Orbit 맵</span>
+                <span class="tag">기울기 회전 ψ_∇(t)</span>
+                <span class="tag">★UE 인터랙티브 배치</span>
+              </div>
+              <div class="sim-footer">
+                <span class="sim-params">h: 200–2000 km · y_off · D_cell · f_c</span>
+                <span class="sim-cta">시뮬레이터 열기 →</span>
+              </div>
+            </div>
+          </a>
+      </div>
+    </section>
 
-          <!-- Right Top: 3GPP NTN TA Alignment Inside ±T_CP Window -->
-          <rect x="282" y="44" width="214" height="62" rx="8" fill="#0f172a" fill-opacity="0.82" stroke="#334a78" stroke-width="1.2"/>
-          <rect x="372" y="52" width="38" height="46" rx="3" fill="#34d399" fill-opacity="0.18" stroke="#34d399" stroke-opacity="0.72" stroke-width="1" stroke-dasharray="3 2"/>
-          <rect x="377" y="57" width="54" height="9" rx="2.5" fill="#34d399" fill-opacity="0.92"/>
-          <rect x="383" y="70" width="54" height="9" rx="2.5" fill="#38bdf8" fill-opacity="0.92"/>
-          <rect x="388" y="83" width="54" height="9" rx="2.5" fill="#fb7185" fill-opacity="0.92"/>
-          <text x="292" y="65" fill="#34d399" font-family="ui-monospace, monospace" font-size="9" font-weight="700">UE₁ 근거리</text>
-          <text x="292" y="78" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="9" font-weight="700">UE₂ 중심</text>
-          <text x="292" y="91" fill="#fb7185" font-family="ui-monospace, monospace" font-size="9" font-weight="700">UE₃ 원거리</text>
-          <text x="444" y="66" fill="#34d399" font-family="ui-monospace, monospace" font-size="8.8" font-weight="700">±T_CP</text>
-          <text x="444" y="80" fill="#facc15" font-family="ui-monospace, monospace" font-size="8.8" font-weight="700">TA 정렬</text>
+    <section class="domain-section" data-section-id="rf" style="--sec-accent: var(--emerald); --sec-soft: var(--emerald-soft);">
+      <div class="section-head">
+        <div class="section-head-left">
+          <span class="section-num">03</span>
+          <div>
+            <h2>RF 프론트엔드 · 링크 버짓 & 다중 스폿빔 <span class="section-en">RF Chain, Link Budget & Multi-Beam</span></h2>
+            <p class="section-flow">열잡음(G/T·Friis)·단일 링크 버짓(C/N) → 다중 스폿빔 재사용·간섭(C/(N+I))·빔 호핑</p>
+          </div>
+        </div>
+        <span class="section-count">2종</span>
+      </div>
+      <div class="sim-grid">
+      <a class="sim-card" data-order="8" data-domain="rf" data-type="system" data-type-label="링크·시스템 분석" data-title="RF 잡음(G/T·Friis)·링크 버짓 워터폴" data-file="rf-link-budget-simulator.html" href="./rf-link-budget-simulator.html" style="--accent: var(--rose); --badge-bg: rgba(251,113,133,0.16); --badge-bd: rgba(251,113,133,0.40);">
+            <div class="sim-preview">
+              <span class="sim-badge">RF NOISE · G/T · LINK BUDGET</span>
+              <span class="sim-file">rf-link-budget-simulator.html</span>
+              <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="rfGlow" cx="50%" cy="50%" r="58%">
+                    <stop offset="0%" stop-color="#fb7185" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="#fb7185" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="520" height="196" fill="url(#rfGlow)"/>
+                <!-- Waterfall Grid Baseline & Noise Floor -->
+                <line x1="36" y1="154" x2="314" y2="154" stroke="#facc15" stroke-width="1.6" stroke-dasharray="5 3.5"/>
+                <rect x="36" y="154" width="278" height="22" fill="#facc15" fill-opacity="0.09"/>
+                <!-- Waterfall Bars: EIRP -> -FSPL -> -Rain -> +Grx -> C_ant -->
+                <rect x="48" y="60" width="32" height="54" rx="3.5" fill="#fb923c" fill-opacity="0.28" stroke="#fb923c" stroke-width="1.8"/>
+                <line x1="80" y1="60" x2="98" y2="60" stroke="#94a3b8" stroke-opacity="0.55" stroke-dasharray="2.5 2"/>
+                <rect x="98" y="60" width="32" height="64" rx="3.5" fill="#fb7185" fill-opacity="0.26" stroke="#fb7185" stroke-width="1.8"/>
+                <line x1="130" y1="124" x2="148" y2="124" stroke="#94a3b8" stroke-opacity="0.55" stroke-dasharray="2.5 2"/>
+                <rect x="148" y="124" width="32" height="22" rx="3.5" fill="#fb7185" fill-opacity="0.40" stroke="#fb7185" stroke-width="1.8"/>
+                <line x1="180" y1="146" x2="198" y2="146" stroke="#94a3b8" stroke-opacity="0.55" stroke-dasharray="2.5 2"/>
+                <rect x="198" y="110" width="32" height="36" rx="3.5" fill="#34d399" fill-opacity="0.26" stroke="#34d399" stroke-width="1.8"/>
+                <line x1="230" y1="110" x2="248" y2="110" stroke="#94a3b8" stroke-opacity="0.55" stroke-dasharray="2.5 2"/>
+                <rect x="248" y="110" width="32" height="44" rx="3.5" fill="#38bdf8" fill-opacity="0.28" stroke="#38bdf8" stroke-width="1.8"/>
+                <!-- Margin bracket -->
+                <line x1="290" y1="110" x2="290" y2="154" stroke="#34d399" stroke-width="2.2"/>
+                <line x1="286" y1="110" x2="294" y2="110" stroke="#34d399" stroke-width="1.8"/>
+                <line x1="286" y1="154" x2="294" y2="154" stroke="#34d399" stroke-width="1.8"/>
+                <!-- Right Side: RF Friis Chain Mini Schematic -->
+                <rect x="332" y="54" width="160" height="108" rx="9" fill="#0f172a" fill-opacity="0.55" stroke="#334a78" stroke-width="1.3"/>
+                <rect x="344" y="74" width="36" height="24" rx="4" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="1.4"/>
+                <rect x="394" y="74" width="38" height="24" rx="4" fill="#34d399" fill-opacity="0.24" stroke="#34d399" stroke-width="1.5"/>
+                <rect x="446" y="74" width="34" height="24" rx="4" fill="#fb923c" fill-opacity="0.22" stroke="#fb923c" stroke-width="1.4"/>
+                <line x1="380" y1="86" x2="394" y2="86" stroke="#94a3b8" stroke-width="1.4"/>
+                <line x1="432" y1="86" x2="446" y2="86" stroke="#94a3b8" stroke-width="1.4"/>
+                <!-- Stacked T_sys bar inside schematic -->
+                <rect x="344" y="116" width="46" height="12" rx="2" fill="#38bdf8"/>
+                <rect x="390" y="116" width="54" height="12" rx="1" fill="#34d399"/>
+                <rect x="444" y="116" width="26" height="12" rx="1" fill="#fb923c"/>
+                <rect x="470" y="116" width="10" height="12" rx="2" fill="#a78bfa"/>
+                <!-- Labels -->
+                <text x="50" y="53" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">EIRP</text>
+                <text x="97" y="53" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">−FSPL</text>
+                <text x="148" y="118" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">−Rain</text>
+                <text x="200" y="104" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">+G_rx</text>
+                <text x="250" y="104" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">C_ant</text>
+                <text x="296" y="136" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">C/N</text>
+                <text x="46" y="170" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">N = k_B · T_sys · B (Noise Floor)</text>
+                <text x="352" y="90" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">Ant</text>
+                <text x="403" y="90" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">LNA</text>
+                <text x="453" y="90" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="9" font-weight="700">IFL</text>
+                <text x="344" y="67" fill="var(--text-muted)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">Friis Cascade · G/T</text>
+                <text x="344" y="147" fill="var(--violet)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">T_sys = T_A + T₁ + T₂/g₁</text>
+              </svg>
+            </div>
+            <div class="sim-body">
+              <div class="sim-kicker"><span class="sim-num">#08</span><span class="sim-type-chip">링크·시스템 분석</span></div>
+              <h2>RF 잡음(G/T · Friis) · 엔드-투-엔드 링크 버짓 워터폴 시뮬레이터</h2>
+              <p>
+                수신 프론트엔드(안테나·급전선·LNA·케이블·믹서) 블록 순서를 드래그로 바꾸며 Friis 등가 잡음온도(T_sys)·G/T 변화를 체감하고, EIRP→FSPL·대기·이중 강우 페널티→잡음 바닥 전력 워터폴과 Bent-Pipe vs OBP·DVB-S2X ACM을 통합 분석합니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">드래그 Friis RF 체인</span>
+                <span class="tag">이중 강우 페널티(T_sky↑)</span>
+                <span class="tag">전력·C/N₀ 워터폴</span>
+                <span class="tag">Bent-Pipe vs OBP</span>
+                <span class="tag">Shannon · DVB-S2X ACM</span>
+              </div>
+              <div class="sim-footer">
+                <span class="sim-params">6 Mission · 5 RF Presets · ITU-R P.676/838</span>
+                <span class="sim-cta">시뮬레이터 열기 →</span>
+              </div>
+            </div>
+          </a>
 
-          <!-- Right Bottom: Long-RTT HARQ Pipeline & Return ACK/NACK Arc -->
-          <rect x="282" y="114" width="214" height="66" rx="8" fill="#0f172a" fill-opacity="0.82" stroke="#334a78" stroke-width="1.2"/>
-          <text x="292" y="128" fill="#c4b5fd" font-family="ui-monospace, monospace" font-size="8.8" font-weight="700">장지연 HARQ · Rel-17 Disabling</text>
-          <path d="M303 153 Q374 128 434 153" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="3.5 2" fill="none"/>
-          <circle cx="370" cy="140" r="3.2" fill="#fb7185"/>
-          <rect x="292" y="153" width="22" height="16" rx="3" fill="#38bdf8"/>
-          <rect x="318" y="153" width="22" height="16" rx="3" fill="#38bdf8"/>
-          <rect x="344" y="153" width="22" height="16" rx="3" fill="#1e293b" stroke="#475569" stroke-width="0.9"/>
-          <rect x="370" y="153" width="22" height="16" rx="3" fill="#1e293b" stroke="#475569" stroke-width="0.9"/>
-          <rect x="396" y="153" width="22" height="16" rx="3" fill="#1e293b" stroke="#475569" stroke-width="0.9"/>
-          <rect x="422" y="153" width="22" height="16" rx="3" fill="#fb923c"/>
-          <rect x="448" y="153" width="22" height="16" rx="3" fill="#34d399"/>
-          <text x="296" y="164" fill="#080d1a" font-family="ui-monospace, monospace" font-size="8.5" font-weight="800">H0</text>
-          <text x="322" y="164" fill="#080d1a" font-family="ui-monospace, monospace" font-size="8.5" font-weight="800">H1</text>
-          <text x="366" y="164" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="8" font-weight="700">STALL</text>
-          <text x="425" y="164" fill="#080d1a" font-family="ui-monospace, monospace" font-size="8.5" font-weight="800">IR</text>
-          <text x="451" y="164" fill="#080d1a" font-family="ui-monospace, monospace" font-size="8.5" font-weight="800">OK</text>
-        </svg>
+      <a class="sim-card" data-order="9" data-domain="rf" data-type="system" data-type-label="링크·시스템 분석" data-title="다중 스폿빔(Multi-Beam)·주파수 재사용·빔 호핑" data-file="multibeam-reuse-simulator.html" href="./multibeam-reuse-simulator.html" style="--accent: var(--emerald); --badge-bg: var(--emerald-soft); --badge-bd: rgba(52,211,153,0.40);">
+            <div class="sim-preview">
+              <span class="sim-badge">MULTI-BEAM · 4-COLOR · HOPPING</span>
+              <span class="sim-file">multibeam-reuse-simulator.html</span>
+              <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="mbGlow" cx="35%" cy="54%" r="58%">
+                    <stop offset="0%" stop-color="#34d399" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="520" height="196" fill="url(#mbGlow)"/>
+                <!-- 7-Cell 4-Color Hexagonal Spot-Beam Cluster (R=26, flat-top approx pointy-top) -->
+                <!-- Center Hex (170, 108) - Color 1 Cyan -->
+                <polygon points="170,82 193,95 193,121 170,134 147,121 147,95" fill="#38bdf8" fill-opacity="0.24" stroke="#38bdf8" stroke-width="1.8"/>
+                <!-- Right Hex (216, 108) - Color 2 Amber -->
+                <polygon points="216,82 239,95 239,121 216,134 193,121 193,95" fill="#fb923c" fill-opacity="0.22" stroke="#fb923c" stroke-width="1.5"/>
+                <!-- Left Hex (124, 108) - Color 2 Amber -->
+                <polygon points="124,82 147,95 147,121 124,134 101,121 101,95" fill="#fb923c" fill-opacity="0.22" stroke="#fb923c" stroke-width="1.5"/>
+                <!-- Top-Right Hex (193, 69) - Color 3 Emerald -->
+                <polygon points="193,43 216,56 216,82 193,95 170,82 170,56" fill="#34d399" fill-opacity="0.22" stroke="#34d399" stroke-width="1.5"/>
+                <!-- Top-Left Hex (147, 69) - Color 4 Violet -->
+                <polygon points="147,43 170,56 170,82 147,95 124,82 124,56" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
+                <!-- Bottom-Right Hex (193, 147) - Color 4 Violet -->
+                <polygon points="193,121 216,134 216,160 193,173 170,160 170,134" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
+                <!-- Bottom-Left Hex (147, 147) - Color 3 Emerald -->
+                <polygon points="147,121 170,134 170,160 147,173 124,160 124,134" fill="#34d399" fill-opacity="0.22" stroke="#34d399" stroke-width="1.5"/>
+                <!-- Outer Co-Channel Beam (262, 108) - Color 1 Cyan (2-ring reuse) -->
+                <polygon points="262,82 285,95 285,121 262,134 239,121 239,95" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="3.5 2"/>
+                <!-- Co-Channel Interferer Vector to UE -->
+                <line x1="262" y1="108" x2="176" y2="112" stroke="#fb7185" stroke-width="1.7" stroke-dasharray="4 3"/>
+                <circle cx="262" cy="108" r="3.6" fill="#fb7185"/>
+                <!-- Serving UE Star/Node -->
+                <circle cx="176" cy="112" r="5" fill="#facc15" stroke="#080d1a" stroke-width="1.4"/>
+                <!-- Cell Color Labels -->
+                <text x="158" y="103" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">F1·R</text>
+                <text x="204" y="111" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="9" font-weight="700">F1·L</text>
+                <text x="112" y="111" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="9" font-weight="700">F1·L</text>
+                <text x="181" y="72" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="9" font-weight="700">F2·R</text>
+                <text x="135" y="72" fill="var(--violet)" font-family="ui-monospace, monospace" font-size="9" font-weight="700">F2·L</text>
+                <text x="135" y="150" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="9" font-weight="700">F2·R</text>
+                <text x="181" y="150" fill="var(--violet)" font-family="ui-monospace, monospace" font-size="9" font-weight="700">F2·L</text>
+                <text x="250" y="102" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="9" font-weight="700">CCI</text>
+                <!-- Right Side: Mini BHTP Beam Hopping Time Plan Matrix -->
+                <rect x="316" y="52" width="176" height="114" rx="9" fill="#0f172a" fill-opacity="0.58" stroke="#334a78" stroke-width="1.3"/>
+                <text x="328" y="68" fill="var(--text-muted)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">BHTP 타임플랜 (t₁–t₆)</text>
+                <!-- Active Slot Column Highlight -->
+                <rect x="382" y="75" width="22" height="66" rx="3" fill="#34d399" fill-opacity="0.14" stroke="#34d399" stroke-opacity="0.55" stroke-width="1"/>
+                <!-- 4 Beams x 6 Slots grid -->
+                <rect x="330" y="79" width="20" height="11" rx="2.5" fill="#38bdf8" fill-opacity="0.82"/>
+                <rect x="356" y="79" width="20" height="11" rx="2.5" fill="#1e293b"/>
+                <rect x="383" y="79" width="20" height="11" rx="2.5" fill="#38bdf8" fill-opacity="0.88"/>
+                <rect x="409" y="79" width="20" height="11" rx="2.5" fill="#1e293b"/>
+                <rect x="435" y="79" width="20" height="11" rx="2.5" fill="#38bdf8" fill-opacity="0.82"/>
+                <rect x="461" y="79" width="20" height="11" rx="2.5" fill="#1e293b"/>
+                <rect x="330" y="95" width="20" height="11" rx="2.5" fill="#1e293b"/>
+                <rect x="356" y="95" width="20" height="11" rx="2.5" fill="#34d399" fill-opacity="0.85"/>
+                <rect x="383" y="95" width="20" height="11" rx="2.5" fill="#1e293b"/>
+                <rect x="409" y="95" width="20" height="11" rx="2.5" fill="#34d399" fill-opacity="0.85"/>
+                <rect x="435" y="95" width="20" height="11" rx="2.5" fill="#1e293b"/>
+                <rect x="461" y="95" width="20" height="11" rx="2.5" fill="#34d399" fill-opacity="0.85"/>
+                <rect x="330" y="111" width="20" height="11" rx="2.5" fill="#fb923c" fill-opacity="0.85"/>
+                <rect x="356" y="111" width="20" height="11" rx="2.5" fill="#fb923c" fill-opacity="0.85"/>
+                <rect x="383" y="111" width="20" height="11" rx="2.5" fill="#fb923c" fill-opacity="0.92"/>
+                <rect x="409" y="111" width="20" height="11" rx="2.5" fill="#1e293b"/>
+                <rect x="435" y="111" width="20" height="11" rx="2.5" fill="#fb923c" fill-opacity="0.85"/>
+                <rect x="461" y="111" width="20" height="11" rx="2.5" fill="#fb923c" fill-opacity="0.85"/>
+                <rect x="330" y="127" width="20" height="11" rx="2.5" fill="#1e293b"/>
+                <rect x="356" y="127" width="20" height="11" rx="2.5" fill="#a78bfa" fill-opacity="0.82"/>
+                <rect x="383" y="127" width="20" height="11" rx="2.5" fill="#1e293b"/>
+                <rect x="409" y="127" width="20" height="11" rx="2.5" fill="#a78bfa" fill-opacity="0.82"/>
+                <rect x="435" y="127" width="20" height="11" rx="2.5" fill="#1e293b"/>
+                <rect x="461" y="127" width="20" height="11" rx="2.5" fill="#1e293b"/>
+                <text x="328" y="156" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">전력 집중 부스트 · 핫스팟 수요적응</text>
+                <!-- Bottom caption -->
+                <text x="40" y="182" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">★ UE SINR · Earth-Fixed / Moving</text>
+              </svg>
+            </div>
+            <div class="sim-body">
+              <div class="sim-kicker"><span class="sim-num">#09</span><span class="sim-type-chip">링크·시스템 분석</span></div>
+              <h2>다중 스폿빔(Multi-Beam) · 주파수 재사용 &amp; 빔 호핑 시뮬레이터</h2>
+              <p>
+                4-Color(2F×2P)·FFR(1-Color + 프리코딩)·3-Color·7-Color와 시분할 빔 호핑(BHTP)을 육각 37 스폿빔 격자에서 비교하고, C/(N+I) 히트맵·간섭원 분해·Earth-Fixed vs Earth-Moving 패스와 핫스팟 수요 충족률을 2D/3D/1D 단면으로 분석합니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">4-Color · FFR · 프리코딩</span>
+                <span class="tag">시분할 빔 호핑(BHTP)</span>
+                <span class="tag">2D SINR·C/I 히트맵</span>
+                <span class="tag">Earth-Fixed vs Moving</span>
+                <span class="tag">3D 빔콘 · 1D 단면 · ★UE</span>
+              </div>
+              <div class="sim-footer">
+                <span class="sim-params">7 Presets · 37 Spot Beams · 2D/3D/1D/BHTP</span>
+                <span class="sim-cta">시뮬레이터 열기 →</span>
+              </div>
+            </div>
+          </a>
       </div>
-      <div class="sim-body">
-        <h2>OFDMA 도플러 ICI · 3GPP NTN Timing Advance(TA) · 장지연 HARQ</h2>
-        <p>
-          잔여 도플러(ε=δf/Δf)로 부반송파 Sinc 직교성이 무너지는 ICI·성상도 열화와 NR SCS(15~120 kHz) 트레이드오프를 시각화하고, Common+GNSS UE-Specific TA 상향링크·PRACH 정렬, FEC 블록 시간 인터리버 버스트 복구 및 장지연 HARQ 스톨 vs Rel-17 HARQ Disabling을 통합 분석합니다.
-        </p>
-        <div class="tag-row">
-          <span class="tag">OFDMA Sinc · ICI 매트릭스</span>
-          <span class="tag">SCS 15~120 kHz · CP</span>
-          <span class="tag">Common + GNSS TA · PRACH</span>
-          <span class="tag">장지연 HARQ · Disabling</span>
-          <span class="tag">LDPC · 시간 인터리버</span>
-        </div>
-        <div class="sim-footer">
-          <span class="sim-params">8 Presets · TN/LEO/MEO/GEO · Interactive Drag &amp; Sweep</span>
-          <span class="sim-cta">시뮬레이터 열기 →</span>
-        </div>
-      </div>
-    </a>
+    </section>
 
-    <!-- Card 10: 6 Classical Orbital Elements (COE), Coordinate Transforms & J2 Perturbations / Eclipse Simulator -->
-    <a class="sim-card" href="./kepler-coe-perturbations-simulator.html" style="--accent: var(--amber); --badge-bg: var(--amber-soft); --badge-bd: rgba(251,146,60,0.42);">
-      <div class="sim-preview">
-        <span class="sim-badge">COE · FRAMES · J₂ · ECLIPSE</span>
-        <span class="sim-file">kepler-coe-perturbations-simulator.html</span>
-        <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <radialGradient id="coeGlow" cx="38%" cy="54%" r="58%">
-              <stop offset="0%" stop-color="#fb923c" stop-opacity="0.16"/>
-              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="umbraGrad10" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#fb7185" stop-opacity="0.34"/>
-              <stop offset="100%" stop-color="#fb7185" stop-opacity="0.03"/>
-            </linearGradient>
-            <radialGradient id="earthCoeGrad" cx="32%" cy="40%" r="65%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.88"/>
-              <stop offset="65%" stop-color="#14366b" stop-opacity="0.96"/>
-              <stop offset="100%" stop-color="#071022" stop-opacity="0.98"/>
-            </radialGradient>
-          </defs>
-          <rect width="520" height="196" fill="url(#coeGlow)"/>
-          <!-- Conical Umbra Shadow extending right from Earth -->
-          <polygon points="184,74 306,82 306,126 184,134" fill="url(#umbraGrad10)"/>
-          <line x1="184" y1="74" x2="306" y2="82" stroke="#fb7185" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 3"/>
-          <line x1="184" y1="134" x2="306" y2="126" stroke="#fb7185" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 3"/>
-          <!-- Equatorial Reference Plane -->
-          <ellipse cx="184" cy="104" rx="116" ry="34" fill="#38bdf8" fill-opacity="0.06" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="4 3"/>
-          <!-- Ghost initial orbit (J2 precessed comparison) -->
-          <ellipse cx="184" cy="104" rx="112" ry="52" transform="rotate(-18 184 104)" stroke="#94a3b8" stroke-opacity="0.36" stroke-width="1.3" stroke-dasharray="4 4"/>
-          <!-- Active inclined eccentric orbit -->
-          <ellipse cx="184" cy="104" rx="112" ry="52" transform="rotate(-30 184 104)" stroke="#38bdf8" stroke-width="2.2"/>
-          <!-- Eclipse highlighted segment on orbit -->
-          <path d="M276 62 A112 52 -30 0 1 285 96" stroke="#fb7185" stroke-width="3.2" stroke-linecap="round"/>
-          <!-- Line of Nodes -->
-          <line x1="88" y1="126" x2="280" y2="82" stroke="#34d399" stroke-width="1.5" stroke-dasharray="4 3"/>
-          <!-- Earth Sphere -->
-          <circle cx="184" cy="104" r="30" fill="url(#earthCoeGrad)" stroke="#38bdf8" stroke-opacity="0.72" stroke-width="1.4"/>
-          <!-- Orbit normal h vector & i arc -->
-          <line x1="184" y1="104" x2="184" y2="48" stroke="#94a3b8" stroke-opacity="0.65" stroke-width="1.2"/>
-          <line x1="184" y1="104" x2="156" y2="54" stroke="#a78bfa" stroke-width="1.9"/>
-          <path d="M184 68 A36 36 0 0 0 166 73" stroke="#a78bfa" stroke-width="1.8" fill="none"/>
-          <!-- Perigee vector & Satellite -->
-          <line x1="184" y1="104" x2="112" y2="146" stroke="#fb7185" stroke-width="1.5"/>
-          <circle cx="112" cy="146" r="4" fill="#fb7185"/>
-          <circle cx="242" cy="88" r="4.2" fill="#34d399"/>
-          <circle cx="222" cy="54" r="5.5" fill="#facc15" stroke="#ffffff" stroke-width="1.5"/>
-          <!-- Sun indicator on left -->
-          <circle cx="52" cy="104" r="7.5" fill="#facc15"/>
-          <line x1="65" y1="104" x2="108" y2="104" stroke="#facc15" stroke-width="1.6"/>
-          <polygon points="113,104 105,100 105,108" fill="#facc15"/>
-          <!-- Right Side Mini Analemma & J2 Panel -->
-          <rect x="334" y="48" width="160" height="118" rx="9" fill="#0f172a" fill-opacity="0.62" stroke="#334a78" stroke-width="1.3"/>
-          <text x="346" y="64" fill="var(--text-muted)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">보조원 · Analemma · J₂</text>
-          <!-- Mini Figure-8 Analemma -->
-          <path d="M376 112 C360 96 364 78 376 78 C388 78 392 96 376 112 C356 128 360 152 376 152 C392 152 396 128 376 112 Z" stroke="#38bdf8" stroke-width="1.9" fill="none"/>
-          <circle cx="376" cy="112" r="3.4" fill="#facc15"/>
-          <!-- Mini J2 Ω̇ & ω̇ curves -->
-          <line x1="414" y1="114" x2="484" y2="114" stroke="#64748b" stroke-width="1"/>
-          <path d="M414 142 Q449 114 484 86" stroke="#34d399" stroke-width="1.8" fill="none"/>
-          <path d="M414 82 Q449 142 484 82" stroke="#fb7185" stroke-width="1.7" fill="none"/>
-          <circle cx="432" cy="114" r="2.8" fill="#facc15"/>
-          <text x="414" y="156" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="8.8" font-weight="700">63.4° · SSO</text>
-          <!-- Labels -->
-          <text x="38" y="88" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">☉ 태양</text>
-          <text x="134" y="54" fill="var(--violet)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">h · i</text>
-          <text x="234" y="54" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">SAT (ν)</text>
-          <text x="249" y="86" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">☊ Ω</text>
-          <text x="256" y="122" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">Umbra</text>
-          <text x="40" y="182" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">a·e·i·Ω·ω·ν · ECI↔ECEF↔SEZ · J₂ · Drag · SoC</text>
-        </svg>
-      </div>
-      <div class="sim-body">
-        <h2>6대 케플러 궤도요소(COE) · 좌표계 변환 &amp; J₂ 섭동·이클립스 시뮬레이터</h2>
-        <p>
-          케플러 6요소(a, e, i, Ω, ω, ν)·보조원·면적속도 일정, ECI↔ECEF↔SEZ(Az/El) 좌표 변환과 GEO 8자 Analemma, 그리고 365일 J₂ 세차(SSO·63.435° 동결궤도)·대기항력 고도붕괴·원뿔 그림자(Umbra/Penumbra)·배터리 SoC·GEO Station-Keeping을 통합 시각화합니다.
-        </p>
-        <div class="tag-row">
-          <span class="tag">3D COE·보조원(M/E/ν)</span>
-          <span class="tag">ECI↔ECEF↔SEZ·하늘도</span>
-          <span class="tag">GEO 8자 Analemma</span>
-          <span class="tag">J₂ SSO·63.4° 동결·항력</span>
-          <span class="tag">Umbra/Penumbra·SoC·SK</span>
+    <section class="domain-section" data-section-id="network" style="--sec-accent: var(--violet); --sec-soft: var(--violet-soft);">
+      <div class="section-head">
+        <div class="section-head-left">
+          <span class="section-num">04</span>
+          <div>
+            <h2>3GPP NTN 물리계층 & 위성 광 네트워크 <span class="section-en">NTN PHY, Synchronization & Optical Networking</span></h2>
+            <p class="section-flow">OFDMA 도플러 ICI·Timing Advance·장지연 HARQ → 1550 nm 광 ISL +Grid 라우팅·대륙간 레이스</p>
+          </div>
         </div>
-        <div class="sim-footer">
-          <span class="sim-params">10 Presets · Short/365d · 3D/5-Tab/6-Charts</span>
-          <span class="sim-cta">시뮬레이터 열기 →</span>
-        </div>
+        <span class="section-count">2종</span>
       </div>
-    </a>
+      <div class="sim-grid">
+      <a class="sim-card" data-order="10" data-domain="network" data-type="protocol" data-type-label="PHY·네트워크" data-title="OFDMA 도플러 ICI·3GPP NTN TA·장지연 HARQ" data-file="ntn-ofdma-ta-harq-simulator.html" href="./ntn-ofdma-ta-harq-simulator.html" style="--accent: var(--violet); --badge-bg: var(--violet-soft); --badge-bd: rgba(167,139,250,0.42);">
+            <div class="sim-preview">
+              <span class="sim-badge">3GPP NTN PHY · ICI · TA · HARQ</span>
+              <span class="sim-file">ntn-ofdma-ta-harq-simulator.html</span>
+              <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="ntnPhyGlow" cx="32%" cy="52%" r="60%">
+                    <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.18"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="520" height="196" fill="url(#ntnPhyGlow)"/>
+                <!-- Left Half: Shifted OFDMA Sinc Subcarriers & ICI Leakage at m=0 -->
+                <line x1="28" y1="156" x2="262" y2="156" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="1.2"/>
+                <!-- FFT sampling combs -->
+                <line x1="90" y1="54" x2="90" y2="156" stroke="#94a3b8" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="3 3"/>
+                <line x1="145" y1="48" x2="145" y2="156" stroke="#38bdf8" stroke-opacity="0.72" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <line x1="200" y1="54" x2="200" y2="156" stroke="#94a3b8" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="3 3"/>
+                <!-- Adjacent Sinc k=-1 (shifted by +eps) -->
+                <path d="M36 156 Q68 152 84 114 Q102 62 118 114 Q134 148 164 156" stroke="#fb923c" stroke-opacity="0.82" stroke-width="1.7" fill="none"/>
+                <!-- Target Sinc k=0 (shifted by +eps) -->
+                <path d="M90 156 Q124 152 140 112 Q158 52 176 112 Q192 150 222 156" stroke="#38bdf8" stroke-width="2.4" fill="#38bdf8" fill-opacity="0.12"/>
+                <!-- Adjacent Sinc k=+1 -->
+                <path d="M148 156 Q178 152 195 116 Q212 66 230 116 Q244 150 262 156" stroke="#a78bfa" stroke-opacity="0.82" stroke-width="1.7" fill="none"/>
+                <!-- ICI Leakage Stem & Desired Sample at m=0 (x=145) -->
+                <line x1="145" y1="156" x2="145" y2="96" stroke="#38bdf8" stroke-width="2.4"/>
+                <circle cx="145" cy="96" r="4.2" fill="#38bdf8" stroke="#080d1a" stroke-width="1.2"/>
+                <line x1="141" y1="156" x2="141" y2="132" stroke="#fb7185" stroke-width="2.5"/>
+                <circle cx="141" cy="132" r="3.4" fill="#fb7185"/>
+                <text x="148" y="64" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="9.8" font-weight="700">ε = δf/Δf</text>
+                <text x="42" y="176" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">Sinc 직교성 붕괴 · ICI 누설</text>
 
-    <!-- Card 11: Satellite Multipath Fading & Shadowing (LMS / 3GPP NTN Channel) Simulator -->
-    <a class="sim-card" href="./lms-ntn-channel-simulator.html" style="--accent: var(--violet); --badge-bg: var(--violet-soft); --badge-bd: rgba(167,139,250,0.42);">
-      <div class="sim-preview">
-        <span class="sim-badge">LMS · NTN FADING · SHADOWING</span>
-        <span class="sim-file">lms-ntn-channel-simulator.html</span>
-        <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <radialGradient id="lmsGlow" cx="34%" cy="46%" r="58%">
-              <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.18"/>
-              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="520" height="196" fill="url(#lmsGlow)"/>
-          <!-- Ground surface -->
-          <line x1="22" y1="164" x2="296" y2="164" stroke="#94a3b8" stroke-opacity="0.55" stroke-width="1.5"/>
-          <!-- Building obstacle intruding near 1st Fresnel zone -->
-          <rect x="134" y="108" width="32" height="56" rx="2" fill="#a78bfa" fill-opacity="0.22" stroke="#fb7185" stroke-width="1.6"/>
-          <!-- Background urban building -->
-          <rect x="200" y="122" width="28" height="42" rx="2" fill="#334155" fill-opacity="0.35" stroke="#64748b" stroke-opacity="0.45" stroke-width="1.1"/>
-          <!-- 1st Fresnel zone ellipsoid along LoS ray -->
-          <ellipse cx="152" cy="100" rx="108" ry="18" transform="rotate(-29 152 100)" fill="#34d399" fill-opacity="0.11" stroke="#34d399" stroke-opacity="0.72" stroke-width="1.3" stroke-dasharray="4 3"/>
-          <!-- Direct LoS ray -->
-          <line x1="246" y1="48" x2="58" y2="152" stroke="#38bdf8" stroke-width="2.4"/>
-          <!-- 2-Ray ground reflection -->
-          <polyline points="256,56 126,164 58,152" stroke="#fb923c" stroke-width="1.8" stroke-dasharray="5 3" fill="none"/>
-          <circle cx="126" cy="164" r="3.6" fill="#fb923c"/>
-          <!-- Multipath scatter rays -->
-          <line x1="208" y1="126" x2="58" y2="152" stroke="#a78bfa" stroke-opacity="0.6" stroke-width="1.3"/>
-          <line x1="150" y1="112" x2="58" y2="152" stroke="#a78bfa" stroke-opacity="0.6" stroke-width="1.3"/>
-          <!-- Satellite & UE -->
-          <circle cx="246" cy="48" r="5.2" fill="#facc15" stroke="#080d1a" stroke-width="1.2"/>
-          <circle cx="58" cy="152" r="4.5" fill="#ffffff" stroke="#34d399" stroke-width="2"/>
-          <!-- Right panel: Mini Complex Phasor + Fading Envelope -->
-          <rect x="314" y="48" width="182" height="122" rx="9" fill="#0f172a" fill-opacity="0.82" stroke="#334a78" stroke-width="1.3"/>
-          <!-- Mini Phasor circle -->
-          <circle cx="358" cy="106" r="30" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
-          <circle cx="358" cy="106" r="11" fill="#fb7185" fill-opacity="0.18" stroke="#fb7185" stroke-dasharray="2.5 2" stroke-width="1.2"/>
-          <line x1="358" y1="106" x2="379" y2="98" stroke="#34d399" stroke-width="2"/>
-          <line x1="379" y1="98" x2="384" y2="88" stroke="#fb923c" stroke-width="1.6"/>
-          <polyline points="384,88 377,81 368,85 372,94" stroke="#a78bfa" stroke-width="1.3" fill="none"/>
-          <line x1="358" y1="106" x2="372" y2="94" stroke="#38bdf8" stroke-width="2.2"/>
-          <!-- Mini scrolling fading waveform -->
-          <line x1="400" y1="128" x2="486" y2="128" stroke="#fb7185" stroke-width="1.2" stroke-dasharray="3 2"/>
-          <path d="M400 94 Q410 88 418 102 T434 136 T450 92 T466 108 T484 86" stroke="#38bdf8" stroke-width="2" fill="none"/>
-          <path d="M400 96 Q424 114 446 106 T484 92" stroke="#fb923c" stroke-width="1.3" stroke-dasharray="3 2" fill="none"/>
-          <!-- Labels -->
-          <text x="196" y="42" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">SAT (θ_el)</text>
-          <text x="92" y="88" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">1차 프레넬 r_F1</text>
-          <text x="112" y="178" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">2-Ray |Γ|</text>
-          <text x="42" y="178" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">UE</text>
-          <text x="326" y="64" fill="#c4b5fd" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">Phasor · |h(t)| Fading</text>
-          <text x="326" y="158" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">Abdi SR · Loo · TR 38.811</text>
-        </svg>
-      </div>
-      <div class="sim-body">
-        <h2>위성 다중경로 페이딩 &amp; 섀도잉 (LMS / 3GPP NTN 채널) 시뮬레이터</h2>
-        <p>
-          2-Ray 지면 반사(H/V/RHCP)·1차 프레넬 존 회절을 직접 드래그로 탐색하고, 3GPP TR 38.811 앙각별 LoS 확률·Rician K·클러터 손실, Abdi Shadowed-Rician/Loo 분포, 실시간 복소 페이저 합성과 광대역 NTN-TDL 지연 확산을 통합 분석합니다.
-        </p>
-        <div class="tag-row">
-          <span class="tag">2-Ray 반사 · 프레넬 회절</span>
-          <span class="tag">3GPP TR 38.811 P_LoS·K</span>
-          <span class="tag">Abdi SR · Loo · 2-State</span>
-          <span class="tag">실시간 페이저·LCR/AFD</span>
-          <span class="tag">NTN-TDL 지연확산·B_c</span>
-        </div>
-        <div class="sim-footer">
-          <span class="sim-params">8 Presets · 4 Envs · Interactive Ray-Tracing</span>
-          <span class="sim-cta">시뮬레이터 열기 →</span>
-        </div>
-      </div>
-    </a>
+                <!-- Right Top: 3GPP NTN TA Alignment Inside ±T_CP Window -->
+                <rect x="282" y="44" width="214" height="62" rx="8" fill="#0f172a" fill-opacity="0.82" stroke="#334a78" stroke-width="1.2"/>
+                <rect x="372" y="52" width="38" height="46" rx="3" fill="#34d399" fill-opacity="0.18" stroke="#34d399" stroke-opacity="0.72" stroke-width="1" stroke-dasharray="3 2"/>
+                <rect x="377" y="57" width="54" height="9" rx="2.5" fill="#34d399" fill-opacity="0.92"/>
+                <rect x="383" y="70" width="54" height="9" rx="2.5" fill="#38bdf8" fill-opacity="0.92"/>
+                <rect x="388" y="83" width="54" height="9" rx="2.5" fill="#fb7185" fill-opacity="0.92"/>
+                <text x="292" y="65" fill="#34d399" font-family="ui-monospace, monospace" font-size="9" font-weight="700">UE₁ 근거리</text>
+                <text x="292" y="78" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="9" font-weight="700">UE₂ 중심</text>
+                <text x="292" y="91" fill="#fb7185" font-family="ui-monospace, monospace" font-size="9" font-weight="700">UE₃ 원거리</text>
+                <text x="444" y="66" fill="#34d399" font-family="ui-monospace, monospace" font-size="8.8" font-weight="700">±T_CP</text>
+                <text x="444" y="80" fill="#facc15" font-family="ui-monospace, monospace" font-size="8.8" font-weight="700">TA 정렬</text>
 
+                <!-- Right Bottom: Long-RTT HARQ Pipeline & Return ACK/NACK Arc -->
+                <rect x="282" y="114" width="214" height="66" rx="8" fill="#0f172a" fill-opacity="0.82" stroke="#334a78" stroke-width="1.2"/>
+                <text x="292" y="128" fill="#c4b5fd" font-family="ui-monospace, monospace" font-size="8.8" font-weight="700">장지연 HARQ · Rel-17 Disabling</text>
+                <path d="M303 153 Q374 128 434 153" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="3.5 2" fill="none"/>
+                <circle cx="370" cy="140" r="3.2" fill="#fb7185"/>
+                <rect x="292" y="153" width="22" height="16" rx="3" fill="#38bdf8"/>
+                <rect x="318" y="153" width="22" height="16" rx="3" fill="#38bdf8"/>
+                <rect x="344" y="153" width="22" height="16" rx="3" fill="#1e293b" stroke="#475569" stroke-width="0.9"/>
+                <rect x="370" y="153" width="22" height="16" rx="3" fill="#1e293b" stroke="#475569" stroke-width="0.9"/>
+                <rect x="396" y="153" width="22" height="16" rx="3" fill="#1e293b" stroke="#475569" stroke-width="0.9"/>
+                <rect x="422" y="153" width="22" height="16" rx="3" fill="#fb923c"/>
+                <rect x="448" y="153" width="22" height="16" rx="3" fill="#34d399"/>
+                <text x="296" y="164" fill="#080d1a" font-family="ui-monospace, monospace" font-size="8.5" font-weight="800">H0</text>
+                <text x="322" y="164" fill="#080d1a" font-family="ui-monospace, monospace" font-size="8.5" font-weight="800">H1</text>
+                <text x="366" y="164" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="8" font-weight="700">STALL</text>
+                <text x="425" y="164" fill="#080d1a" font-family="ui-monospace, monospace" font-size="8.5" font-weight="800">IR</text>
+                <text x="451" y="164" fill="#080d1a" font-family="ui-monospace, monospace" font-size="8.5" font-weight="800">OK</text>
+              </svg>
+            </div>
+            <div class="sim-body">
+              <div class="sim-kicker"><span class="sim-num">#10</span><span class="sim-type-chip">PHY·네트워크</span></div>
+              <h2>OFDMA 도플러 ICI · 3GPP NTN Timing Advance(TA) · 장지연 HARQ</h2>
+              <p>
+                잔여 도플러(ε=δf/Δf)로 부반송파 Sinc 직교성이 무너지는 ICI·성상도 열화와 NR SCS(15~120 kHz) 트레이드오프를 시각화하고, Common+GNSS UE-Specific TA 상향링크·PRACH 정렬, FEC 블록 시간 인터리버 버스트 복구 및 장지연 HARQ 스톨 vs Rel-17 HARQ Disabling을 통합 분석합니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">OFDMA Sinc · ICI 매트릭스</span>
+                <span class="tag">SCS 15~120 kHz · CP</span>
+                <span class="tag">Common + GNSS TA · PRACH</span>
+                <span class="tag">장지연 HARQ · Disabling</span>
+                <span class="tag">LDPC · 시간 인터리버</span>
+              </div>
+              <div class="sim-footer">
+                <span class="sim-params">8 Presets · TN/LEO/MEO/GEO · Interactive Drag &amp; Sweep</span>
+                <span class="sim-cta">시뮬레이터 열기 →</span>
+              </div>
+            </div>
+          </a>
+
+      <a class="sim-card" data-order="11" data-domain="network" data-type="protocol" data-type-label="PHY·네트워크" data-title="광 ISL 라우팅·선행 지향각(PAA)·지연 레이스" data-file="optical-isl-routing-simulator.html" href="./optical-isl-routing-simulator.html" style="--accent: var(--gold); --badge-bg: rgba(250,204,21,0.16); --badge-bd: rgba(250,204,21,0.42);">
+            <div class="sim-preview">
+              <span class="sim-badge">OPTICAL ISL · PAA · RACE</span>
+              <span class="sim-file">optical-isl-routing-simulator.html</span>
+              <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="islGlow" cx="50%" cy="56%" r="58%">
+                    <stop offset="0%" stop-color="#34d399" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="earthIslGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
+                    <stop offset="100%" stop-color="#0f2757" stop-opacity="0.06"/>
+                  </linearGradient>
+                </defs>
+                <rect width="520" height="196" fill="url(#islGlow)"/>
+                <!-- Curved Earth Horizon -->
+                <path d="M24 196 Q260 118 496 196 Z" fill="url(#earthIslGrad)"/>
+                <path d="M24 196 Q260 118 496 196" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1.5"/>
+                <!-- Subsea Fiber Cable Path (0.681c) -->
+                <path d="M88 164 Q180 144 260 148 T432 164" stroke="#fb923c" stroke-width="2.4" stroke-dasharray="6 4"/>
+                <circle cx="242" cy="147" r="5" fill="#fb923c" stroke="#ffffff" stroke-width="1.5"/>
+                <!-- Background +Grid mesh -->
+                <line x1="120" y1="74" x2="188" y2="54" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.1"/>
+                <line x1="188" y1="54" x2="262" y2="70" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.1"/>
+                <line x1="262" y1="70" x2="342" y2="52" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.1"/>
+                <line x1="342" y1="52" x2="404" y2="76" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.1"/>
+                <!-- Active Dijkstra 1550 nm Optical ISL Path -->
+                <line x1="88" y1="164" x2="132" y2="86" stroke="#facc15" stroke-width="2" stroke-dasharray="3.5 2.5"/>
+                <line x1="132" y1="86" x2="210" y2="62" stroke="#38bdf8" stroke-width="2.8"/>
+                <line x1="210" y1="62" x2="306" y2="60" stroke="#34d399" stroke-width="2.8"/>
+                <line x1="306" y1="60" x2="388" y2="86" stroke="#38bdf8" stroke-width="2.8"/>
+                <line x1="388" y1="86" x2="432" y2="164" stroke="#facc15" stroke-width="2" stroke-dasharray="3.5 2.5"/>
+                <!-- PAA Lead Angle hint on middle hop -->
+                <line x1="210" y1="62" x2="306" y2="48" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="3 2"/>
+                <!-- Racing Laser Photon -->
+                <circle cx="352" cy="74" r="5.5" fill="#ffffff" stroke="#38bdf8" stroke-width="2.2"/>
+                <!-- Satellites & Cities -->
+                <circle cx="132" cy="86" r="4.6" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
+                <circle cx="210" cy="62" r="4.8" fill="#34d399" stroke="#ffffff" stroke-width="1.2"/>
+                <circle cx="306" cy="60" r="4.8" fill="#34d399" stroke="#ffffff" stroke-width="1.2"/>
+                <circle cx="388" cy="86" r="4.6" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
+                <circle cx="88" cy="164" r="5" fill="#fb7185" stroke="#ffffff" stroke-width="1.4"/>
+                <circle cx="432" cy="164" r="5" fill="#facc15" stroke="#ffffff" stroke-width="1.4"/>
+                <!-- Labels -->
+                <text x="196" y="42" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">θ_PAA = 2v⊥/c</text>
+                <text x="318" y="44" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">1550 nm (1.0c)</text>
+                <text x="206" y="135" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">해저 광케이블 (0.681c)</text>
+                <text x="58" y="182" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">SRC 서울</text>
+                <text x="412" y="182" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">DST 뉴욕</text>
+              </svg>
+            </div>
+            <div class="sim-body">
+              <div class="sim-kicker"><span class="sim-num">#11</span><span class="sim-type-chip">PHY·네트워크</span></div>
+              <h2>광 ISL 라우팅 · 선행 지향각(PAA) · 대륙간 지연시간 레이스</h2>
+              <p>
+                1550 nm 초협빔 광학 단말(회절 빔폭·링크버짓)과 선행 지향각(θ_PAA = 2v⊥/c)의 2배 계수 원리를 시공간 단면으로 해부하고, Walker +Grid 토폴로지 Dijkstra 최단경로 vs 해저 광케이블(0.681c) 실시간 대륙간 패킷 레이스와 교차거리 D*를 시각화합니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">1550 nm 초협빔·링크버짓</span>
+                <span class="tag">선행 지향각 2v⊥/c</span>
+                <span class="tag">+Grid Dijkstra · 토러스</span>
+                <span class="tag">해저케이블 0.681c 레이스</span>
+                <span class="tag">교차거리 D* · 장애 우회</span>
+              </div>
+              <div class="sim-footer">
+                <span class="sim-params">9 Intercontinental Routes · 6 Constellations · 3D/2D/Torus</span>
+                <span class="sim-cta">시뮬레이터 열기 →</span>
+              </div>
+            </div>
+          </a>
+      </div>
+    </section>
   </main>
 
   <!-- FOOTER -->
@@ -1218,6 +1544,8 @@
 <script>
 (() => {
   'use strict';
+
+  /* Theme toggle (shared with all simulators) */
   const btn = document.getElementById('btnTheme');
   let theme = 'dark';
   try {
@@ -1231,9 +1559,189 @@
     btn.textContent = t === 'dark' ? '☀ 라이트 모드' : '🌙 다크 모드';
     try { localStorage.setItem('satcom-sims-theme', t); } catch (_) {}
   }
-
   btn.addEventListener('click', () => applyTheme(theme === 'dark' ? 'light' : 'dark'));
   applyTheme(theme);
+
+  /* Domain & Type Grouping + Filtering + Sorting Engine */
+  const DOMAIN_META = [
+    {
+      id: 'orbit', num: '01',
+      title: '궤도 동역학 & 위성군', en: 'Orbital Mechanics & Constellations',
+      flow: '케플러 6요소·좌표변환·J₂/일식 → 궤도 기동·천이(Δv) → 다중 셸 위성군·Revisit·ISL',
+      accent: 'var(--amber)', soft: 'var(--amber-soft)'
+    },
+    {
+      id: 'channel', num: '02',
+      title: '전자기파 · 전파 전파 & 위성 채널', en: 'EM Waves, Propagation & NTN Channel',
+      flow: '평면파·편파·대기/강우 감쇠 → 다중경로 페이딩·섀도잉 → 왕복 전파(RTT) → 오프-오빗 도플러',
+      accent: 'var(--cyan)', soft: 'var(--cyan-soft)'
+    },
+    {
+      id: 'rf', num: '03',
+      title: 'RF 프론트엔드 · 링크 버짓 & 다중 스폿빔', en: 'RF Chain, Link Budget & Multi-Beam',
+      flow: '열잡음(G/T·Friis)·단일 링크 버짓(C/N) → 다중 스폿빔 재사용·간섭(C/(N+I))·빔 호핑',
+      accent: 'var(--emerald)', soft: 'var(--emerald-soft)'
+    },
+    {
+      id: 'network', num: '04',
+      title: '3GPP NTN 물리계층 & 위성 광 네트워크', en: 'NTN PHY, Synchronization & Optical Networking',
+      flow: 'OFDMA 도플러 ICI·Timing Advance·장지연 HARQ → 1550 nm 광 ISL +Grid 라우팅·대륙간 레이스',
+      accent: 'var(--violet)', soft: 'var(--violet-soft)'
+    }
+  ];
+
+  const TYPE_META = [
+    {
+      id: 'orbit3d', num: 'T1',
+      title: '3D 궤도·기하 시뮬레이션', en: '3D Orbital & Geometry Dynamics',
+      flow: '3D ECI/ECEF 지구본 · 케플러 6요소 · 호만/멀티번 기동 · 다중 셸 위성군',
+      accent: 'var(--amber)', soft: 'var(--amber-soft)'
+    },
+    {
+      id: 'wave', num: 'T2',
+      title: '파동 · 채널 물리 시뮬레이션', en: 'EM Wave & Propagation Channel Physics',
+      flow: '3D 평면파·푸앵카레 구 · ITU-R 대기/강우 감쇠 · 2-Ray 프레넬·페이저 페이딩',
+      accent: 'var(--cyan)', soft: 'var(--cyan-soft)'
+    },
+    {
+      id: 'spatiotemporal', num: 'T3',
+      title: '시공간 전파 기하 비주얼라이저', en: 'Spatiotemporal RTT & Doppler Geometry',
+      flow: '이동 위성 DL/UL 교차점(RTT) · 오프-오빗 셀 잔여 도플러 기울기 회전',
+      accent: 'var(--gold)', soft: 'rgba(250, 204, 21, 0.16)'
+    },
+    {
+      id: 'system', num: 'T4',
+      title: '링크 · 시스템 성능 분석기', en: 'RF Chain, Link Budget & Multi-Beam System',
+      flow: '드래그 Friis 잡음 체인 · 링크 워터폴 · 37빔 SINR 히트맵 & BHTP 빔 호핑',
+      accent: 'var(--emerald)', soft: 'var(--emerald-soft)'
+    },
+    {
+      id: 'protocol', num: 'T5',
+      title: 'PHY · 네트워크 프로토콜 시뮬레이터', en: '3GPP NTN PHY & Optical ISL Routing',
+      flow: 'OFDMA Sinc ICI · Timing Advance · 장지연 HARQ · +Grid Dijkstra 광 ISL 레이스',
+      accent: 'var(--violet)', soft: 'var(--violet-soft)'
+    }
+  ];
+
+  const root = document.getElementById('catalogRoot');
+  const allCards = Array.from(root.querySelectorAll('.sim-card'));
+  const visibleCountEl = document.getElementById('visibleCount');
+  const sortSelect = document.getElementById('sortSelect');
+
+  const ui = {
+    groupMode: 'domain',  // 'domain' | 'type' | 'flat'
+    domainFilter: 'all',
+    typeFilter: 'all',
+    sortBy: 'curriculum'  // 'curriculum' | 'title' | 'file'
+  };
+
+  function sortCards(list) {
+    return list.slice().sort((a, b) => {
+      if (ui.sortBy === 'title') {
+        return (a.dataset.title || '').localeCompare(b.dataset.title || '', 'ko');
+      }
+      if (ui.sortBy === 'file') {
+        return (a.dataset.file || '').localeCompare(b.dataset.file || '');
+      }
+      return Number(a.dataset.order) - Number(b.dataset.order);
+    });
+  }
+
+  function makeSection(meta, cards) {
+    const sec = document.createElement('section');
+    sec.className = 'domain-section';
+    sec.style.setProperty('--sec-accent', meta.accent);
+    sec.style.setProperty('--sec-soft', meta.soft);
+
+    const head = document.createElement('div');
+    head.className = 'section-head';
+    head.innerHTML = `
+      <div class="section-head-left">
+        <span class="section-num">${meta.num}</span>
+        <div>
+          <h2>${meta.title} <span class="section-en">${meta.en}</span></h2>
+          <p class="section-flow">${meta.flow}</p>
+        </div>
+      </div>
+      <span class="section-count">${cards.length}종</span>
+    `;
+
+    const grid = document.createElement('div');
+    grid.className = 'sim-grid';
+    cards.forEach(c => grid.appendChild(c));
+
+    sec.appendChild(head);
+    sec.appendChild(grid);
+    return sec;
+  }
+
+  function renderCatalog() {
+    const filtered = allCards.filter(card => {
+      const okDom = ui.domainFilter === 'all' || card.dataset.domain === ui.domainFilter;
+      const okTyp = ui.typeFilter === 'all' || card.dataset.type === ui.typeFilter;
+      return okDom && okTyp;
+    });
+
+    visibleCountEl.textContent = `${filtered.length} / ${allCards.length}종`;
+    root.innerHTML = '';
+
+    if (filtered.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'section-head';
+      empty.style.justifyContent = 'center';
+      empty.innerHTML = '<span style="color:var(--text-muted);font-size:13px;">선택한 영역과 유형 조건에 해당하는 시뮬레이터가 없습니다. 필터를 초기화해 보세요.</span>';
+      root.appendChild(empty);
+      return;
+    }
+
+    if (ui.groupMode === 'flat') {
+      const grid = document.createElement('div');
+      grid.className = 'sim-grid';
+      sortCards(filtered).forEach(c => grid.appendChild(c));
+      root.appendChild(grid);
+      return;
+    }
+
+    const groups = ui.groupMode === 'domain' ? DOMAIN_META : TYPE_META;
+    const key = ui.groupMode === 'domain' ? 'domain' : 'type';
+    for (const g of groups) {
+      const bucket = sortCards(filtered.filter(c => c.dataset[key] === g.id));
+      if (bucket.length > 0) {
+        root.appendChild(makeSection(g, bucket));
+      }
+    }
+  }
+
+  document.querySelectorAll('#groupModeBtns .seg-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      ui.groupMode = b.dataset.group;
+      document.querySelectorAll('#groupModeBtns .seg-btn').forEach(x => x.classList.toggle('active', x === b));
+      renderCatalog();
+    });
+  });
+
+  document.querySelectorAll('#domainFilters .filter-chip').forEach(b => {
+    b.addEventListener('click', () => {
+      ui.domainFilter = b.dataset.domainFilter;
+      document.querySelectorAll('#domainFilters .filter-chip').forEach(x => x.classList.toggle('active', x === b));
+      renderCatalog();
+    });
+  });
+
+  document.querySelectorAll('#typeFilters .filter-chip').forEach(b => {
+    b.addEventListener('click', () => {
+      ui.typeFilter = b.dataset.typeFilter;
+      document.querySelectorAll('#typeFilters .filter-chip').forEach(x => x.classList.toggle('active', x === b));
+      renderCatalog();
+    });
+  });
+
+  sortSelect.addEventListener('change', () => {
+    ui.sortBy = sortSelect.value;
+    renderCatalog();
+  });
+
+  renderCatalog();
 })();
 </script>
 </body>
