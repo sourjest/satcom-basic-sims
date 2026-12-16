@@ -1,0 +1,4811 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LEO 위성 오프-오빗 셀 도플러 · 잔여 도플러 시공간(Time-Spatial) 시뮬레이터</title>
+<style>
+  :root {
+    --bg: #080d1a;
+    --bg-elev: #0f172a;
+    --card: #111c33;
+    --card-2: #16233d;
+    --border: #233354;
+    --border-strong: #334a78;
+    --text: #e6eefb;
+    --text-muted: #93a7c7;
+    --text-dim: #647aa0;
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.16);
+    --amber: #fb923c;
+    --amber-soft: rgba(251, 146, 60, 0.16);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.16);
+    --violet: #a78bfa;
+    --violet-soft: rgba(167, 139, 250, 0.16);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.15);
+    --gold: #facc15;
+    --gold-soft: rgba(250, 204, 21, 0.15);
+    --canvas-bg: #091020;
+    --grid-line: rgba(148, 163, 184, 0.14);
+    --axis-line: rgba(148, 163, 184, 0.42);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, ui-monospace, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
+  }
+
+  [data-theme="light"] {
+    --bg: #f1f5fb;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafd;
+    --border: #d7e1f0;
+    --border-strong: #b6c7e2;
+    --text: #0f172a;
+    --text-muted: #475a78;
+    --text-dim: #6f82a2;
+    --cyan: #0284c7;
+    --cyan-soft: rgba(2, 132, 199, 0.11);
+    --amber: #ea580c;
+    --amber-soft: rgba(234, 88, 12, 0.11);
+    --emerald: #059669;
+    --emerald-soft: rgba(5, 150, 105, 0.11);
+    --violet: #7c3aed;
+    --violet-soft: rgba(124, 58, 237, 0.11);
+    --rose: #e11d48;
+    --rose-soft: rgba(225, 29, 72, 0.10);
+    --gold: #ca8a04;
+    --gold-soft: rgba(202, 138, 4, 0.12);
+    --canvas-bg: #fbfdff;
+    --grid-line: rgba(15, 23, 42, 0.08);
+    --axis-line: rgba(15, 23, 42, 0.35);
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 1580px;
+    margin: 0 auto;
+    padding: 18px 20px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Header */
+  .app-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, var(--card) 0%, var(--card-2) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(251,146,60,0.20));
+    border: 1px solid var(--border-strong);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .btn:hover {
+    border-color: var(--cyan);
+    background: var(--cyan-soft);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary {
+    background: var(--cyan-soft);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+  .btn.sm {
+    padding: 4px 9px;
+    font-size: 11.5px;
+    border-radius: 7px;
+  }
+
+  /* Control Panel */
+  .controls-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1220px) {
+    .controls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .controls-grid { grid-template-columns: 1fr; }
+  }
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .control-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .control-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .control-value-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 2px 8px;
+  }
+  .control-value-box input[type="number"] {
+    width: 66px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: right;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .control-value-box span {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .control-sub-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--border);
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--cyan);
+    border: 2px solid var(--bg-elev);
+    box-shadow: 0 0 0 3px var(--cyan-soft);
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.14); }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .preset-chip {
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 99px;
+    cursor: pointer;
+    font-family: var(--mono);
+    transition: all 0.14s;
+  }
+  .preset-chip:hover {
+    border-color: var(--cyan);
+    color: var(--text);
+  }
+  .preset-chip.active {
+    background: var(--cyan-soft);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  /* Timeline Scrubber Bar */
+  .timeline-bar {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .timeline-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .timeline-track-wrap {
+    flex: 1;
+    min-width: 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .timeline-track-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .timeline-slider-box {
+    position: relative;
+    height: 22px;
+    display: flex;
+    align-items: center;
+  }
+  .timeline-service-band {
+    position: absolute;
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(52, 211, 153, 0.36);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .timeline-tca-tick {
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    bottom: 3px;
+    width: 2px;
+    background: var(--gold);
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.85;
+  }
+  .timeline-slider-box input[type="range"] {
+    position: relative;
+    z-index: 2;
+    background: transparent;
+  }
+  .timeline-track-bg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--border);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .timeline-jumps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  /* Advanced controls bar */
+  .adv-bar {
+    border-top: 1px solid var(--border);
+    padding-top: 11px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+  }
+  .adv-items {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+  .adv-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+  }
+  .adv-item input[type="range"] { width: 96px; }
+  .adv-val {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--text);
+    min-width: 38px;
+    font-variant-numeric: tabular-nums;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    font-variant-numeric: tabular-nums;
+  }
+  .status-pill.warn {
+    background: var(--rose-soft);
+    color: var(--rose);
+    border-color: rgba(251, 113, 133, 0.42);
+  }
+
+  /* Segmented Control */
+  .segmented {
+    display: inline-flex;
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+    width: fit-content;
+  }
+  .segmented button {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s;
+  }
+  .segmented button.active {
+    background: var(--card-2);
+    color: var(--text);
+    border-color: var(--border-strong);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 1320px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .kpi-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; right: 0;
+    height: 3px;
+    background: var(--accent, var(--cyan));
+    opacity: 0.85;
+  }
+  .kpi-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .kpi-title span:last-child {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .kpi-main {
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 19.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .kpi-unit {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-left: 3px;
+  }
+  .kpi-sub {
+    margin-top: 5px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Panels & Grids */
+  .viz-hero-grid {
+    display: grid;
+    grid-template-columns: 1.04fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 1160px) {
+    .viz-hero-grid { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .panel-title-wrap h2 {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-title-wrap p {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .panel-toolbar {
+    padding: 9px 16px;
+    background: var(--card-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .metric-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .metric-pill {
+    border: 1px solid var(--border);
+    background: var(--canvas-bg);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .metric-pill:hover {
+    border-color: var(--cyan);
+    color: var(--text);
+  }
+  .metric-pill.active {
+    background: var(--cyan-soft);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .canvas-stage {
+    position: relative;
+    width: 100%;
+    height: 465px;
+    background: var(--canvas-bg);
+    user-select: none;
+    touch-action: none;
+  }
+  .canvas-stage.hovmoller-stage {
+    height: 365px;
+  }
+  .canvas-stage canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .canvas-stage.grab canvas { cursor: grab; }
+  .canvas-stage.grab canvas:active { cursor: grabbing; }
+  .canvas-stage.crosshair canvas { cursor: crosshair; }
+
+  .panel-status-strip {
+    padding: 7px 16px;
+    background: var(--canvas-bg);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .panel-footer-bar {
+    padding: 9px 16px;
+    background: var(--card-2);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .inline-select-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--text-muted);
+    font-size: 11.5px;
+  }
+  .chart-select {
+    background: var(--canvas-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11.5px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .canvas-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(8, 13, 26, 0.94);
+    color: #f1f5f9;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-size: 11.5px;
+    font-family: var(--mono);
+    line-height: 1.55;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    z-index: 20;
+    display: none;
+    white-space: nowrap;
+  }
+  [data-theme="light"] .canvas-tooltip {
+    background: rgba(255, 255, 255, 0.96);
+    color: #0f172a;
+    border-color: #cbd5e1;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+  }
+
+  /* Section Bar */
+  .section-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .section-bar h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .section-meta {
+    margin-top: 3px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .toggle-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* 2D Charts Grid */
+  .charts-2d-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 980px) {
+    .charts-2d-grid { grid-template-columns: 1fr; }
+  }
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .chart-card-head {
+    padding: 11px 15px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .chart-card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .dot-badge {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .chart-readout {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .chart-2d-stage {
+    position: relative;
+    width: 100%;
+    height: 275px;
+    background: var(--canvas-bg);
+  }
+  .chart-2d-stage canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+
+  /* Bottom Table & Formulas */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1.32fr 0.98fr;
+    gap: 16px;
+  }
+  @media (max-width: 1120px) { .bottom-grid { grid-template-columns: 1fr; } }
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 410px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 11.8px;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    padding: 8px 10px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th {
+    position: sticky;
+    top: 0;
+    background: var(--card-2);
+    color: var(--text-muted);
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    z-index: 2;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  tbody tr { cursor: pointer; transition: background 0.12s; }
+  tbody tr:hover { background: var(--cyan-soft); }
+  tbody tr.active-row {
+    background: var(--violet-soft);
+    font-weight: 700;
+  }
+  .phase-tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .phase-tag.rise { background: var(--cyan-soft); color: var(--cyan); }
+  .phase-tag.tca  { background: var(--gold-soft); color: var(--gold); }
+  .phase-tag.desc { background: var(--amber-soft); color: var(--amber); }
+
+  .formula-body {
+    padding: 15px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .eq-box {
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-family: var(--mono);
+    font-size: 11.3px;
+    color: var(--text);
+    overflow-x: auto;
+    line-height: 1.65;
+    white-space: pre-wrap;
+  }
+  .eq-note {
+    font-size: 11.8px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <path d="M3 16.5C8 12.2 18 12.2 23 16.5" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="2.4 2"/>
+          <path d="M4 8.5C9.5 3.5 16.5 3.5 22 8.5" stroke="#34d399" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="13" cy="5.2" r="2.3" fill="#facc15"/>
+          <ellipse cx="16.5" cy="18.2" rx="5.2" ry="2.8" fill="rgba(251,146,60,0.22)" stroke="#fb923c" stroke-width="1.5"/>
+          <path d="M13 6.5L16.5 18.2" stroke="#a78bfa" stroke-width="1.4" stroke-dasharray="2 1.8"/>
+          <circle cx="16.5" cy="18.2" r="1.4" fill="#fb923c"/>
+        </svg>
+      </div>
+      <div>
+        <h1>LEO 위성 오프-오빗 셀 도플러 · 잔여 도플러 시공간(Time-Spatial) 시뮬레이터</h1>
+        <p>위성 고도(h)와 궤도면 외(Off-Orbit Plane) 셀 중심 위치에 따른 셀 중심 도플러 편이 및 셀 전역 잔여 도플러(Residual Doppler)의 3D·2D 정밀 시공간 해석</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="btnExportCsv" title="현재 설정의 전체 통과 시계열 도플러·잔여 도플러 CSV 저장">⬇ CSV 저장</button>
+      <button class="btn" id="btnReset" title="기본값(600 km, 오프오빗 350 km, 셀 직경 50 km, 2 GHz)으로 초기화">↺ 초기화</button>
+      <button class="btn primary" id="btnTheme" title="다크/라이트 테마 전환">☀ 라이트 모드</button>
+    </div>
+  </header>
+
+  <!-- CONTROLS -->
+  <section class="controls-card" aria-label="시뮬레이션 파라미터 입력">
+    <div class="controls-grid">
+      <!-- Altitude -->
+      <div class="control-group">
+        <div class="control-label-row">
+          <label class="control-label" for="rangeAlt">위성 고도 (h)</label>
+          <div class="control-value-box">
+            <input type="number" id="numAlt" min="200" max="2000" step="10" value="600" />
+            <span>km</span>
+          </div>
+        </div>
+        <input type="range" id="rangeAlt" min="200" max="2000" step="10" value="600" />
+        <div class="preset-row" id="altPresets">
+          <button class="preset-chip" data-alt="340">340</button>
+          <button class="preset-chip" data-alt="550">550 Starlink</button>
+          <button class="preset-chip active" data-alt="600">600 3GPP</button>
+          <button class="preset-chip" data-alt="1200">1200</button>
+          <button class="preset-chip" data-alt="2000">2000</button>
+        </div>
+        <div class="control-sub-meta" id="metaAlt">v = 7.562 km/s · T = 96.54분</div>
+      </div>
+
+      <!-- Off-orbit plane offset -->
+      <div class="control-group">
+        <div class="control-label-row">
+          <label class="control-label" for="rangeOff">Off-Orbit 횡방향 오프셋 (y_off)</label>
+          <div class="control-value-box">
+            <input type="number" id="numOff" min="-2200" max="2200" step="10" value="350" />
+            <span>km</span>
+          </div>
+        </div>
+        <input type="range" id="rangeOff" min="-2200" max="2200" step="5" value="350" />
+        <div class="preset-row" id="offElPresets">
+          <button class="preset-chip" data-maxel="90">90° (직하)</button>
+          <button class="preset-chip active" data-maxel="60">60°</button>
+          <button class="preset-chip" data-maxel="45">45°</button>
+          <button class="preset-chip" data-maxel="30">30°</button>
+          <button class="preset-chip" data-maxel="15">15°</button>
+          <button class="preset-chip" id="btnFlipOff" title="궤도면 기준 좌/우 반전">± 반전</button>
+        </div>
+        <div class="control-sub-meta" id="metaOff">최대 앙각 θ_max = 58.1° · 지심각 β = +3.15°</div>
+      </div>
+
+      <!-- Cell Diameter -->
+      <div class="control-group">
+        <div class="control-label-row">
+          <label class="control-label" for="rangeCell">셀 직경 (D_cell = 2R)</label>
+          <div class="control-value-box">
+            <input type="number" id="numCell" min="10" max="600" step="5" value="50" />
+            <span>km</span>
+          </div>
+        </div>
+        <input type="range" id="rangeCell" min="10" max="600" step="5" value="50" />
+        <div class="preset-row" id="cellPresets">
+          <button class="preset-chip active" data-cell="50">50 (3GPP)</button>
+          <button class="preset-chip" data-cell="100">100 km</button>
+          <button class="preset-chip" data-cell="200">200 km</button>
+          <button class="preset-chip" data-cell="400">400 km</button>
+          <button class="preset-chip" data-cell="600">600 km</button>
+        </div>
+        <div class="control-sub-meta" id="metaCell">반경 R = 25.0 km · TCA 빔 반각 ≈ 2.04°</div>
+      </div>
+
+      <!-- Carrier Frequency -->
+      <div class="control-group">
+        <div class="control-label-row">
+          <label class="control-label" for="rangeFreq">반송파 주파수 (f_c)</label>
+          <div class="control-value-box">
+            <input type="number" id="numFreq" min="0.4" max="40" step="0.1" value="2.0" />
+            <span>GHz</span>
+          </div>
+        </div>
+        <input type="range" id="rangeFreq" min="0.4" max="40" step="0.1" value="2.0" />
+        <div class="preset-row" id="freqPresets">
+          <button class="preset-chip active" data-freq="2.0">2G S-band</button>
+          <button class="preset-chip" data-freq="12.0">12G Ku</button>
+          <button class="preset-chip" data-freq="20.0">20G Ka-DL</button>
+          <button class="preset-chip" data-freq="30.0">30G Ka-UL</button>
+        </div>
+        <div class="control-sub-meta" id="metaFreq">파장 λ = 14.99 cm · 최대 도플러 스케일 1 ppm = 2.0 kHz</div>
+      </div>
+    </div>
+
+    <!-- Synchronized Time Playback Bar -->
+    <div class="timeline-bar" aria-label="통과 시각 제어">
+      <div class="timeline-controls">
+        <button class="btn sm primary" id="btnPlayPause" title="재생/일시정지 (Space)">⏸ 일시정지</button>
+        <select class="chart-select" id="selSpeed" title="재생 속도">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+        </select>
+      </div>
+      <div class="timeline-track-wrap">
+        <div class="timeline-track-head">
+          <span id="lblTimeLeft">AOS −380 s</span>
+          <span id="lblTimeNow" style="color:var(--text);font-weight:700;">t = −80.0 s · θ_c = 45.2° · 상승(Approaching)</span>
+          <span id="lblTimeRight">LOS +380 s</span>
+        </div>
+        <div class="timeline-slider-box">
+          <div class="timeline-track-bg"></div>
+          <div class="timeline-service-band" id="serviceBand"></div>
+          <div class="timeline-tca-tick" title="TCA (t = 0 s)"></div>
+          <input type="range" id="rangeTime" min="-380" max="380" step="0.5" value="-80" />
+        </div>
+      </div>
+      <div class="timeline-jumps">
+        <button class="btn sm" id="btnJumpAos">AOS (θ_min)</button>
+        <button class="btn sm" id="btnJumpPre">−60s</button>
+        <button class="btn sm" id="btnJumpTca">TCA (0s)</button>
+        <button class="btn sm" id="btnJumpPost">+60s</button>
+        <button class="btn sm" id="btnJumpLos">LOS (θ_min)</button>
+      </div>
+    </div>
+
+    <!-- Advanced Row -->
+    <div class="adv-bar">
+      <div class="adv-items">
+        <label class="adv-item" title="3GPP NTN 서비스 최소 앙각 마스크 (기본 10°)">
+          <span>최소 앙각 θ_min</span>
+          <input type="range" id="rangeMinEl" min="0" max="45" step="1" value="10" />
+          <span class="adv-val" id="valMinEl">10°</span>
+        </label>
+        <div class="adv-item">
+          <span>주파수 단위</span>
+          <div class="segmented" id="unitToggle">
+            <button type="button" data-unit="hz" class="active">Hz / kHz</button>
+            <button type="button" data-unit="ppm">정규화 (ppm)</button>
+          </div>
+        </div>
+        <div class="adv-item">
+          <span id="lblProbeInfo">선택 UE (★): (u=+17.5, v=−12.5) km</span>
+          <button class="btn sm" id="btnResetProbe" title="선택 UE를 기본 엣지 위치로 초기화">★ 위치 초기화</button>
+        </div>
+      </div>
+      <div class="status-pill" id="physicsStatus">● 가시 구간 정상 · 서비스 시간 480 s</div>
+    </div>
+  </section>
+
+  <!-- KPI TELEMETRY CARDS -->
+  <section class="kpi-grid" aria-label="현재 시각 계산 지표">
+    <div class="kpi-card" style="--accent: var(--violet)">
+      <div class="kpi-title"><span>셀 중심 도플러</span><span>f_D(C, t)</span></div>
+      <div class="kpi-main"><span id="kpiCenterDop">—</span><span class="kpi-unit" id="kpiCenterDopUnit">kHz</span></div>
+      <div class="kpi-sub" id="kpiCenterDopSub">—</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--cyan)">
+      <div class="kpi-title"><span>셀 중심 도플러 변화율</span><span>ḟ_D(C, t)</span></div>
+      <div class="kpi-main"><span id="kpiCenterRate">—</span><span class="kpi-unit" id="kpiCenterRateUnit">Hz/s</span></div>
+      <div class="kpi-sub" id="kpiCenterRateSub">—</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--amber)">
+      <div class="kpi-title"><span>셀 최대 잔여 도플러</span><span>max |f_res(t)|</span></div>
+      <div class="kpi-main"><span id="kpiMaxRes">—</span><span class="kpi-unit" id="kpiMaxResUnit">kHz</span></div>
+      <div class="kpi-sub" id="kpiMaxResSub">—</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--emerald)">
+      <div class="kpi-title"><span>셀 공간 RMS 잔여</span><span>RMS f_res(t)</span></div>
+      <div class="kpi-main"><span id="kpiRmsRes">—</span><span class="kpi-unit" id="kpiRmsResUnit">kHz</span></div>
+      <div class="kpi-sub" id="kpiRmsResSub">—</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--rose)">
+      <div class="kpi-title"><span>잔여 기울기 회전각</span><span>ψ_∇(t)</span></div>
+      <div class="kpi-main"><span id="kpiGradAng">—</span><span class="kpi-unit">°</span></div>
+      <div class="kpi-sub" id="kpiGradAngSub">—</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--gold)">
+      <div class="kpi-title"><span>선택 UE 잔여 도플러</span><span>f_res(★, t)</span></div>
+      <div class="kpi-main"><span id="kpiProbeRes">—</span><span class="kpi-unit" id="kpiProbeResUnit">kHz</span></div>
+      <div class="kpi-sub" id="kpiProbeResSub">—</div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: HERO 3D GEOMETRY + 2D LIVE SPATIAL CELL MAP -->
+  <section class="viz-hero-grid" aria-label="3D 궤도 기하학 및 2D 셀 공간 분포">
+    <!-- Panel 1: 3D Orbit & Off-Orbit Cell / 3D Residual Surface -->
+    <article class="panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <h2>① 3D 오프-오빗 궤도 기하학 · 잔여 도플러 곡면</h2>
+          <p>드래그로 3D 회전 · 휠로 확대 · 궤도면 외(Off-Orbit) 셀 풋프린트 및 실시간 3D 잔여 도플러 곡면</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="segmented" id="mode3dTabs">
+            <button type="button" data-mode3d="orbit" class="active">3D 궤도·셀 공간</button>
+            <button type="button" data-mode3d="surface">3D 잔여 곡면</button>
+          </div>
+          <button class="btn sm" id="btnPng3d" title="3D 뷰 PNG 저장">PNG</button>
+        </div>
+      </div>
+      <div class="panel-toolbar">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="btn sm" data-cam3d="iso">등각</button>
+          <button class="btn sm" data-cam3d="orbitSide">궤도 측면</button>
+          <button class="btn sm" data-cam3d="cross">오프오빗 횡단</button>
+          <button class="btn sm" data-cam3d="top">상공(Top)</button>
+        </div>
+        <div class="inline-select-wrap" id="cellScaleWrap">
+          <label for="selCellMag">3D 셀 시각 배율</label>
+          <select class="chart-select" id="selCellMag">
+            <option value="auto" selected>자동 (가독성)</option>
+            <option value="1">1× (실제 비율)</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+            <option value="8">8×</option>
+          </select>
+        </div>
+      </div>
+      <div class="canvas-stage grab" id="stage3d">
+        <canvas id="canvas3d"></canvas>
+        <div class="canvas-tooltip" id="tooltip3d"></div>
+      </div>
+      <div class="panel-status-strip">
+        <span id="hud3dLeft">t = −80.0 s · θ_c = 45.2° · d_c = 820.1 km</span>
+        <span id="hud3dRight">궤도면 오프셋 y_off = +350 km (β = +3.15°)</span>
+      </div>
+    </article>
+
+    <!-- Panel 2: 2D Spatial Cell Residual Doppler Map -->
+    <article class="panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <h2>② 셀 전역 2D 공간 잔여 도플러 히트맵 (시각 t)</h2>
+          <p>셀 내부 클릭/드래그로 단말(★) 배치 · 등도플러선(Iso-Doppler) 및 공간 기울기 벡터 ∇f_res 실시간 표시</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="segmented" id="cellScaleToggle">
+            <button type="button" data-cscale="fixed" class="active" title="전체 통과 최대값으로 컬러바 고정">고정 스케일</button>
+            <button type="button" data-cscale="auto" title="현재 시각의 셀 내 범위로 자동 스케일">현재 자동</button>
+          </div>
+          <button class="btn sm" id="btnPngCell" title="2D 셀 맵 PNG 저장">PNG</button>
+        </div>
+      </div>
+      <div class="panel-toolbar">
+        <div class="metric-pills" id="cellMetricPills">
+          <button class="metric-pill active" data-cmetric="resDop">잔여 도플러 f_res</button>
+          <button class="metric-pill" data-cmetric="absDop">절대 도플러 f_D</button>
+          <button class="metric-pill" data-cmetric="resRate">잔여 변화율 Δḟ_D</button>
+          <button class="metric-pill" data-cmetric="dEl">앙각 차이 Δθ</button>
+        </div>
+      </div>
+      <div class="canvas-stage crosshair" id="stageCell">
+        <canvas id="canvasCell"></canvas>
+        <div class="canvas-tooltip" id="tooltipCell"></div>
+      </div>
+      <div class="panel-status-strip">
+        <span id="hudCellLeft">등고선 간격: 0.5 kHz · 기울기 |∇f_res| = 68.4 Hz/km</span>
+        <span id="hudCellRight">최대(+) @ +21°, 최소(−) @ −159°</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- SECTION 2: TIME-SPATIAL HOVMÖLLER PANORAMA -->
+  <article class="panel" aria-label="시간-공간 잔여 도플러 호브묄러 시각화">
+    <div class="panel-header">
+      <div class="panel-title-wrap">
+        <h2>③ 시간-공간(Time × Space) 잔여 도플러 호브묄러 맵</h2>
+        <p>통과 시각 t에 따른 셀 내부 공간 분포 진화 · 클릭/드래그로 시각 t 즉시 이동 · 횡방향(v) 단면에서 오프-오빗 효과 직관적 확인</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="segmented" id="hovModeTabs">
+          <button type="button" data-hovmode="uv" class="active">궤도(u) &amp; 횡방향(v) 단면 × 시간</button>
+          <button type="button" data-hovmode="rim">셀 경계 방위각(α) × 시간</button>
+          <button type="button" data-hovmode="offorbit">Off-Orbit 위치(y_off) × 시간</button>
+        </div>
+        <button class="btn sm" id="btnPngHov" title="시공간 맵 PNG 저장">PNG</button>
+      </div>
+    </div>
+    <div class="panel-toolbar">
+      <div class="metric-pills" id="hovMetricPills">
+        <button class="metric-pill active" data-hmetric="resDop">잔여 도플러 f_res</button>
+        <button class="metric-pill" data-hmetric="resRate">잔여 도플러 변화율 Δḟ_D</button>
+      </div>
+      <div class="section-meta" id="hovDesc">좌: 궤도방향 단면 f_res(u, 0, t) (TCA에서 최대) · 우: 횡방향 단면 f_res(0, v, t) (Off-Orbit에 의해 TCA 전후 부호 반전)</div>
+    </div>
+    <div class="canvas-stage hovmoller-stage crosshair" id="stageHov">
+      <canvas id="canvasHov"></canvas>
+      <div class="canvas-tooltip" id="tooltipHov"></div>
+    </div>
+    <div class="panel-status-strip">
+      <span id="hudHovLeft">시간축: [−380 s, +380 s] · 서비스 구간(θ ≥ 10°): [−240 s, +240 s]</span>
+      <span id="hudHovRight">맵 클릭/드래그로 시각 t(모드3은 y_off 동시) 즉시 탐색</span>
+    </div>
+  </article>
+
+  <!-- SECTION 3: SYNCHRONIZED 2D TIME-SERIES ANALYSIS -->
+  <section class="section-bar" aria-label="통과 시계열 분석 설정">
+    <div>
+      <h2>통과 시각(t)별 셀 중심 도플러 · 셀 잔여 도플러 · 오프-오빗 비교 분석</h2>
+      <div class="section-meta" id="lblPassSummary">h = 600 km · y_off = +350 km (θ_max = 58.1°) · D_cell = 50 km · f_c = 2.0 GHz · 서비스 시간 480 s</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <label class="toggle-check">
+        <input type="checkbox" id="chkServiceMask" checked />
+        <span>서비스 구간(θ ≥ θ_min) 강조 표시</span>
+      </label>
+      <label class="toggle-check">
+        <input type="checkbox" id="chkShowProbeCurve" checked />
+        <span>선택 UE(★) 궤적 표시</span>
+      </label>
+    </div>
+  </section>
+
+  <section class="charts-2d-grid" aria-label="2D 동기화 시계열 차트">
+    <!-- Chart 1: Cell Center Doppler -->
+    <article class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title"><span class="dot-badge" style="background:var(--violet)"></span>셀 중심 도플러 편이 f_D(t) &amp; 셀 전체 범위</div>
+        <div class="chart-readout" id="roChart1">—</div>
+      </div>
+      <div class="chart-2d-stage">
+        <canvas id="chartCenterDop"></canvas>
+        <div class="canvas-tooltip" id="ttChart1"></div>
+      </div>
+    </article>
+
+    <!-- Chart 2: Residual Doppler Envelope -->
+    <article class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title"><span class="dot-badge" style="background:var(--amber)"></span>셀 전역 잔여 도플러 엔벨로프 (Max / Min / RMS / ★UE)</div>
+        <div class="chart-readout" id="roChart2">—</div>
+      </div>
+      <div class="chart-2d-stage">
+        <canvas id="chartResEnv"></canvas>
+        <div class="canvas-tooltip" id="ttChart2"></div>
+      </div>
+    </article>
+
+    <!-- Chart 3: Doppler Rate / Gradient Rotation -->
+    <article class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title">
+          <span class="dot-badge" style="background:var(--cyan)"></span>
+          <select class="chart-select" id="selChart3Mode">
+            <option value="grad" selected>잔여 기울기 성분 (∂f/∂u vs ∂f/∂v) &amp; 회전각 ψ_∇</option>
+            <option value="rate">도플러 변화율 ḟ_D(t) &amp; 잔여 변화율 범위</option>
+            <option value="geom">셀 중심 앙각 θ_c(t) &amp; 경사거리 d_c(t)</option>
+          </select>
+        </div>
+        <div class="chart-readout" id="roChart3">—</div>
+      </div>
+      <div class="chart-2d-stage">
+        <canvas id="chartGradRate"></canvas>
+        <div class="canvas-tooltip" id="ttChart3"></div>
+      </div>
+    </article>
+
+    <!-- Chart 4: Multi Off-Orbit Comparison -->
+    <article class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title">
+          <span class="dot-badge" style="background:var(--emerald)"></span>
+          <span>Off-Orbit 위치별 비교 (θ_max)</span>
+          <select class="chart-select" id="selChart4Metric">
+            <option value="maxRes" selected>최대 잔여 도플러 max|f_res|</option>
+            <option value="centerDop">셀 중심 도플러 f_D(t)</option>
+            <option value="crossRes">횡방향 잔여 성분 |∂f/∂v|·R</option>
+            <option value="centerRate">도플러 변화율 |ḟ_D(t)|</option>
+          </select>
+        </div>
+        <div class="chart-readout" id="roChart4">—</div>
+      </div>
+      <div class="chart-2d-stage">
+        <canvas id="chartCompareOff"></canvas>
+        <div class="canvas-tooltip" id="ttChart4"></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- SECTION 4: REFERENCE TABLE & ANALYTICAL FORMULAS -->
+  <section class="bottom-grid" aria-label="통과 시각 요약표 및 물리 수식">
+    <article class="panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <h2>통과 주요 시각별 도플러 · 잔여 도플러 요약표</h2>
+          <p>행을 클릭하면 해당 시각 t로 즉시 이동하여 3D·2D 공간 분포를 정밀 관찰합니다</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>구간</th>
+              <th>시각 t (s)</th>
+              <th>앙각 θ_c</th>
+              <th>경사거리 d_c</th>
+              <th>중심 f_D</th>
+              <th>변화율 ḟ_D</th>
+              <th>최대 |f_res|</th>
+              <th>RMS f_res</th>
+              <th>기울기각 ψ_∇</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <h2>3D 구면 지구 오프-오빗 도플러 해석 모델</h2>
+          <p>3GPP TR 38.811 / 38.821 원형 궤도 · 셀 중심 사전보상(Pre-compensation) 기준</p>
+        </div>
+      </div>
+      <div class="formula-body">
+        <div class="eq-box">① 궤도 운동학 (구면 지구 R_E = 6,371 km, μ = 398,600.44 km³/s²):
+   r = R_E + h,   v = √(μ/r),   ω = v/r,   φ(t) = ω·t
+   p_s(t) = r·(sin φ, 0, cos φ),   v_s(t) = v·(cos φ, 0, −sin φ)</div>
+        <div class="eq-box">② Off-Orbit 셀 중심(β = y_off / R_E) 및 구면 측지 셀 좌표 (u, v):
+   ê_z = (0, sin β, cos β),  ê_u = (1, 0, 0),  ê_v = (0, cos β, −sin β)
+   p(u, v) = R_E · [cos(ρ/R_E)·ê_z + sin(ρ/R_E)·(u·ê_u + v·ê_v)/ρ]</div>
+        <div class="eq-box">③ 정확 순간 도플러 편이 · 도플러 변화율 · 셀 잔여 도플러:
+   f_D(p, t)   = (f_c / c) · (p · v_s(t)) / ‖p_s(t) − p‖
+   ḟ_D(p, t)   = (f_c / (c·d)) · [−ω²(p·p_s) + (p·v_s)² / d²]
+   f_res(u,v,t) = f_D(p(u, v), t) − f_D(p_c, t)</div>
+        <div class="eq-box">④ 셀 중심 잔여 도플러 공간 기울기 (Hz/km):
+   ∂f_D/∂u = (f_c·v / (c·d_c)) · [cos φ − (r·R_E·cos β·sin²φ)/d_c²]
+   ∂f_D/∂v = (f_c·v / (c·d_c)) · sin φ·sin β · [1 + (r·R_E·cos β·cos φ)/d_c²]</div>
+        <div class="eq-note">
+          • <strong>TCA (t = 0)</strong>: 셀 중심 도플러는 0 Hz이나, 궤도 진행방향 기울기 ∂f_D/∂u = f_c·v/(c·d₀)가 최대가 되어 셀 잔여 도플러가 가장 크게 벌어집니다.<br/>
+          • <strong>Off-Orbit 효과 (β ≠ 0)</strong>: t ≠ 0에서 횡방향 기울기 ∂f_D/∂v ≠ 0이 발생하며 t &lt; 0(상승)과 t &gt; 0(하강)에서 부호가 반전됩니다. 그 결과 셀 내부 등도플러선과 최악 UE 위치가 통과 중 <strong>연속 회전(ψ_∇)</strong>하며, 저앙각(AOS/LOS 부근)에서는 오히려 횡방향 잔여 도플러가 지배적이 됩니다.
+        </div>
+      </div>
+    </article>
+  </section>
+
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+   * 1. PHYSICAL CONSTANTS & EXACT 3D SPHERICAL DOPPLER ENGINE
+   * ============================================================ */
+  const RE  = 6371.0;        // Earth mean radius (km) - 3GPP TR 38.811/821
+  const MU  = 398600.4418;   // Earth gravitational parameter (km^3/s^2)
+  const C   = 299792.458;    // Speed of light (km/s)
+  const DEG = Math.PI / 180;
+  const RAD = 180 / Math.PI;
+
+  function clamp(val, lo, hi) {
+    return val < lo ? lo : (val > hi ? hi : val);
+  }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function orbitParams(h) {
+    const r = RE + h;
+    const v = Math.sqrt(MU / r);        // km/s
+    const omega = v / r;                // rad/s
+    const periodMin = (2 * Math.PI / omega) / 60;
+    const horizonGamma = Math.acos(clamp(RE / r, -1, 1));
+    const horizonGroundKm = RE * horizonGamma;
+    const horizonSlant = Math.sqrt(Math.max(0, r * r - RE * RE));
+    // Safe maximum off-orbit offset corresponding to theta_max = 3 deg
+    const limEl = 3 * DEG;
+    const limGamma = Math.max(0, Math.acos(clamp((RE / r) * Math.cos(limEl), -1, 1)) - limEl);
+    const maxYOffKm = Math.floor((RE * limGamma) / 10) * 10;
+    return { h, r, v, omega, omega2: omega * omega, periodMin, horizonGamma, horizonGroundKm, horizonSlant, maxYOffKm };
+  }
+
+  function yOffFromMaxEl(orb, maxElDeg, sign = 1) {
+    const el = clamp(maxElDeg, 1, 90) * DEG;
+    const beta = Math.max(0, Math.acos(clamp((RE / orb.r) * Math.cos(el), -1, 1)) - el);
+    return (sign < 0 ? -1 : 1) * RE * beta;
+  }
+
+  function maxElFromYOff(orb, yOffKm) {
+    const absBeta = Math.abs(yOffKm) / RE;
+    const zLoc = orb.r * Math.cos(absBeta) - RE;
+    const hLoc = orb.r * Math.sin(absBeta);
+    return Math.atan2(zLoc, hLoc) * RAD;
+  }
+
+  function passWindows(orb, yOffKm, minElDeg) {
+    const beta = yOffKm / RE;
+    const cosB = Math.cos(beta);
+    const maxElDeg = maxElFromYOff(orb, yOffKm);
+
+    const cosPhiHor = clamp((RE / orb.r) / Math.max(cosB, 1e-12), -1, 1);
+    const phiHor = Math.acos(cosPhiHor);
+    const tHor = phiHor / orb.omega;
+
+    const minElRad = clamp(minElDeg, 0, 89) * DEG;
+    const gammaMin = Math.max(0, Math.acos(clamp((RE / orb.r) * Math.cos(minElRad), -1, 1)) - minElRad);
+    let phiMin = 0, tMin = 0, hasService = false;
+    if (maxElDeg > minElDeg + 1e-6) {
+      const cosPhiMin = clamp(Math.cos(gammaMin) / Math.max(cosB, 1e-12), -1, 1);
+      phiMin = Math.acos(cosPhiMin);
+      tMin = phiMin / orb.omega;
+      hasService = true;
+    }
+    return { beta, cosB, sinB: Math.sin(beta), maxElDeg, phiHor, tHor, phiMin, tMin, hasService };
+  }
+
+  function cellBasis(beta) {
+    const sb = Math.sin(beta);
+    const cb = Math.cos(beta);
+    return {
+      beta,
+      ez: [0, sb, cb],
+      eu: [1, 0, 0],
+      ev: [0, cb, -sb],
+      pc: [0, RE * sb, RE * cb]
+    };
+  }
+
+  function groundPoint(basis, uKm, vKm) {
+    const rho = Math.hypot(uKm, vKm);
+    if (rho < 1e-12) return [basis.pc[0], basis.pc[1], basis.pc[2]];
+    const alpha = rho / RE;
+    const ca = Math.cos(alpha);
+    const sa = Math.sin(alpha);
+    const inv = 1 / rho;
+    const ux = uKm * inv, vy = vKm * inv;
+    // w = ux * eu + vy * ev = (ux, vy * cosB, -vy * sinB)
+    const ez = basis.ez, ev = basis.ev;
+    return [
+      RE * (sa * ux),
+      RE * (ca * ez[1] + sa * vy * ev[1]),
+      RE * (ca * ez[2] + sa * vy * ev[2])
+    ];
+  }
+
+  function satState(orb, t) {
+    const phi = orb.omega * t;
+    const sp = Math.sin(phi);
+    const cp = Math.cos(phi);
+    return {
+      t, phi, sp, cp,
+      ps: [orb.r * sp, 0, orb.r * cp],
+      vs: [orb.v * cp, 0, -orb.v * sp]
+    };
+  }
+
+  function evalPointDoppler(p, sat, orb, fcHz) {
+    const dx = sat.ps[0] - p[0];
+    const dy = sat.ps[1] - p[1];
+    const dz = sat.ps[2] - p[2];
+    const d2 = dx * dx + dy * dy + dz * dz;
+    const d  = Math.sqrt(d2);
+    const pDotV = p[0] * sat.vs[0] + p[1] * sat.vs[1] + p[2] * sat.vs[2];
+    const pDotP = p[0] * sat.ps[0] + p[1] * sat.ps[1] + p[2] * sat.ps[2];
+    const normDop = pDotV / (C * d);
+    const dopplerHz = normDop * fcHz;
+    const rateHzPerS = (fcHz / (C * d)) * (-orb.omega2 * pDotP + (pDotV * pDotV) / d2);
+    // Exact elevation at ground point p (local zenith is p / RE)
+    const sinEl = clamp((dx * p[0] + dy * p[1] + dz * p[2]) / (d * RE), -1, 1);
+    const elDeg = Math.asin(sinEl) * RAD;
+    return {
+      d,
+      vr: -pDotV / d,
+      normDop,
+      ppm: normDop * 1e6,
+      dopplerHz,
+      rateHzPerS,
+      elDeg
+    };
+  }
+
+  function evalCenterGradient(orb, beta, t, fcHz) {
+    const phi = orb.omega * t;
+    const sp = Math.sin(phi), cp = Math.cos(phi);
+    const sb = Math.sin(beta), cb = Math.cos(beta);
+    const d2 = orb.r * orb.r + RE * RE - 2 * orb.r * RE * cb * cp;
+    const d = Math.sqrt(d2);
+    const sc = (fcHz * orb.v) / (C * d); // Hz / km
+    const dfDu = sc * (cp - (orb.r * RE * cb * sp * sp) / d2);
+    const dfDv = sc * (sp * sb * (1 + (orb.r * RE * cb * cp) / d2));
+    const mag = Math.hypot(dfDu, dfDv);
+    const angleDeg = mag > 1e-12 ? Math.atan2(dfDv, dfDu) * RAD : 0;
+    return { dfDu, dfDv, mag, angleDeg, d };
+  }
+
+  /* ============================================================
+   * 2. APPLICATION STATE & CACHES
+   * ============================================================ */
+  const state = {
+    h: 600,
+    yOff: 350,            // signed cross-track ground offset (km)
+    cellDiam: 50,         // km (R = 25 km, 3GPP TR 38.821 Set 1)
+    fcGHz: 2.0,           // GHz (3GPP S-band)
+    minEl: 10,            // deg
+    t: -80,               // seconds relative to TCA
+    playing: true,
+    speed: 1.0,
+    unitMode: 'hz',       // 'hz' | 'ppm'
+    // Probe UE in normalized disk coordinates (hypot <= 1)
+    probeNorm: { u: 0.70, v: -0.50 },
+    // Panel 1 (3D)
+    mode3d: 'orbit',      // 'orbit' | 'surface'
+    cellMag3d: 'auto',    // 'auto' | '1' | '2' | '4' | '8'
+    camOrbit: { yaw: -0.68, pitch: 0.44, zoom: 1.02 },
+    camSurf:  { yaw: -0.64, pitch: 0.50, zoom: 1.0 },
+    // Panel 2 (2D Spatial Cell)
+    cellMetric: 'resDop', // 'resDop' | 'absDop' | 'resRate' | 'dEl'
+    cellScale: 'fixed',   // 'fixed' | 'auto'
+    // Panel 3 (Time x Space Hovmöller)
+    hovMode: 'uv',        // 'uv' | 'rim' | 'offorbit'
+    hovMetric: 'resDop',  // 'resDop' | 'resRate'
+    // Section 3 (2D Charts)
+    showServiceMask: true,
+    showProbeCurve: true,
+    chart3Mode: 'grad',   // 'grad' | 'rate' | 'geom'
+    chart4Metric: 'maxRes', // 'maxRes' | 'centerDop' | 'crossRes' | 'centerRate'
+    hoverT: null,
+    // Theme
+    theme: 'dark'
+  };
+
+  // Precomputed geometry & simulation caches
+  let simCache = null;        // main pass sweep, cell grid, hovmöller uv/rim
+  let compareCache = null;    // multi off-orbit comparison curves
+  let offOrbitMapCache = null;// lazy cache for hovMode === 'offorbit'
+  const offscreenHovA = document.createElement('canvas');
+  const offscreenHovB = document.createElement('canvas');
+  const offscreenCell = document.createElement('canvas');
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function fcHz() { return state.fcGHz * 1e9; }
+
+  /* ============================================================
+   * 3. COLORMAPS, FORMATTING & NICE TICKS
+   * ============================================================ */
+  const DIV_DARK = [
+    [12, 108, 212],
+    [42, 168, 240],
+    [136, 218, 250],
+    [34, 46, 72],
+    [253, 194, 122],
+    [248, 132, 52],
+    [224, 58, 56]
+  ];
+  const DIV_LIGHT = [
+    [10, 92, 192],
+    [28, 148, 224],
+    [142, 208, 246],
+    [242, 245, 250],
+    [253, 198, 134],
+    [232, 106, 36],
+    [194, 38, 42]
+  ];
+  const SEQ_STOPS = [
+    [26, 28, 96],
+    [26, 90, 166],
+    [16, 156, 174],
+    [52, 204, 144],
+    [194, 224, 78],
+    [252, 162, 46]
+  ];
+
+  function lerpColor(stops, t) {
+    const tc = clamp(t, 0, 1);
+    const n = stops.length - 1;
+    const idx = Math.min(n - 1, Math.floor(tc * n));
+    const f = tc * n - idx;
+    const c0 = stops[idx], c1 = stops[idx + 1];
+    return [
+      Math.round(lerp(c0[0], c1[0], f)),
+      Math.round(lerp(c0[1], c1[1], f)),
+      Math.round(lerp(c0[2], c1[2], f))
+    ];
+  }
+
+  function divergingRGB(val, absMax) {
+    const m = Math.max(absMax, 1e-12);
+    const t = 0.5 + 0.5 * clamp(val / m, -1, 1);
+    return lerpColor(state.theme === 'dark' ? DIV_DARK : DIV_LIGHT, t);
+  }
+  function sequentialRGB(val, lo, hi) {
+    const span = Math.max(hi - lo, 1e-12);
+    return lerpColor(SEQ_STOPS, (val - lo) / span);
+  }
+
+  function freqDisplaySpec(maxAbsHz) {
+    if (state.unitMode === 'ppm') {
+      return { div: fcHz() / 1e6, unit: 'ppm', dec: maxAbsHz / (fcHz() / 1e6) < 2 ? 3 : 2 };
+    }
+    if (maxAbsHz >= 1500) return { div: 1000, unit: 'kHz', dec: maxAbsHz >= 100000 ? 1 : 2 };
+    return { div: 1, unit: 'Hz', dec: maxAbsHz >= 100 ? 1 : 2 };
+  }
+
+  function rateDisplaySpec(maxAbsHzS) {
+    if (state.unitMode === 'ppm') {
+      const ppmS = maxAbsHzS / (fcHz() / 1e6);
+      if (ppmS < 0.05) return { div: fcHz() / 1e9, unit: 'ppb/s', dec: 2 };
+      return { div: fcHz() / 1e6, unit: 'ppm/s', dec: 3 };
+    }
+    if (maxAbsHzS >= 2000) return { div: 1000, unit: 'kHz/s', dec: 2 };
+    return { div: 1, unit: 'Hz/s', dec: 1 };
+  }
+
+  function gradDisplaySpec(maxAbsHzKm) {
+    if (state.unitMode === 'ppm') {
+      return { div: fcHz() / 1e9, unit: 'ppb/km', dec: 1 };
+    }
+    if (maxAbsHzKm >= 2000) return { div: 1000, unit: 'kHz/km', dec: 2 };
+    return { div: 1, unit: 'Hz/km', dec: 1 };
+  }
+
+  function fmtSigned(val, dec = 2) {
+    if (!Number.isFinite(val)) return '—';
+    const s = Math.abs(val) < 0.5 * Math.pow(10, -dec) ? 0 : val;
+    return (s > 0 ? '+' : '') + s.toFixed(dec);
+  }
+
+  function fmtFreqVal(hz, signed = true, forcedSpec = null) {
+    const sp = forcedSpec || freqDisplaySpec(Math.abs(hz));
+    const v = hz / sp.div;
+    return { num: signed ? fmtSigned(v, sp.dec) : Math.abs(v).toFixed(sp.dec), unit: sp.unit };
+  }
+
+  function niceTicks(minVal, maxVal, targetCount = 5) {
+    let lo = minVal, hi = maxVal;
+    if (!Number.isFinite(lo) || !Number.isFinite(hi)) return { min: 0, max: 1, ticks: [0, 0.5, 1] };
+    if (Math.abs(hi - lo) < 1e-12) {
+      const pad = Math.abs(lo) > 0 ? Math.abs(lo) * 0.2 : 1;
+      lo -= pad; hi += pad;
+    }
+    const rawStep = (hi - lo) / Math.max(2, targetCount);
+    const pow = Math.pow(10, Math.floor(Math.log10(rawStep)));
+    const frac = rawStep / pow;
+    let niceFrac = 1;
+    if (frac <= 1.2) niceFrac = 1;
+    else if (frac <= 2.4) niceFrac = 2;
+    else if (frac <= 3.5) niceFrac = 2.5;
+    else if (frac <= 6.5) niceFrac = 5;
+    else niceFrac = 10;
+    const step = niceFrac * pow;
+    const niceMin = Math.floor(lo / step) * step;
+    const niceMax = Math.ceil(hi / step) * step;
+    const ticks = [];
+    for (let x = niceMin; x <= niceMax + step * 0.001; x += step) {
+      ticks.push(Math.abs(x) < step * 1e-9 ? 0 : Number(x.toPrecision(10)));
+    }
+    return { min: niceMin, max: niceMax, step, ticks };
+  }
+
+  function niceSymmetricTicks(absMax, halfCount = 3) {
+    const m = Math.max(absMax, 1e-9);
+    const rawStep = m / Math.max(1, halfCount);
+    const pow = Math.pow(10, Math.floor(Math.log10(rawStep)));
+    const frac = rawStep / pow;
+    let nf = 1;
+    if (frac <= 1.2) nf = 1;
+    else if (frac <= 2.4) nf = 2;
+    else if (frac <= 3.5) nf = 2.5;
+    else if (frac <= 6.5) nf = 5;
+    else nf = 10;
+    const step = nf * pow;
+    const niceMax = Math.ceil(m / step) * step;
+    const ticks = [];
+    for (let x = -niceMax; x <= niceMax + step * 0.001; x += step) {
+      ticks.push(Math.abs(x) < step * 1e-9 ? 0 : Number(x.toPrecision(10)));
+    }
+    return { min: -niceMax, max: niceMax, step, ticks };
+  }
+
+  /* ============================================================
+   * 4. SIMULATION CACHE BUILDER (FAST & EXACT)
+   * ============================================================ */
+  function buildSimCache() {
+    const orb = orbitParams(state.h);
+    const win = passWindows(orb, state.yOff, state.minEl);
+    const basis = cellBasis(win.beta);
+    const R = state.cellDiam * 0.5;
+    const fc = fcHz();
+
+    // 1) Precompute uniform disk quadrature points for RMS + 72 rim points for exact min/max
+    const rimN = 72;
+    const rimPts = [];
+    for (let i = 0; i < rimN; i++) {
+      const ang = -Math.PI + (2 * Math.PI * i) / rimN;
+      const u = R * Math.cos(ang);
+      const v = R * Math.sin(ang);
+      rimPts.push({ ang, angDeg: ang * RAD, u, v, p: groundPoint(basis, u, v) });
+    }
+    // Disk quadrature points (area-weighted uniform rings inside circle)
+    const diskPts = [];
+    const ringCount = 5;
+    for (let ir = 0; ir < ringCount; ir++) {
+      // Equal-area ring centers: r_k = R * sqrt((ir + 0.5) / ringCount)
+      const rr = R * Math.sqrt((ir + 0.5) / ringCount);
+      const nAng = Math.max(8, (ir + 1) * 8);
+      for (let ia = 0; ia < nAng; ia++) {
+        const ang = (2 * Math.PI * ia) / nAng;
+        const u = rr * Math.cos(ang);
+        const v = rr * Math.sin(ang);
+        diskPts.push({ u, v, p: groundPoint(basis, u, v), w: 1 / (ringCount * nAng) });
+      }
+    }
+
+    // 2) Precompute 2D Cell Heatmap grid (N x N)
+    const gridN = 89;
+    const cellGrid = {
+      N: gridN,
+      coords: new Float32Array(gridN),
+      inside: new Uint8Array(gridN * gridN),
+      px: new Float64Array(gridN * gridN),
+      py: new Float64Array(gridN * gridN),
+      pz: new Float64Array(gridN * gridN)
+    };
+    for (let i = 0; i < gridN; i++) {
+      cellGrid.coords[i] = -R + (2 * R * i) / (gridN - 1);
+    }
+    for (let iy = 0; iy < gridN; iy++) {
+      const v = -cellGrid.coords[iy]; // top row = +v, bottom row = -v
+      for (let ix = 0; ix < gridN; ix++) {
+        const u = cellGrid.coords[ix];
+        const idx = iy * gridN + ix;
+        if (u * u + v * v <= R * R * 1.002) {
+          cellGrid.inside[idx] = 1;
+          const p = groundPoint(basis, u, v);
+          cellGrid.px[idx] = p[0];
+          cellGrid.py[idx] = p[1];
+          cellGrid.pz[idx] = p[2];
+        }
+      }
+    }
+
+    // 3) Probe UE exact ground point
+    const probeU = state.probeNorm.u * R;
+    const probeV = state.probeNorm.v * R;
+    const probeP = groundPoint(basis, probeU, probeV);
+
+    // 4) Full-pass time sweep (N_t = 241)
+    const Nt = 241;
+    const tSpan = Math.max(win.tHor, 5);
+    const times = new Float64Array(Nt);
+    const series = [];
+    let passMaxAbsCenterDop = 0;
+    let passMaxAbsCenterRate = 0;
+    let passMaxAbsRes = 0;
+    let passMaxAbsResRate = 0;
+    let passMaxAbsDEl = 0;
+    let passMaxGrad = 0;
+    let serviceMaxAbsCenterDop = 0;
+    let serviceMaxAbsRes = 0;
+
+    for (let it = 0; it < Nt; it++) {
+      const t = -tSpan + (2 * tSpan * it) / (Nt - 1);
+      times[it] = t;
+      const sat = satState(orb, t);
+      const cEv = evalPointDoppler(basis.pc, sat, orb, fc);
+      const pEv = evalPointDoppler(probeP, sat, orb, fc);
+      const grad = evalCenterGradient(orb, win.beta, t, fc);
+
+      let maxRes = -Infinity, minRes = Infinity;
+      let maxIdx = 0, minIdx = 0;
+      let maxResRate = -Infinity, minResRate = Infinity;
+      let maxDEl = -Infinity, minDEl = Infinity;
+      let maxAbsDop = -Infinity, minAbsDop = Infinity;
+      const rimResVals = new Float64Array(rimN);
+
+      for (let i = 0; i < rimN; i++) {
+        const ev = evalPointDoppler(rimPts[i].p, sat, orb, fc);
+        const rDop = ev.dopplerHz - cEv.dopplerHz;
+        const rRate = ev.rateHzPerS - cEv.rateHzPerS;
+        const dEl = ev.elDeg - cEv.elDeg;
+        rimResVals[i] = rDop;
+        if (rDop > maxRes) { maxRes = rDop; maxIdx = i; }
+        if (rDop < minRes) { minRes = rDop; minIdx = i; }
+        if (rRate > maxResRate) maxResRate = rRate;
+        if (rRate < minResRate) minResRate = rRate;
+        if (dEl > maxDEl) maxDEl = dEl;
+        if (dEl < minDEl) minDEl = dEl;
+        if (ev.dopplerHz > maxAbsDop) maxAbsDop = ev.dopplerHz;
+        if (ev.dopplerHz < minAbsDop) minAbsDop = ev.dopplerHz;
+      }
+
+      // Smooth parabolic interpolation for exact sub-degree rim peak azimuth
+      const stepDeg = 360 / rimN;
+      const refinePeakAng = (idx) => {
+        const y0 = rimResVals[(idx - 1 + rimN) % rimN];
+        const y1 = rimResVals[idx];
+        const y2 = rimResVals[(idx + 1) % rimN];
+        const den = y0 - 2 * y1 + y2;
+        const delta = Math.abs(den) > 1e-12 ? clamp(0.5 * (y0 - y2) / den, -0.5, 0.5) : 0;
+        let a = rimPts[idx].angDeg + delta * stepDeg;
+        if (a > 180) a -= 360;
+        if (a < -180) a += 360;
+        return a;
+      };
+      const maxResAng = refinePeakAng(maxIdx);
+      const minResAng = refinePeakAng(minIdx);
+
+      // Spatial RMS over equal-area disk quadrature
+      let sumSq = 0;
+      for (let i = 0; i < diskPts.length; i++) {
+        const ev = evalPointDoppler(diskPts[i].p, sat, orb, fc);
+        const rDop = ev.dopplerHz - cEv.dopplerHz;
+        sumSq += diskPts[i].w * rDop * rDop;
+      }
+      const rmsRes = Math.sqrt(sumSq);
+
+      const peakAbsRes = Math.max(Math.abs(maxRes), Math.abs(minRes));
+      const peakAbsResRate = Math.max(Math.abs(maxResRate), Math.abs(minResRate));
+      const peakAbsDEl = Math.max(Math.abs(maxDEl), Math.abs(minDEl));
+
+      if (Math.abs(cEv.dopplerHz) > passMaxAbsCenterDop) passMaxAbsCenterDop = Math.abs(cEv.dopplerHz);
+      if (Math.abs(cEv.rateHzPerS) > passMaxAbsCenterRate) passMaxAbsCenterRate = Math.abs(cEv.rateHzPerS);
+      if (peakAbsRes > passMaxAbsRes) passMaxAbsRes = peakAbsRes;
+      if (peakAbsResRate > passMaxAbsResRate) passMaxAbsResRate = peakAbsResRate;
+      if (peakAbsDEl > passMaxAbsDEl) passMaxAbsDEl = peakAbsDEl;
+      if (grad.mag > passMaxGrad) passMaxGrad = grad.mag;
+
+      if (win.hasService && Math.abs(t) <= win.tMin + 1e-6) {
+        if (Math.abs(cEv.dopplerHz) > serviceMaxAbsCenterDop) serviceMaxAbsCenterDop = Math.abs(cEv.dopplerHz);
+        if (peakAbsRes > serviceMaxAbsRes) serviceMaxAbsRes = peakAbsRes;
+      }
+
+      series.push({
+        t,
+        elDeg: cEv.elDeg,
+        d: cEv.d,
+        centerDop: cEv.dopplerHz,
+        centerRate: cEv.rateHzPerS,
+        maxAbsDop, minAbsDop,
+        maxRes, minRes, peakAbsRes, rmsRes,
+        maxResAng, minResAng,
+        maxResRate, minResRate,
+        maxDEl, minDEl,
+        probeDop: pEv.dopplerHz,
+        probeRes: pEv.dopplerHz - cEv.dopplerHz,
+        probeRate: pEv.rateHzPerS,
+        probeResRate: pEv.rateHzPerS - cEv.rateHzPerS,
+        probeEl: pEv.elDeg,
+        probeD: pEv.d,
+        dfDu: grad.dfDu,
+        dfDv: grad.dfDv,
+        gradMag: grad.mag,
+        gradAng: grad.angleDeg
+      });
+    }
+
+    // 5) Precompute Hovmöller Time x Space grids (Along-track u, Cross-track v, Rim alpha)
+    const Ns = 101;
+    const uCoords = new Float64Array(Ns);
+    const vCoords = new Float64Array(Ns);
+    const rimAngles = new Float64Array(Ns);
+    const uPts = [], vPts = [], rPts = [];
+    for (let j = 0; j < Ns; j++) {
+      const frac = j / (Ns - 1);
+      // Row 0 = top (+R / +180 deg), row Ns-1 = bottom (-R / -180 deg)
+      const val = R * (1 - 2 * frac);
+      uCoords[j] = val;
+      vCoords[j] = val;
+      const angDeg = 180 * (1 - 2 * frac);
+      rimAngles[j] = angDeg;
+      uPts.push(groundPoint(basis, val, 0));
+      vPts.push(groundPoint(basis, 0, val));
+      const ar = angDeg * DEG;
+      rPts.push(groundPoint(basis, R * Math.cos(ar), R * Math.sin(ar)));
+    }
+
+    const hovU_res = new Float32Array(Ns * Nt);
+    const hovV_res = new Float32Array(Ns * Nt);
+    const hovR_res = new Float32Array(Ns * Nt);
+    const hovU_rate = new Float32Array(Ns * Nt);
+    const hovV_rate = new Float32Array(Ns * Nt);
+    const hovR_rate = new Float32Array(Ns * Nt);
+    let hovMaxResUV = 0, hovMaxResRim = 0;
+    let hovMaxRateUV = 0, hovMaxRateRim = 0;
+
+    for (let it = 0; it < Nt; it++) {
+      const sat = satState(orb, times[it]);
+      const cEv = evalPointDoppler(basis.pc, sat, orb, fc);
+      for (let j = 0; j < Ns; j++) {
+        const idx = j * Nt + it;
+        const eu = evalPointDoppler(uPts[j], sat, orb, fc);
+        const ev = evalPointDoppler(vPts[j], sat, orb, fc);
+        const er = evalPointDoppler(rPts[j], sat, orb, fc);
+
+        const ru = eu.dopplerHz - cEv.dopplerHz;
+        const rv = ev.dopplerHz - cEv.dopplerHz;
+        const rr = er.dopplerHz - cEv.dopplerHz;
+        const rru = eu.rateHzPerS - cEv.rateHzPerS;
+        const rrv = ev.rateHzPerS - cEv.rateHzPerS;
+        const rrr = er.rateHzPerS - cEv.rateHzPerS;
+
+        hovU_res[idx] = ru;
+        hovV_res[idx] = rv;
+        hovR_res[idx] = rr;
+        hovU_rate[idx] = rru;
+        hovV_rate[idx] = rrv;
+        hovR_rate[idx] = rrr;
+
+        const muv = Math.max(Math.abs(ru), Math.abs(rv));
+        if (muv > hovMaxResUV) hovMaxResUV = muv;
+        if (Math.abs(rr) > hovMaxResRim) hovMaxResRim = Math.abs(rr);
+        const mruv = Math.max(Math.abs(rru), Math.abs(rrv));
+        if (mruv > hovMaxRateUV) hovMaxRateUV = mruv;
+        if (Math.abs(rrr) > hovMaxRateRim) hovMaxRateRim = Math.abs(rrr);
+      }
+    }
+
+    // 6) TCA reference values
+    const tcaSat = satState(orb, 0);
+    const tcaCenter = evalPointDoppler(basis.pc, tcaSat, orb, fc);
+    const tcaGrad = evalCenterGradient(orb, win.beta, 0, fc);
+
+    simCache = {
+      orb, win, basis, R, fc,
+      rimPts, diskPts, cellGrid,
+      probeU, probeV, probeP,
+      Nt, Ns, tSpan, times, series,
+      uCoords, vCoords, rimAngles,
+      hovU_res, hovV_res, hovR_res,
+      hovU_rate, hovV_rate, hovR_rate,
+      hovMaxResUV, hovMaxResRim,
+      hovMaxRateUV, hovMaxRateRim,
+      passMaxAbsCenterDop, passMaxAbsCenterRate,
+      passMaxAbsRes, passMaxAbsResRate, passMaxAbsDEl, passMaxGrad,
+      serviceMaxAbsCenterDop, serviceMaxAbsRes,
+      tcaCenter, tcaGrad
+    };
+
+    // Invalidate dependent caches when geometry changes
+    compareCache = null;
+    offOrbitMapCache = null;
+  }
+
+  function updateProbeOnly() {
+    if (!simCache) return buildSimCache();
+    const { orb, basis, R, fc, times, series } = simCache;
+    simCache.probeU = state.probeNorm.u * R;
+    simCache.probeV = state.probeNorm.v * R;
+    simCache.probeP = groundPoint(basis, simCache.probeU, simCache.probeV);
+    for (let it = 0; it < times.length; it++) {
+      const sat = satState(orb, times[it]);
+      const pEv = evalPointDoppler(simCache.probeP, sat, orb, fc);
+      const s = series[it];
+      s.probeDop = pEv.dopplerHz;
+      s.probeRes = pEv.dopplerHz - s.centerDop;
+      s.probeRate = pEv.rateHzPerS;
+      s.probeResRate = pEv.rateHzPerS - s.centerRate;
+      s.probeEl = pEv.elDeg;
+      s.probeD = pEv.d;
+    }
+  }
+
+  function evalInstant(t) {
+    const { orb, win, basis, R, fc, rimPts, diskPts, probeP } = simCache;
+    const sat = satState(orb, t);
+    const cEv = evalPointDoppler(basis.pc, sat, orb, fc);
+    const pEv = evalPointDoppler(probeP, sat, orb, fc);
+    const grad = evalCenterGradient(orb, win.beta, t, fc);
+
+    let maxRes = -Infinity, minRes = Infinity;
+    let maxPt = null, minPt = null;
+    let maxResRate = -Infinity, minResRate = Infinity;
+    for (let i = 0; i < rimPts.length; i++) {
+      const ev = evalPointDoppler(rimPts[i].p, sat, orb, fc);
+      const rDop = ev.dopplerHz - cEv.dopplerHz;
+      const rRate = ev.rateHzPerS - cEv.rateHzPerS;
+      if (rDop > maxRes) { maxRes = rDop; maxPt = rimPts[i]; }
+      if (rDop < minRes) { minRes = rDop; minPt = rimPts[i]; }
+      if (rRate > maxResRate) maxResRate = rRate;
+      if (rRate < minResRate) minResRate = rRate;
+    }
+    let sumSq = 0;
+    for (let i = 0; i < diskPts.length; i++) {
+      const ev = evalPointDoppler(diskPts[i].p, sat, orb, fc);
+      const rDop = ev.dopplerHz - cEv.dopplerHz;
+      sumSq += diskPts[i].w * rDop * rDop;
+    }
+    const rmsRes = Math.sqrt(sumSq);
+    return {
+      t, sat, cEv, pEv, grad,
+      maxRes, minRes, maxPt, minPt,
+      peakAbsRes: Math.max(Math.abs(maxRes), Math.abs(minRes)),
+      p2pRes: maxRes - minRes,
+      rmsRes,
+      maxResRate, minResRate,
+      probeRes: pEv.dopplerHz - cEv.dopplerHz,
+      probeResRate: pEv.rateHzPerS - cEv.rateHzPerS,
+      inService: win.hasService && Math.abs(t) <= win.tMin + 1e-6
+    };
+  }
+
+  function ensureCompareCache() {
+    if (compareCache) return compareCache;
+    const { orb, R, fc } = simCache;
+    const presetMaxEls = [90, 60, 45, 30, 15];
+    const colors = ['#38bdf8', '#34d399', '#a78bfa', '#fb923c', '#fb7185'];
+    const curves = [];
+    const maxTHor = passWindows(orb, 0, state.minEl).tHor;
+    const Nt = 141;
+
+    for (let k = 0; k < presetMaxEls.length; k++) {
+      const mEl = presetMaxEls[k];
+      const yOff = yOffFromMaxEl(orb, mEl, 1);
+      const win = passWindows(orb, yOff, state.minEl);
+      const basis = cellBasis(win.beta);
+      // 24 rim samples for accurate peak residual
+      const rim = [];
+      for (let i = 0; i < 24; i++) {
+        const a = (2 * Math.PI * i) / 24;
+        rim.push(groundPoint(basis, R * Math.cos(a), R * Math.sin(a)));
+      }
+      const pts = [];
+      for (let it = 0; it < Nt; it++) {
+        const t = -win.tHor + (2 * win.tHor * it) / (Nt - 1);
+        const sat = satState(orb, t);
+        const cEv = evalPointDoppler(basis.pc, sat, orb, fc);
+        const grad = evalCenterGradient(orb, win.beta, t, fc);
+        let maxAbsR = 0;
+        for (let i = 0; i < rim.length; i++) {
+          const ev = evalPointDoppler(rim[i], sat, orb, fc);
+          const ar = Math.abs(ev.dopplerHz - cEv.dopplerHz);
+          if (ar > maxAbsR) maxAbsR = ar;
+        }
+        pts.push({
+          t,
+          centerDop: cEv.dopplerHz,
+          centerRate: Math.abs(cEv.rateHzPerS),
+          maxRes: maxAbsR,
+          crossRes: Math.abs(grad.dfDv) * R
+        });
+      }
+      curves.push({
+        label: mEl === 90 ? '90° (직하)' : `${mEl}° (${Math.round(yOff)} km)`,
+        maxEl: mEl,
+        yOff,
+        color: colors[k],
+        pts
+      });
+    }
+    compareCache = { maxTHor, curves };
+    return compareCache;
+  }
+
+  function ensureOffOrbitMapCache() {
+    if (offOrbitMapCache) return offOrbitMapCache;
+    const { orb, R, fc } = simCache;
+    const Ny = 110;
+    const Nt = 181;
+    const tMax = passWindows(orb, 0, state.minEl).tHor;
+    const yMax = orb.maxYOffKm;
+    const centerDop = new Float32Array(Ny * Nt);
+    const maxRes = new Float32Array(Ny * Nt);
+    const valid = new Uint8Array(Ny * Nt);
+    const yVals = new Float64Array(Ny);
+    const tVals = new Float64Array(Nt);
+    let maxCenter = 0, maxResVal = 0;
+
+    for (let it = 0; it < Nt; it++) tVals[it] = -tMax + (2 * tMax * it) / (Nt - 1);
+    const rimAngs = [];
+    for (let i = 0; i < 16; i++) {
+      const a = (2 * Math.PI * i) / 16;
+      rimAngs.push([Math.cos(a), Math.sin(a)]);
+    }
+
+    for (let iy = 0; iy < Ny; iy++) {
+      // Top row (iy = 0) = yMax, bottom row (iy = Ny - 1) = 0
+      const y = yMax * (1 - iy / (Ny - 1));
+      yVals[iy] = y;
+      const beta = y / RE;
+      const basis = cellBasis(beta);
+      const rimPts = rimAngs.map(([ca, sa]) => groundPoint(basis, R * ca, R * sa));
+      const cosB = Math.cos(beta);
+      for (let it = 0; it < Nt; it++) {
+        const idx = iy * Nt + it;
+        const sat = satState(orb, tVals[it]);
+        // Check above horizon: r * cosB * cosPhi >= RE
+        if (orb.r * cosB * sat.cp < RE - 1e-4) {
+          valid[idx] = 0;
+          continue;
+        }
+        valid[idx] = 1;
+        const cEv = evalPointDoppler(basis.pc, sat, orb, fc);
+        centerDop[idx] = cEv.dopplerHz;
+        if (Math.abs(cEv.dopplerHz) > maxCenter) maxCenter = Math.abs(cEv.dopplerHz);
+        let mr = 0;
+        for (let k = 0; k < rimPts.length; k++) {
+          const ev = evalPointDoppler(rimPts[k], sat, orb, fc);
+          const ar = Math.abs(ev.dopplerHz - cEv.dopplerHz);
+          if (ar > mr) mr = ar;
+        }
+        maxRes[idx] = mr;
+        if (mr > maxResVal) maxResVal = mr;
+      }
+    }
+    offOrbitMapCache = { Ny, Nt, yMax, tMax, yVals, tVals, centerDop, maxRes, valid, maxCenter, maxResVal };
+    return offOrbitMapCache;
+  }
+
+  /* ============================================================
+   * 5. CANVAS DPR HELPER & MARCHING SQUARES CONTOUR ENGINE
+   * ============================================================ */
+  function setupCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(10, Math.round(rect.width));
+    const h = Math.max(10, Math.round(rect.height));
+    const pw = Math.round(w * dpr);
+    const ph = Math.round(h * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw;
+      canvas.height = ph;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h, dpr };
+  }
+
+  function extractContourSegments(values, insideMask, N, level) {
+    const segs = [];
+    for (let iy = 0; iy < N - 1; iy++) {
+      for (let ix = 0; ix < N - 1; ix++) {
+        const i00 = iy * N + ix;
+        const i10 = i00 + 1;
+        const i11 = i00 + N + 1;
+        const i01 = i00 + N;
+        if (insideMask && (!insideMask[i00] || !insideMask[i10] || !insideMask[i11] || !insideMask[i01])) continue;
+        const v00 = values[i00] - level;
+        const v10 = values[i10] - level;
+        const v11 = values[i11] - level;
+        const v01 = values[i01] - level;
+        if ((v00 > 0 && v10 > 0 && v11 > 0 && v01 > 0) || (v00 < 0 && v10 < 0 && v11 < 0 && v01 < 0)) continue;
+        const pts = [];
+        // Top edge (00-10)
+        if ((v00 <= 0 && v10 > 0) || (v00 > 0 && v10 <= 0)) {
+          const t = v00 / (v00 - v10);
+          pts.push([ix + t, iy]);
+        }
+        // Right edge (10-11)
+        if ((v10 <= 0 && v11 > 0) || (v10 > 0 && v11 <= 0)) {
+          const t = v10 / (v10 - v11);
+          pts.push([ix + 1, iy + t]);
+        }
+        // Bottom edge (01-11)
+        if ((v01 <= 0 && v11 > 0) || (v01 > 0 && v11 <= 0)) {
+          const t = v01 / (v01 - v11);
+          pts.push([ix + t, iy + 1]);
+        }
+        // Left edge (00-01)
+        if ((v00 <= 0 && v01 > 0) || (v00 > 0 && v01 <= 0)) {
+          const t = v00 / (v00 - v01);
+          pts.push([ix, iy + t]);
+        }
+        if (pts.length === 2) {
+          segs.push([pts[0][0], pts[0][1], pts[1][0], pts[1][1]]);
+        } else if (pts.length === 4) {
+          segs.push([pts[0][0], pts[0][1], pts[1][0], pts[1][1]]);
+          segs.push([pts[2][0], pts[2][1], pts[3][0], pts[3][1]]);
+        }
+      }
+    }
+    return segs;
+  }
+
+  /* ============================================================
+   * 6. PANEL 1: 3D ORBIT-CELL GEOMETRY & 3D RESIDUAL SURFACE
+   * ============================================================ */
+  function makeCamera3D(cam, cx, cy, scale) {
+    const cyaw = Math.cos(cam.yaw), syaw = Math.sin(cam.yaw);
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const fov = 4.6;
+    return function project(x, y, z) {
+      // Rotate around Z by yaw, then around X by pitch
+      const rx = x * cyaw - y * syaw;
+      const ry = x * syaw + y * cyaw;
+      const rz = z;
+      const py = ry * cp - rz * sp;
+      const pz = ry * sp + rz * cp;
+      const depth = fov - py;
+      const persp = fov / Math.max(0.6, depth);
+      return {
+        sx: cx + rx * scale * cam.zoom * persp,
+        sy: cy - pz * scale * cam.zoom * persp,
+        depth: py,
+        persp
+      };
+    };
+  }
+
+  function renderPanel3D(inst) {
+    const canvas = document.getElementById('canvas3d');
+    const { ctx, w, h } = setupCanvas(canvas);
+    const isDark = state.theme === 'dark';
+
+    ctx.fillStyle = cssVar('--canvas-bg');
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle radial backdrop glow
+    const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.52, 20, w * 0.5, h * 0.52, Math.max(w, h) * 0.65);
+    bgGrad.addColorStop(0, isDark ? 'rgba(56, 189, 248, 0.06)' : 'rgba(2, 132, 199, 0.05)');
+    bgGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    if (state.mode3d === 'surface') {
+      render3DResidualSurface(ctx, w, h, inst, isDark);
+    } else {
+      render3DOrbitGeometry(ctx, w, h, inst, isDark);
+    }
+  }
+
+  function render3DOrbitGeometry(ctx, w, h, inst, isDark) {
+    const { orb, win, basis, R, fc, passMaxAbsRes } = simCache;
+    const sat = inst.sat;
+
+    // Local 3D scene frame centered on Earth surface midpoint between SSP(0) and cell center
+    const midBeta = 0.5 * win.beta;
+    const cosM = Math.cos(midBeta), sinM = Math.sin(midBeta);
+    // Transform Earth-centered (X,Y,Z) to scene frame where local up is at midBeta and origin is on surface
+    const spanKm = Math.max(orb.h * 1.45, Math.abs(state.yOff) * 1.18, R * 3.0, 620);
+    const invS = 1.0 / spanKm;
+
+    function toScene(p) {
+      // Rotate around X by -midBeta so (0, RE*sinM, RE*cosM) maps to (0, 0, RE)
+      const x = p[0];
+      const y = p[1] * cosM - p[2] * sinM;
+      const z = p[1] * sinM + p[2] * cosM - RE;
+      return [x * invS, y * invS, (z - orb.h * 0.28) * invS];
+    }
+
+    const scale = Math.min(w, h) * 0.36;
+    const proj = makeCamera3D(state.camOrbit, w * 0.5, h * 0.54, scale);
+    const projP = (p) => {
+      const s = toScene(p);
+      return proj(s[0], s[1], s[2]);
+    };
+
+    // 1) Draw Curved Earth Surface Patch
+    const maxAlongAng = Math.min(win.phiHor * 1.04, 0.44);
+    const crossHalfAng = Math.min(Math.max(Math.abs(win.beta) * 1.35 + (R / RE) * 2.5, 0.14), 0.44);
+    const nU = 18, nV = 14;
+    const earthQuads = [];
+    for (let iv = 0; iv < nV; iv++) {
+      const b0 = midBeta - crossHalfAng + (2 * crossHalfAng * iv) / nV;
+      const b1 = midBeta - crossHalfAng + (2 * crossHalfAng * (iv + 1)) / nV;
+      for (let iu = 0; iu < nU; iu++) {
+        const a0 = -maxAlongAng + (2 * maxAlongAng * iu) / nU;
+        const a1 = -maxAlongAng + (2 * maxAlongAng * (iu + 1)) / nU;
+        const sph = (a, b) => [RE * Math.sin(a), RE * Math.cos(a) * Math.sin(b), RE * Math.cos(a) * Math.cos(b)];
+        const q0 = projP(sph(a0, b0));
+        const q1 = projP(sph(a1, b0));
+        const q2 = projP(sph(a1, b1));
+        const q3 = projP(sph(a0, b1));
+        const depth = 0.25 * (q0.depth + q1.depth + q2.depth + q3.depth);
+        earthQuads.push({ q0, q1, q2, q3, depth });
+      }
+    }
+    earthQuads.sort((a, b) => b.depth - a.depth);
+    for (const q of earthQuads) {
+      ctx.beginPath();
+      ctx.moveTo(q.q0.sx, q.q0.sy);
+      ctx.lineTo(q.q1.sx, q.q1.sy);
+      ctx.lineTo(q.q2.sx, q.q2.sy);
+      ctx.lineTo(q.q3.sx, q.q3.sy);
+      ctx.closePath();
+      ctx.fillStyle = isDark ? 'rgba(18, 38, 70, 0.62)' : 'rgba(205, 224, 246, 0.52)';
+      ctx.fill();
+      ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.13)' : 'rgba(30, 58, 138, 0.12)';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    }
+
+    // 2) Sub-satellite Ground Track (Y = 0 on Earth surface)
+    ctx.beginPath();
+    for (let i = 0; i <= 72; i++) {
+      const a = -win.phiHor + (2 * win.phiHor * i) / 72;
+      const gp = projP([RE * Math.sin(a), 0, RE * Math.cos(a)]);
+      if (i === 0) ctx.moveTo(gp.sx, gp.sy); else ctx.lineTo(gp.sx, gp.sy);
+    }
+    ctx.strokeStyle = cssVar('--cyan');
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([5, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Label Ground Track cleanly inside viewport
+    const gtEnd = projP([RE * Math.sin(win.phiHor * 0.56), 0, RE * Math.cos(win.phiHor * 0.56)]);
+    ctx.font = '600 11px ' + cssVar('--sans');
+    const gtText = '지상 궤적 (Ground Track)';
+    const gtW = ctx.measureText(gtText).width;
+    const gtX = clamp(gtEnd.sx + 6, 12, w - gtW - 14);
+    const gtY = clamp(gtEnd.sy + 14, 24, h - 14);
+    ctx.fillStyle = isDark ? 'rgba(8,13,26,0.72)' : 'rgba(255,255,255,0.82)';
+    roundRect(ctx, gtX - 4, gtY - 11, gtW + 8, 15, 4);
+    ctx.fill();
+    ctx.fillStyle = cssVar('--cyan');
+    ctx.fillText(gtText, gtX, gtY);
+
+    // 3) Off-Orbit Great-Circle Arc (from SSP(0) to cell center)
+    let offLabelAnchor = null;
+    if (Math.abs(state.yOff) > 1) {
+      ctx.beginPath();
+      for (let i = 0; i <= 32; i++) {
+        const b = (win.beta * i) / 32;
+        const p = projP([0, RE * Math.sin(b), RE * Math.cos(b)]);
+        if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+      }
+      ctx.strokeStyle = cssVar('--violet');
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      offLabelAnchor = projP([0, RE * Math.sin(0.35 * win.beta), RE * Math.cos(0.35 * win.beta)]);
+    }
+
+    // 4) 3D Residual-Doppler-Painted Cell Footprint on Curved Earth
+    let visMult = 1;
+    if (state.cellMag3d === 'auto') {
+      const targetR = spanKm * 0.22;
+      visMult = R < targetR ? clamp(targetR / R, 1, 8) : 1;
+    } else {
+      visMult = parseFloat(state.cellMag3d) || 1;
+    }
+    const visR = R * visMult;
+    const cScaleMax = state.cellScale === 'fixed' ? Math.max(passMaxAbsRes, 1e-6) : Math.max(inst.peakAbsRes, 1e-6);
+
+    const nRad = 7, nAng = 32;
+    const cellPatches = [];
+    for (let ir = 0; ir < nRad; ir++) {
+      const r0Phys = (R * ir) / nRad, r1Phys = (R * (ir + 1)) / nRad;
+      const r0Vis = (visR * ir) / nRad, r1Vis = (visR * (ir + 1)) / nRad;
+      const rMidPhys = 0.5 * (r0Phys + r1Phys);
+      for (let ia = 0; ia < nAng; ia++) {
+        const a0 = (2 * Math.PI * ia) / nAng;
+        const a1 = (2 * Math.PI * (ia + 1)) / nAng;
+        const aMid = 0.5 * (a0 + a1);
+        // True physical residual Doppler at (rMidPhys, aMid)
+        const pPhys = groundPoint(basis, rMidPhys * Math.cos(aMid), rMidPhys * Math.sin(aMid));
+        const ev = evalPointDoppler(pPhys, sat, orb, fc);
+        const res = ev.dopplerHz - inst.cEv.dopplerHz;
+
+        const q0 = projP(groundPoint(basis, r0Vis * Math.cos(a0), r0Vis * Math.sin(a0)));
+        const q1 = projP(groundPoint(basis, r1Vis * Math.cos(a0), r1Vis * Math.sin(a0)));
+        const q2 = projP(groundPoint(basis, r1Vis * Math.cos(a1), r1Vis * Math.sin(a1)));
+        const q3 = projP(groundPoint(basis, r0Vis * Math.cos(a1), r0Vis * Math.sin(a1)));
+        const depth = 0.25 * (q0.depth + q1.depth + q2.depth + q3.depth);
+        cellPatches.push({ q0, q1, q2, q3, depth, res });
+      }
+    }
+    cellPatches.sort((a, b) => b.depth - a.depth);
+    for (const cp of cellPatches) {
+      const [cr, cg, cb] = divergingRGB(cp.res, cScaleMax);
+      ctx.beginPath();
+      ctx.moveTo(cp.q0.sx, cp.q0.sy);
+      ctx.lineTo(cp.q1.sx, cp.q1.sy);
+      ctx.lineTo(cp.q2.sx, cp.q2.sy);
+      ctx.lineTo(cp.q3.sx, cp.q3.sy);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${cr},${cg},${cb},0.88)`;
+      ctx.fill();
+    }
+
+    // Cell boundary ring on Earth
+    const rimProj = [];
+    ctx.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const a = (2 * Math.PI * i) / 48;
+      const rp = projP(groundPoint(basis, visR * Math.cos(a), visR * Math.sin(a)));
+      rimProj.push(rp);
+      if (i === 0) ctx.moveTo(rp.sx, rp.sy); else ctx.lineTo(rp.sx, rp.sy);
+    }
+    ctx.strokeStyle = isDark ? '#f8fafc' : '#0f172a';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Local cell axes (+u, +v) arrows on surface
+    const pC = projP(basis.pc);
+    const pU = projP(groundPoint(basis, visR * 1.42, 0));
+    const pV = projP(groundPoint(basis, 0, visR * 1.42));
+    drawArrow2D(ctx, pC.sx, pC.sy, pU.sx, pU.sy, cssVar('--emerald'), 1.7);
+    drawArrow2D(ctx, pC.sx, pC.sy, pV.sx, pV.sy, cssVar('--rose'), 1.7);
+    ctx.font = '700 10.5px ' + cssVar('--mono');
+    ctx.fillStyle = cssVar('--emerald'); ctx.fillText('+u', pU.sx + 5, pU.sy + 3);
+    ctx.fillStyle = cssVar('--rose'); ctx.fillText('+v', pV.sx + 5, pV.sy - 4);
+
+    // 5) Orbital Plane Curtain (translucent vertical fan from ground track to orbit)
+    ctx.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const a = -win.phiHor + (2 * win.phiHor * i) / 48;
+      const sp = projP([orb.r * Math.sin(a), 0, orb.r * Math.cos(a)]);
+      if (i === 0) ctx.moveTo(sp.sx, sp.sy); else ctx.lineTo(sp.sx, sp.sy);
+    }
+    for (let i = 48; i >= 0; i--) {
+      const a = -win.phiHor + (2 * win.phiHor * i) / 48;
+      const gp = projP([RE * Math.sin(a), 0, RE * Math.cos(a)]);
+      ctx.lineTo(gp.sx, gp.sy);
+    }
+    ctx.closePath();
+    ctx.fillStyle = isDark ? 'rgba(56, 189, 248, 0.055)' : 'rgba(2, 132, 199, 0.06)';
+    ctx.fill();
+
+    // 6) Orbit Arc (Horizon pass dashed + Service pass bright solid)
+    ctx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const a = -win.phiHor + (2 * win.phiHor * i) / 80;
+      const sp = projP([orb.r * Math.sin(a), 0, orb.r * Math.cos(a)]);
+      if (i === 0) ctx.moveTo(sp.sx, sp.sy); else ctx.lineTo(sp.sx, sp.sy);
+    }
+    ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.42)' : 'rgba(71, 85, 105, 0.35)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (win.hasService) {
+      ctx.beginPath();
+      for (let i = 0; i <= 64; i++) {
+        const a = -win.phiMin + (2 * win.phiMin * i) / 64;
+        const sp = projP([orb.r * Math.sin(a), 0, orb.r * Math.cos(a)]);
+        if (i === 0) ctx.moveTo(sp.sx, sp.sy); else ctx.lineTo(sp.sx, sp.sy);
+      }
+      ctx.strokeStyle = cssVar('--emerald');
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+    }
+
+    // 7) Current Satellite, Nadir drop line, RF Beam Cone & LOS Rays
+    const pSat = projP(sat.ps);
+    const pSsp = projP([RE * sat.sp, 0, RE * sat.cp]);
+    const pProbe = projP(groundPoint(basis, state.probeNorm.u * visR, state.probeNorm.v * visR));
+
+    // Nadir drop line
+    ctx.beginPath();
+    ctx.moveTo(pSat.sx, pSat.sy);
+    ctx.lineTo(pSsp.sx, pSsp.sy);
+    ctx.strokeStyle = isDark ? 'rgba(56, 189, 248, 0.38)' : 'rgba(2, 132, 199, 0.38)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([3, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.beginPath();
+    ctx.arc(pSsp.sx, pSsp.sy, 3.2, 0, Math.PI * 2);
+    ctx.fillStyle = cssVar('--cyan');
+    ctx.fill();
+
+    // Translucent Beam Cone (draw silhouette rays from sat to cell rim)
+    const beamColor = inst.cEv.dopplerHz >= 0 ? '56, 189, 248' : '251, 146, 60';
+    for (let i = 0; i < rimProj.length - 1; i += 4) {
+      ctx.beginPath();
+      ctx.moveTo(pSat.sx, pSat.sy);
+      ctx.lineTo(rimProj[i].sx, rimProj[i].sy);
+      ctx.strokeStyle = `rgba(${beamColor}, 0.14)`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Central LOS Ray (Sat -> Cell Center)
+    ctx.beginPath();
+    ctx.moveTo(pSat.sx, pSat.sy);
+    ctx.lineTo(pC.sx, pC.sy);
+    ctx.strokeStyle = inst.cEv.dopplerHz >= 0 ? cssVar('--cyan') : cssVar('--amber');
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Probe UE LOS Ray (Sat -> Probe UE)
+    ctx.beginPath();
+    ctx.moveTo(pSat.sx, pSat.sy);
+    ctx.lineTo(pProbe.sx, pProbe.sy);
+    ctx.strokeStyle = cssVar('--gold');
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([3, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Satellite velocity arrow
+    const vTip = [
+      sat.ps[0] + (sat.vs[0] / orb.v) * spanKm * 0.24,
+      sat.ps[1],
+      sat.ps[2] + (sat.vs[2] / orb.v) * spanKm * 0.24
+    ];
+    const pVtip = projP(vTip);
+    drawArrow2D(ctx, pSat.sx, pSat.sy, pVtip.sx, pVtip.sy, cssVar('--gold'), 2.2);
+
+    // Cell center marker & Probe UE marker
+    ctx.beginPath();
+    ctx.arc(pC.sx, pC.sy, 4.2, 0, Math.PI * 2);
+    ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
+    ctx.fill();
+    ctx.strokeStyle = cssVar('--violet');
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    drawStar(ctx, pProbe.sx, pProbe.sy, 5, 6.5, 3, cssVar('--gold'), isDark ? '#080d1a' : '#0f172a');
+
+    // Satellite icon
+    const halo = ctx.createRadialGradient(pSat.sx, pSat.sy, 2, pSat.sx, pSat.sy, 18);
+    halo.addColorStop(0, 'rgba(250, 204, 21, 0.55)');
+    halo.addColorStop(1, 'rgba(250, 204, 21, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(pSat.sx, pSat.sy, 18, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = cssVar('--gold');
+    ctx.strokeStyle = isDark ? '#080d1a' : '#0f172a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(pSat.sx, pSat.sy, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Labels with clean pill backdrops
+    ctx.font = '700 11px ' + cssVar('--mono');
+    const satTxt = `SAT (h=${state.h}km)`;
+    const stW = ctx.measureText(satTxt).width;
+    const stX = clamp(pSat.sx + 10, 10, w - stW - 12);
+    const stY = clamp(pSat.sy - 8, 18, h - 10);
+    ctx.fillStyle = isDark ? 'rgba(8,13,26,0.75)' : 'rgba(255,255,255,0.86)';
+    roundRect(ctx, stX - 4, stY - 11, stW + 8, 15, 4);
+    ctx.fill();
+    ctx.fillStyle = cssVar('--gold');
+    ctx.fillText(satTxt, stX, stY);
+
+    if (offLabelAnchor) {
+      const offTxt = `y_off=${state.yOff >= 0 ? '+' : ''}${Math.round(state.yOff)}km`;
+      ctx.font = '700 10.5px ' + cssVar('--mono');
+      const ow = ctx.measureText(offTxt).width;
+      const ox = clamp(offLabelAnchor.sx - ow - 14, 10, w - ow - 12);
+      const oy = clamp(offLabelAnchor.sy - 6, 20, h - 14);
+      ctx.fillStyle = isDark ? 'rgba(8,13,26,0.82)' : 'rgba(255,255,255,0.90)';
+      roundRect(ctx, ox - 4, oy - 11, ow + 8, 15, 4);
+      ctx.fill();
+      ctx.fillStyle = cssVar('--violet');
+      ctx.fillText(offTxt, ox, oy);
+    }
+
+    const cellTxt = 'Cell Center (C)';
+    const ctW = ctx.measureText(cellTxt).width;
+    const ctX = clamp(pC.sx + 12, 10, w - ctW - 12);
+    const ctY = clamp(pC.sy + 28, 22, h - 10);
+    ctx.fillStyle = isDark ? 'rgba(8,13,26,0.76)' : 'rgba(255,255,255,0.88)';
+    roundRect(ctx, ctX - 4, ctY - 11, ctW + 8, 15, 4);
+    ctx.fill();
+    ctx.fillStyle = isDark ? '#e6eefb' : '#0f172a';
+    ctx.fillText(cellTxt, ctX, ctY);
+
+    // Corner Legend
+    const legX = 14, legY = 14;
+    ctx.fillStyle = isDark ? 'rgba(8,13,26,0.78)' : 'rgba(255,255,255,0.88)';
+    ctx.strokeStyle = cssVar('--border');
+    ctx.lineWidth = 1;
+    roundRect(ctx, legX, legY, 216, 66, 8);
+    ctx.fill(); ctx.stroke();
+    ctx.font = '600 11px ' + cssVar('--sans');
+    ctx.fillStyle = cssVar('--emerald'); ctx.fillText(`● 서비스 궤도 (θ ≥ ${state.minEl}°)`, legX + 10, legY + 19);
+    ctx.fillStyle = inst.cEv.dopplerHz >= 0 ? cssVar('--cyan') : cssVar('--amber');
+    const cFmt = fmtFreqVal(inst.cEv.dopplerHz, true);
+    ctx.fillText(`● LOS 중심 도플러: ${cFmt.num} ${cFmt.unit}`, legX + 10, legY + 37);
+    ctx.fillStyle = cssVar('--text-muted');
+    ctx.fillText(`셀 시각 배율: ${visMult.toFixed(1)}× (수치는 1× 실제값)`, legX + 10, legY + 55);
+
+    document.getElementById('hud3dLeft').textContent =
+      `t = ${fmtSigned(inst.t, 1)} s · θ_c = ${inst.cEv.elDeg.toFixed(1)}° · d_c = ${inst.cEv.d.toFixed(1)} km`;
+    document.getElementById('hud3dRight').textContent =
+      `y_off = ${fmtSigned(state.yOff, 0)} km (β = ${fmtSigned(win.beta * RAD, 2)}°, θ_max = ${win.maxElDeg.toFixed(1)}°)`;
+  }
+
+  function render3DResidualSurface(ctx, w, h, inst, isDark) {
+    const { orb, basis, R, fc, passMaxAbsRes } = simCache;
+    const sat = inst.sat;
+    const zAbsMax = state.cellScale === 'fixed' ? Math.max(passMaxAbsRes, 1e-6) : Math.max(inst.peakAbsRes, 1e-6);
+    const scale = Math.min(w, h) * 0.34;
+    const proj = makeCamera3D(state.camSurf, w * 0.5, h * 0.53, scale);
+    const zHeight = 0.68;
+
+    // 1) Reference z = 0 disk wireframe & axes
+    ctx.beginPath();
+    for (let i = 0; i <= 64; i++) {
+      const a = (2 * Math.PI * i) / 64;
+      const p = proj(Math.cos(a), Math.sin(a), 0);
+      if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.38)' : 'rgba(15,23,42,0.28)';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Reference axes at z = 0
+    const pU0 = proj(-1.15, 0, 0), pU1 = proj(1.18, 0, 0);
+    const pV0 = proj(0, -1.15, 0), pV1 = proj(0, 1.18, 0);
+    const pZ0 = proj(0, 0, -zHeight), pZ1 = proj(0, 0, zHeight * 1.12);
+    ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.34)' : 'rgba(15,23,42,0.26)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(pU0.sx, pU0.sy); ctx.lineTo(pU1.sx, pU1.sy);
+    ctx.moveTo(pV0.sx, pV0.sy); ctx.lineTo(pV1.sx, pV1.sy);
+    ctx.moveTo(pZ0.sx, pZ0.sy); ctx.lineTo(pZ1.sx, pZ1.sy);
+    ctx.stroke();
+
+    ctx.font = '700 11px ' + cssVar('--mono');
+    ctx.fillStyle = cssVar('--emerald'); ctx.fillText(`+u (+${R.toFixed(0)}km)`, pU1.sx + 4, pU1.sy + 3);
+    ctx.fillStyle = cssVar('--rose'); ctx.fillText(`+v (+${R.toFixed(0)}km)`, pV1.sx + 4, pV1.sy + 3);
+    const spSpec = freqDisplaySpec(zAbsMax);
+    ctx.fillStyle = cssVar('--text-muted');
+    ctx.fillText(`+f_res (${spSpec.unit})`, pZ1.sx + 5, pZ1.sy + 3);
+
+    // 2) Elevated Polar Mesh over Circular Disk
+    const nRad = 12, nAng = 44;
+    const pts = [];
+    for (let ir = 0; ir <= nRad; ir++) {
+      const row = [];
+      const rn = ir / nRad;
+      for (let ia = 0; ia <= nAng; ia++) {
+        const ang = (2 * Math.PI * ia) / nAng;
+        const u = R * rn * Math.cos(ang);
+        const v = R * rn * Math.sin(ang);
+        const p = groundPoint(basis, u, v);
+        const ev = evalPointDoppler(p, sat, orb, fc);
+        const res = ev.dopplerHz - inst.cEv.dopplerHz;
+        const zn = clamp(res / zAbsMax, -1.05, 1.05) * zHeight;
+        row.push({ ...proj(rn * Math.cos(ang), rn * Math.sin(ang), zn), res });
+      }
+      pts.push(row);
+    }
+
+    const quads = [];
+    for (let ir = 0; ir < nRad; ir++) {
+      for (let ia = 0; ia < nAng; ia++) {
+        const q0 = pts[ir][ia], q1 = pts[ir + 1][ia], q2 = pts[ir + 1][ia + 1], q3 = pts[ir][ia + 1];
+        const depth = 0.25 * (q0.depth + q1.depth + q2.depth + q3.depth);
+        const res = 0.25 * (q0.res + q1.res + q2.res + q3.res);
+        quads.push({ q0, q1, q2, q3, depth, res });
+      }
+    }
+    quads.sort((a, b) => b.depth - a.depth);
+    for (const q of quads) {
+      const [cr, cg, cb] = divergingRGB(q.res, zAbsMax);
+      ctx.beginPath();
+      ctx.moveTo(q.q0.sx, q.q0.sy);
+      ctx.lineTo(q.q1.sx, q.q1.sy);
+      ctx.lineTo(q.q2.sx, q.q2.sy);
+      ctx.lineTo(q.q3.sx, q.q3.sy);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${cr},${cg},${cb},0.88)`;
+      ctx.fill();
+      ctx.strokeStyle = isDark ? 'rgba(8,13,26,0.22)' : 'rgba(255,255,255,0.26)';
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+    }
+
+    // Drop pins for Max(+), Min(-), and Probe UE with collision-free pill labels
+    const pins = [
+      { u: inst.maxPt.u, v: inst.maxPt.v, res: inst.maxRes, col: cssVar('--amber'), label: 'Max +' },
+      { u: inst.minPt.u, v: inst.minPt.v, res: inst.minRes, col: cssVar('--cyan'), label: 'Min −' },
+      { u: simCache.probeU, v: simCache.probeV, res: inst.probeRes, col: cssVar('--gold'), label: '★ UE', star: true }
+    ];
+    const placedLabels = [];
+    for (const pin of pins) {
+      const un = pin.u / R, vn = pin.v / R;
+      const zn = clamp(pin.res / zAbsMax, -1.05, 1.05) * zHeight;
+      const bPt = proj(un, vn, 0);
+      const tPt = proj(un, vn, zn);
+      ctx.beginPath();
+      ctx.moveTo(bPt.sx, bPt.sy);
+      ctx.lineTo(tPt.sx, tPt.sy);
+      ctx.strokeStyle = pin.col;
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([2, 2]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (pin.star) {
+        drawStar(ctx, tPt.sx, tPt.sy, 5, 7, 3.2, pin.col, isDark ? '#080d1a' : '#0f172a');
+      } else {
+        ctx.beginPath(); ctx.arc(tPt.sx, tPt.sy, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = pin.col; ctx.fill();
+      }
+      const fm = fmtFreqVal(pin.res, true, spSpec);
+      const txt = `${pin.label} ${fm.num}`;
+      ctx.font = '700 10.5px ' + cssVar('--mono');
+      const tw = ctx.measureText(txt).width;
+      let lx = tPt.sx + (tPt.sx > w * 0.5 ? 9 : -tw - 9);
+      let ly = tPt.sy - 6;
+      // Avoid overlapping previously placed pin labels
+      for (const prev of placedLabels) {
+        if (Math.abs(lx - prev.x) < Math.max(tw, prev.w) + 10 && Math.abs(ly - prev.y) < 17) {
+          ly = prev.y + 18;
+        }
+      }
+      lx = clamp(lx, 10, w - tw - 12);
+      ly = clamp(ly, 18, h - 10);
+      placedLabels.push({ x: lx, y: ly, w: tw });
+
+      ctx.fillStyle = isDark ? 'rgba(8,13,26,0.82)' : 'rgba(255,255,255,0.90)';
+      ctx.strokeStyle = pin.col;
+      ctx.lineWidth = 0.9;
+      roundRect(ctx, lx - 4, ly - 11, tw + 8, 15, 4);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = pin.col;
+      ctx.fillText(txt, lx, ly);
+    }
+
+    document.getElementById('hud3dLeft').textContent =
+      `3D 잔여 도플러 곡면 · 범위 ±${(zAbsMax / spSpec.div).toFixed(spSpec.dec)} ${spSpec.unit}`;
+    document.getElementById('hud3dRight').textContent =
+      `기울기 회전각 ψ_∇ = ${fmtSigned(inst.grad.angleDeg, 1)}° · t = ${fmtSigned(inst.t, 1)} s`;
+  }
+
+  /* ============================================================
+   * 7. PANEL 2: 2D SPATIAL CELL RESIDUAL DOPPLER HEATMAP
+   * ============================================================ */
+  let cellPlotGeom = null; // saved for pointer hover/click
+
+  function renderPanelCell(inst) {
+    const canvas = document.getElementById('canvasCell');
+    const { ctx, w, h } = setupCanvas(canvas);
+    const isDark = state.theme === 'dark';
+    const { orb, win, R, fc, cellGrid, passMaxAbsRes, passMaxAbsCenterDop, passMaxAbsResRate, passMaxAbsDEl } = simCache;
+    const sat = inst.sat;
+    const N = cellGrid.N;
+
+    ctx.fillStyle = cssVar('--canvas-bg');
+    ctx.fillRect(0, 0, w, h);
+
+    // Compute metric field over N x N grid
+    const field = new Float64Array(N * N);
+    const belowHor = new Uint8Array(N * N);
+    let localMin = Infinity, localMax = -Infinity;
+    const mode = state.cellMetric;
+
+    for (let idx = 0; idx < N * N; idx++) {
+      if (!cellGrid.inside[idx]) continue;
+      const p = [cellGrid.px[idx], cellGrid.py[idx], cellGrid.pz[idx]];
+      const ev = evalPointDoppler(p, sat, orb, fc);
+      if (ev.elDeg < 0) belowHor[idx] = 1;
+      let val = 0;
+      if (mode === 'resDop') val = ev.dopplerHz - inst.cEv.dopplerHz;
+      else if (mode === 'absDop') val = ev.dopplerHz;
+      else if (mode === 'resRate') val = ev.rateHzPerS - inst.cEv.rateHzPerS;
+      else val = ev.elDeg - inst.cEv.elDeg;
+      field[idx] = val;
+      if (val < localMin) localMin = val;
+      if (val > localMax) localMax = val;
+    }
+
+    // Determine colorbar scaling
+    let absScale = 1, unitSpec = { div: 1, unit: 'Hz', dec: 1 };
+    let isSigned = true;
+    let cMin = -1, cMax = 1;
+
+    if (mode === 'resDop') {
+      absScale = state.cellScale === 'fixed' ? Math.max(passMaxAbsRes, 1e-6) : Math.max(Math.abs(localMin), Math.abs(localMax), 1e-6);
+      unitSpec = freqDisplaySpec(absScale);
+      cMin = -absScale; cMax = absScale;
+    } else if (mode === 'absDop') {
+      if (state.cellScale === 'fixed') {
+        absScale = Math.max(passMaxAbsCenterDop + passMaxAbsRes, 1e-6);
+        cMin = -absScale; cMax = absScale;
+        unitSpec = freqDisplaySpec(absScale);
+      } else {
+        cMin = localMin; cMax = localMax;
+        absScale = Math.max(Math.abs(localMin), Math.abs(localMax), 1e-6);
+        unitSpec = freqDisplaySpec(absScale);
+        isSigned = false;
+      }
+    } else if (mode === 'resRate') {
+      absScale = state.cellScale === 'fixed' ? Math.max(passMaxAbsResRate, 1e-6) : Math.max(Math.abs(localMin), Math.abs(localMax), 1e-6);
+      unitSpec = rateDisplaySpec(absScale);
+      cMin = -absScale; cMax = absScale;
+    } else {
+      absScale = state.cellScale === 'fixed' ? Math.max(passMaxAbsDEl, 0.01) : Math.max(Math.abs(localMin), Math.abs(localMax), 0.01);
+      unitSpec = { div: 1, unit: '°', dec: 2 };
+      cMin = -absScale; cMax = absScale;
+    }
+
+    // Layout: square circular disk + right colorbar
+    const padL = 56, padR = 88, padT = 36, padB = 46;
+    const availW = Math.max(120, w - padL - padR);
+    const availH = Math.max(120, h - padT - padB);
+    const radiusPx = Math.floor(Math.min(availW, availH) * 0.48);
+    const cx = Math.floor(padL + availW * 0.5);
+    const cy = Math.floor(padT + availH * 0.5);
+    cellPlotGeom = { cx, cy, radiusPx, R, unitSpec };
+
+    const uToX = (u) => cx + (u / R) * radiusPx;
+    const vToY = (v) => cy - (v / R) * radiusPx;
+
+    // Paint offscreen N x N ImageData
+    if (offscreenCell.width !== N || offscreenCell.height !== N) {
+      offscreenCell.width = N;
+      offscreenCell.height = N;
+    }
+    const octx = offscreenCell.getContext('2d');
+    const img = octx.createImageData(N, N);
+    const data = img.data;
+    for (let idx = 0; idx < N * N; idx++) {
+      const o = idx * 4;
+      if (!cellGrid.inside[idx]) {
+        data[o + 3] = 0;
+        continue;
+      }
+      const val = field[idx];
+      const rgb = isSigned ? divergingRGB(val, absScale) : sequentialRGB(val, cMin, cMax);
+      if (belowHor[idx]) {
+        // Dim below-horizon region
+        data[o]     = Math.round(rgb[0] * 0.35 + 40);
+        data[o + 1] = Math.round(rgb[1] * 0.35 + 45);
+        data[o + 2] = Math.round(rgb[2] * 0.35 + 55);
+        data[o + 3] = 190;
+      } else {
+        data[o]     = rgb[0];
+        data[o + 1] = rgb[1];
+        data[o + 2] = rgb[2];
+        data[o + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+
+    // Clip to crisp circle and draw smooth heatmap
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radiusPx, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(offscreenCell, cx - radiusPx, cy - radiusPx, radiusPx * 2, radiusPx * 2);
+
+    // Subtle concentric distance rings (0.5 R) and crosshairs inside cell
+    ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.14)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.arc(cx, cy, radiusPx * 0.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - radiusPx, cy); ctx.lineTo(cx + radiusPx, cy);
+    ctx.moveTo(cx, cy - radiusPx); ctx.lineTo(cx, cy + radiusPx);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // If the satellite ground track passes through the cell (|yOff| <= R), draw it!
+    if (Math.abs(state.yOff) <= R) {
+      const yTrack = vToY(-state.yOff);
+      ctx.beginPath();
+      ctx.moveTo(cx - radiusPx, yTrack);
+      ctx.lineTo(cx + radiusPx, yTrack);
+      ctx.strokeStyle = cssVar('--cyan');
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '700 10px ' + cssVar('--sans');
+      ctx.fillStyle = cssVar('--cyan');
+      ctx.fillText('위성 지상 궤적 →', cx - radiusPx + 10, yTrack - 5);
+    }
+
+    // Iso-contours via Marching Squares
+    const tickInfo = isSigned
+      ? niceSymmetricTicks(Math.max(Math.abs(localMin), Math.abs(localMax), absScale * 0.05) / unitSpec.div, 4)
+      : niceTicks(localMin / unitSpec.div, localMax / unitSpec.div, 6);
+
+    const cellScalePx = (2 * radiusPx) / (N - 1);
+    const x0Img = cx - radiusPx, y0Img = cy - radiusPx;
+
+    // Precompute gradient arrow endpoint so contour labels stay cleanly away from it
+    let gEndX = cx, gEndY = cy, hasGradArrow = false;
+    if ((mode === 'resDop' || mode === 'absDop') && inst.grad.mag > 1e-6) {
+      const gFrac = clamp(inst.grad.mag / Math.max(simCache.passMaxGrad, 1e-6), 0.25, 1.0);
+      const lenPx = radiusPx * (0.28 + 0.36 * gFrac);
+      const angRad = inst.grad.angleDeg * DEG;
+      gEndX = cx + Math.cos(angRad) * lenPx;
+      gEndY = cy - Math.sin(angRad) * lenPx;
+      hasGradArrow = true;
+    }
+
+    function distToGradSegment(px, py) {
+      if (!hasGradArrow) return 999;
+      const vx = gEndX - cx, vy = gEndY - cy;
+      const l2 = vx * vx + vy * vy;
+      const t = l2 > 1e-6 ? clamp(((px - cx) * vx + (py - cy) * vy) / l2, 0, 1) : 0;
+      return Math.hypot(px - (cx + t * vx), py - (cy + t * vy));
+    }
+
+    for (const lvDisp of tickInfo.ticks) {
+      const lv = lvDisp * unitSpec.div;
+      const segs = extractContourSegments(field, cellGrid.inside, N, lv);
+      if (segs.length === 0) continue;
+      const isZero = Math.abs(lvDisp) < 1e-9;
+      ctx.beginPath();
+      for (let i = 0; i < segs.length; i++) {
+        const s = segs[i];
+        ctx.moveTo(x0Img + s[0] * cellScalePx, y0Img + s[1] * cellScalePx);
+        ctx.lineTo(x0Img + s[2] * cellScalePx, y0Img + s[3] * cellScalePx);
+      }
+      ctx.strokeStyle = isZero
+        ? (isDark ? 'rgba(255,255,255,0.90)' : 'rgba(15,23,42,0.88)')
+        : (isDark ? 'rgba(8,13,26,0.52)' : 'rgba(15,23,42,0.38)');
+      ctx.lineWidth = isZero ? 1.8 : 1.05;
+      if (isZero) ctx.setLineDash([5, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Choose best contour label position away from center dot and gradient arrow
+      let bestSeg = null, bestScore = -1e9;
+      const stride = Math.max(1, Math.floor(segs.length / 18));
+      for (let i = 0; i < segs.length; i += stride) {
+        const s = segs[i];
+        const lx = x0Img + 0.5 * (s[0] + s[2]) * cellScalePx;
+        const ly = y0Img + 0.5 * (s[1] + s[3]) * cellScalePx;
+        const rc = Math.hypot(lx - cx, ly - cy);
+        if (rc > radiusPx * 0.80 || rc < 22) continue;
+        const dg = distToGradSegment(lx, ly);
+        const score = Math.min(dg, 42) - Math.abs(rc - radiusPx * 0.50) * 0.4;
+        if (score > bestScore) { bestScore = score; bestSeg = { lx, ly }; }
+      }
+      if (bestSeg) {
+        const { lx, ly } = bestSeg;
+        const txt = isZero ? '0' : (lvDisp > 0 ? '+' : '') + Number(lvDisp.toFixed(unitSpec.dec));
+        ctx.font = '700 10px ' + cssVar('--mono');
+        const tw = ctx.measureText(txt).width;
+        ctx.fillStyle = isDark ? 'rgba(8,13,26,0.78)' : 'rgba(255,255,255,0.86)';
+        roundRect(ctx, lx - tw * 0.5 - 3, ly - 7, tw + 6, 13, 4);
+        ctx.fill();
+        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.fillText(txt, lx, ly + 3);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    // Spatial Gradient Vector Arrow at Cell Center (only for residual Doppler / abs Doppler)
+    if (hasGradArrow) {
+      drawArrow2D(ctx, cx, cy, gEndX, gEndY, isDark ? '#ffffff' : '#0f172a', 3.4);
+      drawArrow2D(ctx, cx, cy, gEndX, gEndY, cssVar('--gold'), 2.0);
+    }
+
+    ctx.restore(); // end circle clip
+
+    // Outer crisp circle border
+    ctx.beginPath();
+    ctx.arc(cx, cy, radiusPx, 0, Math.PI * 2);
+    ctx.strokeStyle = isDark ? 'rgba(226,232,240,0.72)' : 'rgba(15,23,42,0.58)';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Cell Center Crosshair
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
+    ctx.fill();
+    ctx.strokeStyle = cssVar('--violet');
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Max(+) and Min(-) rim markers (for resDop)
+    if (mode === 'resDop' && inst.maxPt && inst.minPt) {
+      const mx = uToX(inst.maxPt.u), my = vToY(inst.maxPt.v);
+      const nx = uToX(inst.minPt.u), ny = vToY(inst.minPt.v);
+      ctx.beginPath(); ctx.arc(mx, my, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = cssVar('--amber'); ctx.fill();
+      ctx.strokeStyle = isDark ? '#080d1a' : '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+
+      ctx.beginPath(); ctx.arc(nx, ny, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = cssVar('--cyan'); ctx.fill();
+      ctx.strokeStyle = isDark ? '#080d1a' : '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+    }
+
+    // Probe UE Marker (★)
+    const px = uToX(simCache.probeU);
+    const py = vToY(simCache.probeV);
+    drawStar(ctx, px, py, 5, 8.5, 3.8, cssVar('--gold'), isDark ? '#080d1a' : '#0f172a');
+
+    // Axis ticks & annotations around the circle
+    ctx.font = '600 11px ' + cssVar('--mono');
+    ctx.fillStyle = cssVar('--text-muted');
+    ctx.textAlign = 'center';
+    ctx.fillText(`−${R.toFixed(0)}`, cx - radiusPx, cy + radiusPx + 18);
+    ctx.fillText('0', cx, cy + radiusPx + 18);
+    ctx.fillText(`+${R.toFixed(0)}`, cx + radiusPx, cy + radiusPx + 18);
+    ctx.font = '600 11.5px ' + cssVar('--sans');
+    ctx.fillStyle = cssVar('--emerald');
+    ctx.fillText('궤도 진행 방향 u (km)  →  v_sat', cx, cy + radiusPx + 35);
+
+    ctx.textAlign = 'right';
+    ctx.font = '600 11px ' + cssVar('--mono');
+    ctx.fillStyle = cssVar('--text-muted');
+    ctx.fillText(`+${R.toFixed(0)}`, cx - radiusPx - 9, cy - radiusPx + 8);
+    ctx.fillText('0', cx - radiusPx - 9, cy + 4);
+    ctx.fillText(`−${R.toFixed(0)}`, cx - radiusPx - 9, cy + radiusPx + 2);
+
+    // Rotated Y-axis label
+    ctx.save();
+    ctx.translate(16, cy);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.font = '600 11.5px ' + cssVar('--sans');
+    ctx.fillStyle = cssVar('--rose');
+    ctx.fillText('횡방향 오프셋 v (km)', 0, 0);
+    ctx.restore();
+
+    // Orbital Plane Direction Badge at top/bottom
+    ctx.textAlign = 'center';
+    ctx.font = '700 11px ' + cssVar('--sans');
+    if (Math.abs(state.yOff) < 1) {
+      ctx.fillStyle = cssVar('--cyan');
+      ctx.fillText('● 궤도 직하 (On-Orbit, y_off = 0 km)', cx, 20);
+    } else if (state.yOff > 0) {
+      ctx.fillStyle = cssVar('--text-muted');
+      ctx.fillText(`↑ 궤도면 외측 (+v)   |   ↓ 궤도면 방향 (−v, 거리 ${Math.abs(state.yOff).toFixed(0)} km)`, cx, 20);
+    } else {
+      ctx.fillStyle = cssVar('--text-muted');
+      ctx.fillText(`↑ 궤도면 방향 (+v, 거리 ${Math.abs(state.yOff).toFixed(0)} km)   |   ↓ 궤도면 외측 (−v)`, cx, 20);
+    }
+    ctx.textAlign = 'left';
+
+    // Vertical Colorbar on Right
+    const cbX = w - 64, cbY = cy - radiusPx, cbW = 14, cbH = radiusPx * 2;
+    for (let i = 0; i < cbH; i++) {
+      const frac = 1 - i / Math.max(1, cbH - 1); // top = max, bottom = min
+      const val = lerp(cMin, cMax, frac);
+      const rgb = isSigned ? divergingRGB(val, absScale) : sequentialRGB(val, cMin, cMax);
+      ctx.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+      ctx.fillRect(cbX, cbY + i, cbW, 1.5);
+    }
+    ctx.strokeStyle = cssVar('--border-strong');
+    ctx.lineWidth = 1;
+    ctx.strokeRect(cbX, cbY, cbW, cbH);
+
+    ctx.font = '600 10.5px ' + cssVar('--mono');
+    ctx.fillStyle = cssVar('--text-muted');
+    const cbTicks = isSigned ? [cMax, 0.5 * cMax, 0, -0.5 * cMax, -cMax] : [cMax, 0.75 * cMax + 0.25 * cMin, 0.5 * (cMax + cMin), 0.25 * cMax + 0.75 * cMin, cMin];
+    for (let i = 0; i < cbTicks.length; i++) {
+      const frac = 1 - i / (cbTicks.length - 1);
+      const ty = cbY + (1 - frac) * cbH;
+      const vDisp = cbTicks[i] / unitSpec.div;
+      const txt = isSigned ? fmtSigned(vDisp, unitSpec.dec) : vDisp.toFixed(unitSpec.dec);
+      ctx.fillText(txt, cbX + cbW + 5, ty + 3.5);
+    }
+    ctx.font = '700 10.5px ' + cssVar('--mono');
+    ctx.fillStyle = cssVar('--text');
+    ctx.fillText(unitSpec.unit, cbX, cbY - 8);
+
+    // Status strip
+    const gSpec = gradDisplaySpec(inst.grad.mag);
+    document.getElementById('hudCellLeft').textContent =
+      `등고선 간격: ${tickInfo.step ? tickInfo.step.toFixed(unitSpec.dec) : '—'} ${unitSpec.unit} · 기울기 |∇f_res| = ${(inst.grad.mag / gSpec.div).toFixed(gSpec.dec)} ${gSpec.unit}`;
+    document.getElementById('hudCellRight').textContent =
+      `최대(+) @ ${fmtSigned(inst.maxPt.angDeg, 0)}° · 최소(−) @ ${fmtSigned(inst.minPt.angDeg, 0)}° · ★UE (${fmtSigned(simCache.probeU, 1)}, ${fmtSigned(simCache.probeV, 1)}) km`;
+  }
+
+  /* ============================================================
+   * 8. PANEL 3: TIME-SPATIAL HOVMÖLLER PANORAMA
+   * ============================================================ */
+  let hovGeom = null;
+
+  function paintMatrixToCanvas(targetCanvas, vals, validMask, rows, cols, isSigned, lo, hi) {
+    if (targetCanvas.width !== cols || targetCanvas.height !== rows) {
+      targetCanvas.width = cols;
+      targetCanvas.height = rows;
+    }
+    const octx = targetCanvas.getContext('2d');
+    const img = octx.createImageData(cols, rows);
+    const data = img.data;
+    const absMax = Math.max(Math.abs(lo), Math.abs(hi), 1e-12);
+    for (let i = 0; i < rows * cols; i++) {
+      const o = i * 4;
+      if (validMask && !validMask[i]) {
+        data[o + 3] = 0;
+        continue;
+      }
+      const rgb = isSigned ? divergingRGB(vals[i], absMax) : sequentialRGB(vals[i], lo, hi);
+      data[o] = rgb[0]; data[o + 1] = rgb[1]; data[o + 2] = rgb[2]; data[o + 3] = 255;
+    }
+    octx.putImageData(img, 0, 0);
+  }
+
+  function renderPanelHovmoller(inst) {
+    const canvas = document.getElementById('canvasHov');
+    const { ctx, w, h } = setupCanvas(canvas);
+    const isDark = state.theme === 'dark';
+
+    ctx.fillStyle = cssVar('--canvas-bg');
+    ctx.fillRect(0, 0, w, h);
+
+    if (state.hovMode === 'uv') {
+      renderHovUV(ctx, w, h, inst, isDark);
+    } else if (state.hovMode === 'rim') {
+      renderHovRim(ctx, w, h, inst, isDark);
+    } else {
+      renderHovOffOrbit(ctx, w, h, inst, isDark);
+    }
+  }
+
+  function drawHovSubPanel(ctx, box, offCanvas, opts) {
+    const { tSpan, tMin, hasService, curT, yMin, yMax, yLabel, title, probeY, showZeroLine, yTickSuffix, isDark } = opts;
+    const { x, y, w, h } = box;
+
+    // Background
+    ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.55)' : 'rgba(241, 245, 251, 0.85)';
+    ctx.fillRect(x, y, w, h);
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(offCanvas, x, y, w, h);
+
+    const tToX = (t) => x + ((t + tSpan) / (2 * tSpan)) * w;
+    const yToPy = (yv) => y + ((yMax - yv) / (yMax - yMin)) * h;
+
+    // Horizontal zero reference line
+    if (showZeroLine && yMin < 0 && yMax > 0) {
+      const y0 = yToPy(0);
+      ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x + w, y0);
+      ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.34)' : 'rgba(15,23,42,0.30)';
+      ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+    }
+
+    // TCA vertical line (t = 0)
+    const xTca = tToX(0);
+    ctx.beginPath(); ctx.moveTo(xTca, y); ctx.lineTo(xTca, y + h);
+    ctx.strokeStyle = isDark ? 'rgba(250,204,21,0.52)' : 'rgba(202,138,4,0.55)';
+    ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+
+    // Service window boundaries
+    if (hasService && state.showServiceMask) {
+      const xL = tToX(-tMin), xR = tToX(tMin);
+      ctx.fillStyle = isDark ? 'rgba(8,13,26,0.34)' : 'rgba(15,23,42,0.10)';
+      ctx.fillRect(x, y, Math.max(0, xL - x), h);
+      ctx.fillRect(xR, y, Math.max(0, x + w - xR), h);
+      ctx.strokeStyle = cssVar('--emerald');
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(xL, y); ctx.lineTo(xL, y + h);
+      ctx.moveTo(xR, y); ctx.lineTo(xR, y + h);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Probe horizontal line
+    if (probeY !== null && probeY !== undefined && Number.isFinite(probeY)) {
+      const py = yToPy(probeY);
+      ctx.beginPath(); ctx.moveTo(x, py); ctx.lineTo(x + w, py);
+      ctx.strokeStyle = cssVar('--gold');
+      ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+    }
+
+    // Hover cursor
+    if (state.hoverT !== null) {
+      const hx = tToX(clamp(state.hoverT, -tSpan, tSpan));
+      ctx.beginPath(); ctx.moveTo(hx, y); ctx.lineTo(hx, y + h);
+      ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.45)' : 'rgba(15,23,42,0.45)';
+      ctx.lineWidth = 1; ctx.stroke();
+    }
+
+    // Active time cursor
+    const cx = tToX(clamp(curT, -tSpan, tSpan));
+    ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx, y + h);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.6; ctx.stroke();
+    ctx.strokeStyle = cssVar('--gold');
+    ctx.lineWidth = 1.6; ctx.stroke();
+
+    ctx.restore();
+
+    // Frame border
+    ctx.strokeStyle = cssVar('--border-strong');
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x, y, w, h);
+
+    // Title
+    ctx.font = '700 12px ' + cssVar('--sans');
+    ctx.fillStyle = cssVar('--text');
+    ctx.fillText(title, x + 2, y - 9);
+
+    // Y ticks
+    const yTicks = niceTicks(yMin, yMax, 4);
+    ctx.font = '600 10.5px ' + cssVar('--mono');
+    ctx.fillStyle = cssVar('--text-muted');
+    ctx.textAlign = 'right';
+    for (const tv of yTicks.ticks) {
+      if (tv < yMin - 1e-6 || tv > yMax + 1e-6) continue;
+      const py = yToPy(tv);
+      ctx.fillText(`${tv}${yTickSuffix || ''}`, x - 6, py + 3.5);
+    }
+    ctx.textAlign = 'left';
+
+    // X ticks (Time t)
+    const xTicks = niceSymmetricTicks(tSpan, 3);
+    ctx.textAlign = 'center';
+    for (const tv of xTicks.ticks) {
+      if (Math.abs(tv) > tSpan + 1e-6) continue;
+      const px = tToX(tv);
+      ctx.fillText(`${tv === 0 ? '0' : (tv > 0 ? '+' : '') + tv}s`, px, y + h + 16);
+    }
+    ctx.font = '600 11px ' + cssVar('--sans');
+    ctx.fillStyle = cssVar('--text-dim');
+    ctx.fillText('통과 시각 t (초, TCA = 0)', x + w * 0.5, y + h + 32);
+
+    // Rotated Y-axis label
+    ctx.save();
+    ctx.translate(x - 42, y + h * 0.5);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = cssVar('--text-muted');
+    ctx.fillText(yLabel, 0, 0);
+    ctx.restore();
+    ctx.textAlign = 'left';
+  }
+
+  function drawVerticalColorbar(ctx, x, y, w, h, lo, hi, isSigned, unitSpec) {
+    const absMax = Math.max(Math.abs(lo), Math.abs(hi), 1e-12);
+    for (let i = 0; i < h; i++) {
+      const frac = 1 - i / Math.max(1, h - 1);
+      const val = lerp(lo, hi, frac);
+      const rgb = isSigned ? divergingRGB(val, absMax) : sequentialRGB(val, lo, hi);
+      ctx.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+      ctx.fillRect(x, y + i, w, 1.5);
+    }
+    ctx.strokeStyle = cssVar('--border-strong');
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x, y, w, h);
+
+    ctx.font = '600 10.5px ' + cssVar('--mono');
+    ctx.fillStyle = cssVar('--text-muted');
+    const ticks = isSigned ? [hi, hi * 0.5, 0, lo * 0.5, lo] : [hi, lerp(lo, hi, 0.75), lerp(lo, hi, 0.5), lerp(lo, hi, 0.25), lo];
+    for (let i = 0; i < ticks.length; i++) {
+      const ty = y + (i / (ticks.length - 1)) * h;
+      const vd = ticks[i] / unitSpec.div;
+      ctx.fillText(isSigned ? fmtSigned(vd, unitSpec.dec) : vd.toFixed(unitSpec.dec), x + w + 5, ty + 3.5);
+    }
+    ctx.font = '700 10.5px ' + cssVar('--mono');
+    ctx.fillStyle = cssVar('--text');
+    ctx.fillText(unitSpec.unit, x, y - 8);
+  }
+
+  function renderHovUV(ctx, w, h, inst, isDark) {
+    const { Nt, Ns, tSpan, win, R } = simCache;
+    const isRate = state.hovMetric === 'resRate';
+    const arrU = isRate ? simCache.hovU_rate : simCache.hovU_res;
+    const arrV = isRate ? simCache.hovV_rate : simCache.hovV_res;
+    const absMax = Math.max(isRate ? simCache.hovMaxRateUV : simCache.hovMaxResUV, 1e-6);
+    const unitSpec = isRate ? rateDisplaySpec(absMax) : freqDisplaySpec(absMax);
+
+    paintMatrixToCanvas(offscreenHovA, arrU, null, Ns, Nt, true, -absMax, absMax);
+    paintMatrixToCanvas(offscreenHovB, arrV, null, Ns, Nt, true, -absMax, absMax);
+
+    const padL = 62, padR = 86, padT = 32, padB = 42, gap = 74;
+    const eachW = Math.max(120, Math.floor((w - padL - padR - gap) * 0.5));
+    const plotH = Math.max(120, h - padT - padB);
+    const boxA = { x: padL, y: padT, w: eachW, h: plotH };
+    const boxB = { x: padL + eachW + gap, y: padT, w: eachW, h: plotH };
+
+    drawHovSubPanel(ctx, boxA, offscreenHovA, {
+      tSpan, tMin: win.tMin, hasService: win.hasService, curT: inst.t,
+      yMin: -R, yMax: R, yLabel: '궤도방향 u (km)',
+      title: `A. 궤도 진행방향 단면 (v = 0) · ${isRate ? 'Δḟ_D(u, 0, t)' : 'f_res(u, 0, t)'}`,
+      probeY: simCache.probeU, showZeroLine: true, isDark
+    });
+    drawHovSubPanel(ctx, boxB, offscreenHovB, {
+      tSpan, tMin: win.tMin, hasService: win.hasService, curT: inst.t,
+      yMin: -R, yMax: R, yLabel: '횡방향 v (km)',
+      title: `B. 궤도 수직(횡방향) 단면 (u = 0) · Off-Orbit 효과`,
+      probeY: simCache.probeV, showZeroLine: true, isDark
+    });
+
+    drawVerticalColorbar(ctx, boxB.x + boxB.w + 16, padT, 14, plotH, -absMax, absMax, true, unitSpec);
+    hovGeom = { mode: 'uv', boxA, boxB, tSpan, yMin: -R, yMax: R, unitSpec, arrU, arrV, Nt, Ns };
+  }
+
+  function renderHovRim(ctx, w, h, inst, isDark) {
+    const { Nt, Ns, tSpan, win, series } = simCache;
+    const isRate = state.hovMetric === 'resRate';
+    const arrR = isRate ? simCache.hovR_rate : simCache.hovR_res;
+    const absMax = Math.max(isRate ? simCache.hovMaxRateRim : simCache.hovMaxResRim, 1e-6);
+    const unitSpec = isRate ? rateDisplaySpec(absMax) : freqDisplaySpec(absMax);
+
+    paintMatrixToCanvas(offscreenHovA, arrR, null, Ns, Nt, true, -absMax, absMax);
+
+    const padL = 66, padR = 92, padT = 32, padB = 42;
+    const box = { x: padL, y: padT, w: Math.max(160, w - padL - padR), h: Math.max(120, h - padT - padB) };
+
+    const probeAng = Math.atan2(state.probeNorm.v, state.probeNorm.u) * RAD;
+    drawHovSubPanel(ctx, box, offscreenHovA, {
+      tSpan, tMin: win.tMin, hasService: win.hasService, curT: inst.t,
+      yMin: -180, yMax: 180, yLabel: '셀 외곽 방위각 α (°)',
+      title: `셀 경계(r = R) 전 방위각 × 시간 잔여 도플러 · 0°=+u(선단), +90°=+v(외측), −90°=−v(궤도면측)`,
+      probeY: probeAng, showZeroLine: true, yTickSuffix: '°', isDark
+    });
+
+    // Overlay Peak(+) and Peak(-) rim azimuth trajectories when viewing residual Doppler
+    if (!isRate) {
+      const tToX = (t) => box.x + ((t + tSpan) / (2 * tSpan)) * box.w;
+      const aToY = (a) => box.y + ((180 - a) / 360) * box.h;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.clip();
+
+      const drawAngTrack = (getter, color) => {
+        ctx.beginPath();
+        let prevA = null;
+        for (let i = 0; i < series.length; i++) {
+          const a = getter(series[i]);
+          const px = tToX(series[i].t), py = aToY(a);
+          if (i === 0 || Math.abs(a - prevA) > 120) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+          prevA = a;
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+      };
+      drawAngTrack(s => s.maxResAng, cssVar('--amber'));
+      drawAngTrack(s => s.minResAng, cssVar('--cyan'));
+      ctx.restore();
+
+      // Small legend pill
+      ctx.font = '700 10.5px ' + cssVar('--sans');
+      ctx.fillStyle = cssVar('--amber'); ctx.fillText('━ 최대(+) UE 방위각 궤적', box.x + 12, box.y + 18);
+      ctx.fillStyle = cssVar('--cyan');  ctx.fillText('━ 최소(−) UE 방위각 궤적', box.x + 168, box.y + 18);
+    }
+
+    drawVerticalColorbar(ctx, box.x + box.w + 18, padT, 14, box.h, -absMax, absMax, true, unitSpec);
+    hovGeom = { mode: 'rim', boxA: box, boxB: null, tSpan, yMin: -180, yMax: 180, unitSpec, arrR, Nt, Ns };
+  }
+
+  function renderHovOffOrbit(ctx, w, h, inst, isDark) {
+    const map = ensureOffOrbitMapCache();
+    const specA = freqDisplaySpec(Math.max(map.maxCenter, 1e-6));
+    const specB = freqDisplaySpec(Math.max(map.maxResVal, 1e-6));
+
+    paintMatrixToCanvas(offscreenHovA, map.centerDop, map.valid, map.Ny, map.Nt, true, -map.maxCenter, map.maxCenter);
+    paintMatrixToCanvas(offscreenHovB, map.maxRes, map.valid, map.Ny, map.Nt, false, 0, map.maxResVal);
+
+    const padL = 62, padR = 82, padT = 32, padB = 42, midGap = 118;
+    const eachW = Math.max(120, Math.floor((w - padL - padR - midGap) * 0.5));
+    const plotH = Math.max(120, h - padT - padB);
+    const boxA = { x: padL, y: padT, w: eachW, h: plotH };
+    const boxB = { x: padL + eachW + midGap, y: padT, w: eachW, h: plotH };
+
+    const curAbsOff = Math.abs(state.yOff);
+    drawHovSubPanel(ctx, boxA, offscreenHovA, {
+      tSpan: map.tMax, tMin: 0, hasService: false, curT: inst.t,
+      yMin: 0, yMax: map.yMax, yLabel: '|y_off| (km)',
+      title: `A. 셀 중심 도플러 f_D(|y_off|, t) (지평선 밖 음영)`,
+      probeY: curAbsOff, showZeroLine: false, isDark
+    });
+    drawVerticalColorbar(ctx, boxA.x + boxA.w + 10, padT, 12, plotH, -map.maxCenter, map.maxCenter, true, specA);
+
+    drawHovSubPanel(ctx, boxB, offscreenHovB, {
+      tSpan: map.tMax, tMin: 0, hasService: false, curT: inst.t,
+      yMin: 0, yMax: map.yMax, yLabel: '|y_off| (km)',
+      title: `B. 셀 최대 잔여 도플러 max|f_res|(|y_off|, t)`,
+      probeY: curAbsOff, showZeroLine: false, isDark
+    });
+    drawVerticalColorbar(ctx, boxB.x + boxB.w + 10, padT, 12, plotH, 0, map.maxResVal, false, specB);
+
+    // Highlight current (t, |y_off|) dot & smooth Horizon / Service-Window arch curves on both maps
+    const { orb } = simCache;
+    const minElRad = state.minEl * DEG;
+    const cosGammaMin = Math.cos(Math.max(0, Math.acos(clamp((RE / orb.r) * Math.cos(minElRad), -1, 1)) - minElRad));
+    const tMinOnOrbit = passWindows(orb, 0, state.minEl).tMin;
+
+    for (const bx of [boxA, boxB]) {
+      const tToX = (t) => bx.x + ((t + map.tMax) / (2 * map.tMax)) * bx.w;
+      const yToP = (yv) => bx.y + ((map.yMax - yv) / map.yMax) * bx.h;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(bx.x, bx.y, bx.w, bx.h); ctx.clip();
+
+      // Exact Horizon Arch (theta = 0 deg)
+      ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const t = -map.tMax + (2 * map.tMax * i) / 160;
+        const cp = Math.cos(orb.omega * t);
+        const yArch = RE * Math.acos(clamp((RE / orb.r) / Math.max(cp, 1e-9), -1, 1));
+        const px = tToX(t), py = yToP(yArch);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = isDark ? 'rgba(226,232,240,0.45)' : 'rgba(15,23,42,0.38)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Exact Service Window Arch (theta = theta_min)
+      if (state.minEl > 0 && tMinOnOrbit > 1) {
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const t = -tMinOnOrbit + (2 * tMinOnOrbit * i) / 120;
+          const cp = Math.cos(orb.omega * t);
+          const ySvc = RE * Math.acos(clamp(cosGammaMin / Math.max(cp, 1e-9), -1, 1));
+          const px = tToX(t), py = yToP(ySvc);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = cssVar('--emerald');
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+
+      const px = tToX(clamp(inst.t, -map.tMax, map.tMax));
+      const py = yToP(curAbsOff);
+      ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fillStyle = cssVar('--gold'); ctx.fill();
+      ctx.strokeStyle = isDark ? '#080d1a' : '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+    }
+
+    hovGeom = { mode: 'offorbit', boxA, boxB, tSpan: map.tMax, yMin: 0, yMax: map.yMax, map, specA, specB };
+  }
+
+  /* ============================================================
+   * 9. SECTION 3: 4 SYNCHRONIZED 2D TIME-SERIES CHARTS
+   * ============================================================ */
+  const chartBounds = {};
+
+  function drawChartBase(canvasId, xMin, xMax, yMin, yMax, opts = {}) {
+    const canvas = document.getElementById(canvasId);
+    const { ctx, w, h } = setupCanvas(canvas);
+    const isDark = state.theme === 'dark';
+    const padL = opts.padL || 58;
+    const padR = opts.padR || 20;
+    const padT = opts.padT || 18;
+    const padB = opts.padB || 34;
+    const plotW = Math.max(40, w - padL - padR);
+    const plotH = Math.max(40, h - padT - padB);
+
+    ctx.fillStyle = cssVar('--canvas-bg');
+    ctx.fillRect(0, 0, w, h);
+
+    const xToPx = (x) => padL + ((x - xMin) / Math.max(xMax - xMin, 1e-9)) * plotW;
+    const yToPy = (y) => padT + ((yMax - y) / Math.max(yMax - yMin, 1e-9)) * plotH;
+
+    // Service window shading
+    if (opts.serviceHalfT && state.showServiceMask) {
+      const xL = xToPx(-opts.serviceHalfT);
+      const xR = xToPx(opts.serviceHalfT);
+      ctx.fillStyle = isDark ? 'rgba(52, 211, 153, 0.065)' : 'rgba(5, 150, 105, 0.065)';
+      ctx.fillRect(xL, padT, Math.max(0, xR - xL), plotH);
+      ctx.strokeStyle = isDark ? 'rgba(52, 211, 153, 0.40)' : 'rgba(5, 150, 105, 0.40)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(xL, padT); ctx.lineTo(xL, padT + plotH);
+      ctx.moveTo(xR, padT); ctx.lineTo(xR, padT + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Grid & ticks
+    const yTicks = opts.symmetricY ? niceSymmetricTicks(Math.max(Math.abs(yMin), Math.abs(yMax)), 3) : niceTicks(yMin, yMax, 5);
+    const xTicks = niceSymmetricTicks(Math.max(Math.abs(xMin), Math.abs(xMax)), 3);
+
+    ctx.strokeStyle = cssVar('--grid-line');
+    ctx.lineWidth = 1;
+    ctx.font = '600 10.5px ' + cssVar('--mono');
+    ctx.fillStyle = cssVar('--text-muted');
+
+    ctx.textAlign = 'right';
+    for (const ty of yTicks.ticks) {
+      if (ty < yMin - 1e-6 || ty > yMax + 1e-6) continue;
+      const py = yToPy(ty);
+      ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + plotW, py); ctx.stroke();
+      const txt = opts.yFmt ? opts.yFmt(ty) : Number(ty.toPrecision(4)).toString();
+      ctx.fillText(txt, padL - 6, py + 3.5);
+    }
+
+    ctx.textAlign = 'center';
+    for (const tx of xTicks.ticks) {
+      if (tx < xMin - 1e-6 || tx > xMax + 1e-6) continue;
+      const px = xToPx(tx);
+      ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH); ctx.stroke();
+      ctx.fillText(`${tx === 0 ? '0' : (tx > 0 ? '+' : '') + tx}s`, px, padT + plotH + 15);
+    }
+
+    // Zero Y axis line
+    if (yMin < 0 && yMax > 0) {
+      const py0 = yToPy(0);
+      ctx.strokeStyle = cssVar('--axis-line');
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(padL, py0); ctx.lineTo(padL + plotW, py0); ctx.stroke();
+    }
+    // TCA vertical line
+    const px0 = xToPx(0);
+    ctx.strokeStyle = isDark ? 'rgba(250,204,21,0.34)' : 'rgba(202,138,4,0.38)';
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(px0, padT); ctx.lineTo(px0, padT + plotH); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Border & Axis unit labels
+    ctx.strokeStyle = cssVar('--border');
+    ctx.lineWidth = 1;
+    ctx.strokeRect(padL, padT, plotW, plotH);
+
+    if (opts.yUnit) {
+      ctx.textAlign = 'left';
+      ctx.font = '700 10.5px ' + cssVar('--mono');
+      ctx.fillStyle = cssVar('--text-dim');
+      ctx.fillText(opts.yUnit, padL + 4, padT - 5);
+    }
+
+    chartBounds[canvasId] = { padL, padR, padT, padB, plotW, plotH, xMin, xMax, yMin, yMax, w, h };
+    return { ctx, w, h, padL, padT, plotW, plotH, xToPx, yToPy, isDark };
+  }
+
+  function drawTimeCursors(ctx, g, curT) {
+    const { padT, plotH, xToPx, isDark } = g;
+    if (state.hoverT !== null) {
+      const hx = xToPx(clamp(state.hoverT, chartBounds[ctx.canvas.id].xMin, chartBounds[ctx.canvas.id].xMax));
+      ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + plotH);
+      ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.42)' : 'rgba(15,23,42,0.38)';
+      ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+    }
+    const cx = xToPx(clamp(curT, chartBounds[ctx.canvas.id].xMin, chartBounds[ctx.canvas.id].xMax));
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH);
+    ctx.strokeStyle = cssVar('--gold');
+    ctx.lineWidth = 1.6; ctx.stroke();
+  }
+
+  function renderChart1(inst) {
+    const { series, tSpan, win, passMaxAbsCenterDop, passMaxAbsRes } = simCache;
+    const absMax = Math.max(passMaxAbsCenterDop + passMaxAbsRes, 1e-6);
+    const sp = freqDisplaySpec(absMax);
+    const yLim = niceSymmetricTicks(absMax / sp.div, 3).max;
+
+    const g = drawChartBase('chartCenterDop', -tSpan, tSpan, -yLim, yLim, {
+      symmetricY: true,
+      serviceHalfT: win.hasService ? win.tMin : 0,
+      yUnit: sp.unit
+    });
+    const { ctx, xToPx, yToPy } = g;
+
+    // Cell-wide Doppler band [minAbsDop, maxAbsDop]
+    ctx.beginPath();
+    for (let i = 0; i < series.length; i++) {
+      const px = xToPx(series[i].t), py = yToPy(series[i].maxAbsDop / sp.div);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    for (let i = series.length - 1; i >= 0; i--) {
+      ctx.lineTo(xToPx(series[i].t), yToPy(series[i].minAbsDop / sp.div));
+    }
+    ctx.closePath();
+    ctx.fillStyle = cssVar('--violet-soft');
+    ctx.fill();
+
+    // Probe UE Doppler curve
+    if (state.showProbeCurve) {
+      ctx.beginPath();
+      for (let i = 0; i < series.length; i++) {
+        const px = xToPx(series[i].t), py = yToPy(series[i].probeDop / sp.div);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = cssVar('--gold');
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Cell Center Doppler Curve
+    ctx.beginPath();
+    for (let i = 0; i < series.length; i++) {
+      const px = xToPx(series[i].t), py = yToPy(series[i].centerDop / sp.div);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = cssVar('--violet');
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    drawTimeCursors(ctx, g, inst.t);
+
+    // Current point dot
+    const cx = xToPx(inst.t), cy = yToPy(inst.cEv.dopplerHz / sp.div);
+    ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = cssVar('--violet'); ctx.fill();
+    ctx.strokeStyle = g.isDark ? '#080d1a' : '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Mini Legend
+    ctx.font = '600 10.5px ' + cssVar('--sans');
+    ctx.fillStyle = cssVar('--violet'); ctx.fillText('━ 셀 중심 f_D', g.padL + 10, g.padT + 15);
+    ctx.fillStyle = cssVar('--text-muted'); ctx.fillText('■ 셀 전체 대역', g.padL + 96, g.padT + 15);
+    if (state.showProbeCurve) {
+      ctx.fillStyle = cssVar('--gold'); ctx.fillText('╌ ★선택 UE', g.padL + 186, g.padT + 15);
+    }
+
+    document.getElementById('roChart1').textContent =
+      `중심: ${fmtSigned(inst.cEv.dopplerHz / sp.div, sp.dec)} ${sp.unit}`;
+  }
+
+  function renderChart2(inst) {
+    const { series, tSpan, win, passMaxAbsRes } = simCache;
+    const absMax = Math.max(passMaxAbsRes, 1e-6);
+    const sp = freqDisplaySpec(absMax);
+    const yLim = niceSymmetricTicks(absMax / sp.div, 3).max;
+
+    const g = drawChartBase('chartResEnv', -tSpan, tSpan, -yLim, yLim, {
+      symmetricY: true,
+      serviceHalfT: win.hasService ? win.tMin : 0,
+      yUnit: sp.unit
+    });
+    const { ctx, xToPx, yToPy } = g;
+
+    // Envelope fill [minRes, maxRes]
+    ctx.beginPath();
+    for (let i = 0; i < series.length; i++) {
+      const px = xToPx(series[i].t), py = yToPy(series[i].maxRes / sp.div);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    for (let i = series.length - 1; i >= 0; i--) {
+      ctx.lineTo(xToPx(series[i].t), yToPy(series[i].minRes / sp.div));
+    }
+    ctx.closePath();
+    ctx.fillStyle = cssVar('--amber-soft');
+    ctx.fill();
+
+    // ±RMS dashed curves
+    const drawCurve = (getter, col, lw, dash = null) => {
+      ctx.beginPath();
+      for (let i = 0; i < series.length; i++) {
+        const px = xToPx(series[i].t), py = yToPy(getter(series[i]) / sp.div);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = col;
+      ctx.lineWidth = lw;
+      if (dash) ctx.setLineDash(dash);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    };
+
+    drawCurve(s => s.rmsRes, cssVar('--emerald'), 1.4, [4, 3]);
+    drawCurve(s => -s.rmsRes, cssVar('--emerald'), 1.4, [4, 3]);
+    drawCurve(s => s.maxRes, cssVar('--amber'), 2.1);
+    drawCurve(s => s.minRes, cssVar('--cyan'), 2.1);
+    if (state.showProbeCurve) {
+      drawCurve(s => s.probeRes, cssVar('--gold'), 2.2);
+    }
+
+    drawTimeCursors(ctx, g, inst.t);
+
+    if (state.showProbeCurve) {
+      const cx = xToPx(inst.t), cy = yToPy(inst.probeRes / sp.div);
+      ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = cssVar('--gold'); ctx.fill();
+      ctx.strokeStyle = g.isDark ? '#080d1a' : '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+
+    ctx.font = '600 10.5px ' + cssVar('--sans');
+    ctx.fillStyle = cssVar('--amber'); ctx.fillText('━ Max(+)', g.padL + 10, g.padT + 15);
+    ctx.fillStyle = cssVar('--cyan'); ctx.fillText('━ Min(−)', g.padL + 74, g.padT + 15);
+    ctx.fillStyle = cssVar('--emerald'); ctx.fillText('╌ ±RMS', g.padL + 138, g.padT + 15);
+    if (state.showProbeCurve) {
+      ctx.fillStyle = cssVar('--gold'); ctx.fillText('━ ★선택 UE', g.padL + 196, g.padT + 15);
+    }
+
+    document.getElementById('roChart2').textContent =
+      `Peak: ±${(inst.peakAbsRes / sp.div).toFixed(sp.dec)} ${sp.unit} · ★${fmtSigned(inst.probeRes / sp.div, sp.dec)}`;
+  }
+
+  function renderChart3(inst) {
+    const { series, tSpan, win, passMaxGrad, passMaxAbsCenterRate, passMaxAbsResRate, orb } = simCache;
+    const mode = state.chart3Mode;
+
+    if (mode === 'grad') {
+      const gSp = gradDisplaySpec(Math.max(passMaxGrad, 1e-6));
+      const yLim = niceSymmetricTicks(Math.max(passMaxGrad, 1e-6) / gSp.div, 3).max;
+      const g = drawChartBase('chartGradRate', -tSpan, tSpan, -yLim, yLim, {
+        padR: 46,
+        symmetricY: true,
+        serviceHalfT: win.hasService ? win.tMin : 0,
+        yUnit: gSp.unit
+      });
+      const { ctx, xToPx, yToPy, padL, padT, plotW, plotH } = g;
+
+      // Secondary right axis for gradient angle [-180, +180] deg
+      const angToPy = (deg) => padT + ((180 - deg) / 360) * plotH;
+      ctx.font = '600 10px ' + cssVar('--mono');
+      ctx.fillStyle = cssVar('--rose');
+      ctx.textAlign = 'left';
+      for (const a of [180, 90, 0, -90, -180]) {
+        ctx.fillText(`${a > 0 ? '+' : ''}${a}°`, padL + plotW + 5, angToPy(a) + 3.5);
+      }
+
+      // Draw ψ_∇(t) on right axis (break across ±180 wrap)
+      ctx.beginPath();
+      let prevA = null;
+      for (let i = 0; i < series.length; i++) {
+        const a = series[i].gradAng;
+        const px = xToPx(series[i].t), py = angToPy(a);
+        if (i === 0 || Math.abs(a - prevA) > 120) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+        prevA = a;
+      }
+      ctx.strokeStyle = cssVar('--rose');
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw ∂f/∂u and ∂f/∂v on left axis
+      const drawG = (getter, col) => {
+        ctx.beginPath();
+        for (let i = 0; i < series.length; i++) {
+          const px = xToPx(series[i].t), py = yToPy(getter(series[i]) / gSp.div);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.1;
+        ctx.stroke();
+      };
+      drawG(s => s.dfDu, cssVar('--emerald'));
+      drawG(s => s.dfDv, cssVar('--cyan'));
+
+      drawTimeCursors(ctx, g, inst.t);
+
+      // Clean pill-backed legend so dashed angle curve never obscures text
+      ctx.fillStyle = g.isDark ? 'rgba(8,13,26,0.78)' : 'rgba(255,255,255,0.88)';
+      roundRect(ctx, padL + 5, padT + 4, 306, 17, 5);
+      ctx.fill();
+      ctx.font = '600 10.5px ' + cssVar('--sans');
+      ctx.fillStyle = cssVar('--emerald'); ctx.fillText('━ ∂f/∂u (궤도)', padL + 10, padT + 16);
+      ctx.fillStyle = cssVar('--cyan'); ctx.fillText('━ ∂f/∂v (횡방향)', padL + 104, padT + 16);
+      ctx.fillStyle = cssVar('--rose'); ctx.fillText('╌ 회전각 ψ_∇ (우측°)', padL + 206, padT + 16);
+
+      document.getElementById('roChart3').textContent =
+        `∂u=${fmtSigned(inst.grad.dfDu / gSp.div, gSp.dec)} · ∂v=${fmtSigned(inst.grad.dfDv / gSp.div, gSp.dec)} ${gSp.unit}`;
+
+    } else if (mode === 'rate') {
+      const absMax = Math.max(passMaxAbsCenterRate + passMaxAbsResRate, 1e-6);
+      const rSp = rateDisplaySpec(absMax);
+      const yMin = -niceTicks(0, absMax / rSp.div, 4).max;
+      const yMax = niceTicks(0, (passMaxAbsResRate * 1.4) / rSp.div, 2).max * 0.25;
+      const g = drawChartBase('chartGradRate', -tSpan, tSpan, yMin, Math.max(yMax, -yMin * 0.12), {
+        serviceHalfT: win.hasService ? win.tMin : 0,
+        yUnit: rSp.unit
+      });
+      const { ctx, xToPx, yToPy, padL, padT } = g;
+
+      // Cell-wide Doppler rate band
+      ctx.beginPath();
+      for (let i = 0; i < series.length; i++) {
+        const px = xToPx(series[i].t), py = yToPy((series[i].centerRate + series[i].maxResRate) / rSp.div);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      for (let i = series.length - 1; i >= 0; i--) {
+        ctx.lineTo(xToPx(series[i].t), yToPy((series[i].centerRate + series[i].minResRate) / rSp.div));
+      }
+      ctx.closePath();
+      ctx.fillStyle = cssVar('--cyan-soft');
+      ctx.fill();
+
+      // Center rate curve
+      ctx.beginPath();
+      for (let i = 0; i < series.length; i++) {
+        const px = xToPx(series[i].t), py = yToPy(series[i].centerRate / rSp.div);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = cssVar('--cyan');
+      ctx.lineWidth = 2.3;
+      ctx.stroke();
+
+      drawTimeCursors(ctx, g, inst.t);
+
+      ctx.font = '600 10.5px ' + cssVar('--sans');
+      ctx.fillStyle = cssVar('--cyan'); ctx.fillText('━ 셀 중심 ḟ_D(t)', padL + 10, padT + 15);
+      ctx.fillStyle = cssVar('--text-muted'); ctx.fillText('■ 셀 내 변화율 폭', padL + 114, padT + 15);
+
+      document.getElementById('roChart3').textContent =
+        `ḟ_D = ${fmtSigned(inst.cEv.rateHzPerS / rSp.div, rSp.dec)} ${rSp.unit}`;
+
+    } else {
+      const g = drawChartBase('chartGradRate', -tSpan, tSpan, 0, 95, {
+        padR: 50,
+        serviceHalfT: win.hasService ? win.tMin : 0,
+        yUnit: '앙각 (°)'
+      });
+      const { ctx, xToPx, yToPy, padL, padT, plotW, plotH } = g;
+
+      // Secondary right axis for slant range d_c (km)
+      const dMax = Math.ceil(orb.horizonSlant / 200) * 200;
+      const dToPy = (dk) => padT + ((dMax - dk) / dMax) * plotH;
+      ctx.font = '600 10px ' + cssVar('--mono');
+      ctx.fillStyle = cssVar('--amber');
+      ctx.textAlign = 'left';
+      for (let i = 0; i <= 4; i++) {
+        const dv = (dMax * i) / 4;
+        ctx.fillText(`${Math.round(dv)}`, padL + plotW + 5, dToPy(dv) + 3.5);
+      }
+
+      // Slant range curve
+      ctx.beginPath();
+      for (let i = 0; i < series.length; i++) {
+        const px = xToPx(series[i].t), py = dToPy(series[i].d);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = cssVar('--amber');
+      ctx.lineWidth = 2.0;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Elevation curve
+      ctx.beginPath();
+      for (let i = 0; i < series.length; i++) {
+        const px = xToPx(series[i].t), py = yToPy(series[i].elDeg);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = cssVar('--cyan');
+      ctx.lineWidth = 2.3;
+      ctx.stroke();
+
+      drawTimeCursors(ctx, g, inst.t);
+
+      ctx.font = '600 10.5px ' + cssVar('--sans');
+      ctx.fillStyle = cssVar('--cyan'); ctx.fillText('━ 앙각 θ_c (좌°)', padL + 10, padT + 15);
+      ctx.fillStyle = cssVar('--amber'); ctx.fillText('╌ 경사거리 d_c (우 km)', padL + 114, padT + 15);
+
+      document.getElementById('roChart3').textContent =
+        `θ_c = ${inst.cEv.elDeg.toFixed(1)}° · d_c = ${inst.cEv.d.toFixed(1)} km`;
+    }
+  }
+
+  function renderChart4(inst) {
+    const cmp = ensureCompareCache();
+    const { series, R } = simCache;
+    const metric = state.chart4Metric;
+
+    const getVal = (p) => {
+      if (metric === 'maxRes') return p.maxRes;
+      if (metric === 'centerDop') return p.centerDop;
+      if (metric === 'crossRes') return p.crossRes;
+      return p.centerRate;
+    };
+    const getCur = (s) => {
+      if (metric === 'maxRes') return s.peakAbsRes;
+      if (metric === 'centerDop') return s.centerDop;
+      if (metric === 'crossRes') return Math.abs(s.dfDv) * R;
+      return Math.abs(s.centerRate);
+    };
+
+    const isSigned = metric === 'centerDop';
+    let maxAbs = 1e-6;
+    for (const c of cmp.curves) {
+      for (const p of c.pts) maxAbs = Math.max(maxAbs, Math.abs(getVal(p)));
+    }
+    for (const s of series) maxAbs = Math.max(maxAbs, Math.abs(getCur(s)));
+
+    const sp = metric === 'centerRate' ? rateDisplaySpec(maxAbs) : freqDisplaySpec(maxAbs);
+    const yLim = isSigned
+      ? niceSymmetricTicks(maxAbs / sp.div, 3).max
+      : niceTicks(0, (maxAbs * 1.08) / sp.div, 4).max;
+
+    const g = drawChartBase('chartCompareOff', -cmp.maxTHor, cmp.maxTHor, isSigned ? -yLim : 0, yLim, {
+      symmetricY: isSigned,
+      yUnit: sp.unit
+    });
+    const { ctx, xToPx, yToPy, padL, padT } = g;
+
+    // Draw preset off-orbit family curves
+    for (const c of cmp.curves) {
+      ctx.beginPath();
+      for (let i = 0; i < c.pts.length; i++) {
+        const px = xToPx(c.pts[i].t), py = yToPy(getVal(c.pts[i]) / sp.div);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = c.color;
+      ctx.globalAlpha = 0.62;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.globalAlpha = 1.0;
+    }
+
+    // Highlight current active off-orbit curve in crisp white/gold
+    ctx.beginPath();
+    for (let i = 0; i < series.length; i++) {
+      const px = xToPx(series[i].t), py = yToPy(getCur(series[i]) / sp.div);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = g.isDark ? '#ffffff' : '#0f172a';
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+    ctx.strokeStyle = cssVar('--gold');
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    drawTimeCursors(ctx, g, inst.t);
+
+    // Compact legend
+    let lx = padL + 8;
+    ctx.font = '600 10px ' + cssVar('--mono');
+    for (const c of cmp.curves) {
+      ctx.fillStyle = c.color;
+      const lbl = `${c.maxEl}°`;
+      ctx.fillText(`━${lbl}`, lx, padT + 14);
+      lx += ctx.measureText(`━${lbl}`).width + 8;
+    }
+    ctx.fillStyle = cssVar('--gold');
+    ctx.fillText(`━현재(${simCache.win.maxElDeg.toFixed(0)}°)`, lx, padT + 14);
+
+    const curMetricVal = metric === 'maxRes' ? inst.peakAbsRes
+      : metric === 'centerDop' ? inst.cEv.dopplerHz
+      : metric === 'crossRes' ? Math.abs(inst.grad.dfDv) * R
+      : Math.abs(inst.cEv.rateHzPerS);
+    document.getElementById('roChart4').textContent =
+      `현재(${simCache.win.maxElDeg.toFixed(1)}°): ${isSigned ? fmtSigned(curMetricVal / sp.div, sp.dec) : (curMetricVal / sp.div).toFixed(sp.dec)} ${sp.unit}`;
+  }
+
+  /* ============================================================
+   * 10. KPI CARDS, SUMMARY TABLE & UI SYNC
+   * ============================================================ */
+  function updateKPIs(inst) {
+    const { win, passMaxAbsCenterDop, serviceMaxAbsCenterDop, passMaxAbsRes, tcaCenter } = simCache;
+
+    // 1) Center Doppler
+    const cSpec = freqDisplaySpec(Math.max(passMaxAbsCenterDop, 1));
+    document.getElementById('kpiCenterDop').textContent = fmtSigned(inst.cEv.dopplerHz / cSpec.div, cSpec.dec);
+    document.getElementById('kpiCenterDopUnit').textContent = cSpec.unit;
+    const svcMaxStr = win.hasService ? `±${(serviceMaxAbsCenterDop / cSpec.div).toFixed(cSpec.dec)}` : '없음';
+    document.getElementById('kpiCenterDopSub').textContent =
+      `서비스(${state.minEl}°): ${svcMaxStr} · 지평: ±${(passMaxAbsCenterDop / cSpec.div).toFixed(cSpec.dec)} ${cSpec.unit}`;
+
+    // 2) Center Doppler Rate
+    const rSpec = rateDisplaySpec(Math.max(Math.abs(tcaCenter.rateHzPerS), 1));
+    document.getElementById('kpiCenterRate').textContent = fmtSigned(inst.cEv.rateHzPerS / rSpec.div, rSpec.dec);
+    document.getElementById('kpiCenterRateUnit').textContent = rSpec.unit;
+    document.getElementById('kpiCenterRateSub').textContent =
+      `TCA 최대 변화율: ${fmtSigned(tcaCenter.rateHzPerS / rSpec.div, rSpec.dec)} ${rSpec.unit}`;
+
+    // 3) Cell Max Residual Doppler
+    const resSpec = freqDisplaySpec(Math.max(passMaxAbsRes, 1));
+    document.getElementById('kpiMaxRes').textContent = (inst.peakAbsRes / resSpec.div).toFixed(resSpec.dec);
+    document.getElementById('kpiMaxResUnit').textContent = resSpec.unit;
+    document.getElementById('kpiMaxResSub').textContent =
+      `P2P: ${(inst.p2pRes / resSpec.div).toFixed(resSpec.dec)} · 통과 최대: ±${(passMaxAbsRes / resSpec.div).toFixed(resSpec.dec)} ${resSpec.unit}`;
+
+    // 4) Cell RMS Residual Doppler
+    document.getElementById('kpiRmsRes').textContent = (inst.rmsRes / resSpec.div).toFixed(resSpec.dec);
+    document.getElementById('kpiRmsResUnit').textContent = resSpec.unit;
+    const gSpec = gradDisplaySpec(Math.max(simCache.passMaxGrad, 1));
+    document.getElementById('kpiRmsResSub').textContent =
+      `|∇f_res|: ${(inst.grad.mag / gSpec.div).toFixed(gSpec.dec)} ${gSpec.unit}`;
+
+    // 5) Gradient Rotation Angle
+    document.getElementById('kpiGradAng').textContent = fmtSigned(inst.grad.angleDeg, 1);
+    document.getElementById('kpiGradAngSub').textContent =
+      `∂u ${fmtSigned(inst.grad.dfDu / gSpec.div, gSpec.dec)} · ∂v ${fmtSigned(inst.grad.dfDv / gSpec.div, gSpec.dec)} ${gSpec.unit}`;
+
+    // 6) Selected Probe UE Residual
+    document.getElementById('kpiProbeRes').textContent = fmtSigned(inst.probeRes / resSpec.div, resSpec.dec);
+    document.getElementById('kpiProbeResUnit').textContent = resSpec.unit;
+    document.getElementById('kpiProbeResSub').textContent =
+      `(${fmtSigned(simCache.probeU, 1)}, ${fmtSigned(simCache.probeV, 1)})km · θ=${inst.pEv.elDeg.toFixed(1)}°`;
+  }
+
+  function updateTimelineReadout(inst) {
+    const { win, tSpan } = simCache;
+    const slider = document.getElementById('rangeTime');
+    slider.min = (-tSpan).toFixed(1);
+    slider.max = tSpan.toFixed(1);
+    slider.value = clamp(inst.t, -tSpan, tSpan).toFixed(1);
+
+    document.getElementById('lblTimeLeft').textContent = `AOS −${Math.round(tSpan)} s (0°)`;
+    document.getElementById('lblTimeRight').textContent = `LOS +${Math.round(tSpan)} s (0°)`;
+    const phase = Math.abs(inst.t) < 0.8 ? 'TCA (최근접 통과)' : (inst.t < 0 ? '상승 (Approaching)' : '하강 (Receding)');
+    document.getElementById('lblTimeNow').textContent =
+      `t = ${fmtSigned(inst.t, 1)} s · θ_c = ${inst.cEv.elDeg.toFixed(1)}° · d_c = ${inst.cEv.d.toFixed(1)} km · ${phase}`;
+
+    const band = document.getElementById('serviceBand');
+    if (win.hasService) {
+      const frac = clamp(win.tMin / tSpan, 0, 1);
+      band.style.display = 'block';
+      band.style.left = `${(0.5 - 0.5 * frac) * 100}%`;
+      band.style.width = `${frac * 100}%`;
+    } else {
+      band.style.display = 'none';
+    }
+  }
+
+  function updateControlMeta() {
+    const { orb, win, R, fc } = simCache;
+
+    // Update Off-orbit slider bounds dynamically for current altitude
+    const rOff = document.getElementById('rangeOff');
+    const nOff = document.getElementById('numOff');
+    rOff.min = -orb.maxYOffKm; rOff.max = orb.maxYOffKm;
+    nOff.min = -orb.maxYOffKm; nOff.max = orb.maxYOffKm;
+    rOff.value = Math.round(state.yOff);
+    nOff.value = Math.round(state.yOff);
+
+    document.getElementById('metaAlt').textContent =
+      `r = ${orb.r.toLocaleString()} km · v = ${orb.v.toFixed(3)} km/s · T = ${orb.periodMin.toFixed(2)}분`;
+    document.getElementById('metaOff').textContent =
+      `θ_max = ${win.maxElDeg.toFixed(1)}° · β = ${fmtSigned(win.beta * RAD, 2)}° (한계 ±${orb.maxYOffKm}km)`;
+    const beamHalfDeg = Math.atan2(R, simCache.tcaCenter.d) * RAD;
+    document.getElementById('metaCell').textContent =
+      `반경 R = ${R.toFixed(1)} km · TCA 빔 반각 ≈ ${beamHalfDeg.toFixed(2)}°`;
+    const lamCm = (C * 1e5) / fc;
+    document.getElementById('metaFreq').textContent =
+      `파장 λ = ${lamCm >= 1 ? lamCm.toFixed(2) + ' cm' : (lamCm * 10).toFixed(2) + ' mm'} · 1 ppm = ${(fc / 1e9).toFixed(2)} kHz`;
+
+    document.getElementById('lblProbeInfo').textContent =
+      `선택 UE (★): (u=${fmtSigned(simCache.probeU, 1)}, v=${fmtSigned(simCache.probeV, 1)}) km`;
+
+    const status = document.getElementById('physicsStatus');
+    if (win.hasService) {
+      status.className = 'status-pill';
+      status.textContent = `● 가시 구간 정상 · θ_max = ${win.maxElDeg.toFixed(1)}° · 서비스 시간 ${Math.round(win.tMin * 2)} s`;
+    } else {
+      status.className = 'status-pill warn';
+      status.textContent = `▲ θ_max (${win.maxElDeg.toFixed(1)}°) < θ_min (${state.minEl}°) · 서비스 구간 미도달 (지평 통과 표시)`;
+    }
+
+    document.getElementById('lblPassSummary').textContent =
+      `h = ${state.h} km · y_off = ${fmtSigned(state.yOff, 0)} km (θ_max = ${win.maxElDeg.toFixed(1)}°) · D_cell = ${state.cellDiam} km · f_c = ${state.fcGHz.toFixed(1)} GHz · 지평 통과 ${Math.round(win.tHor * 2)} s`;
+
+    const hovLeft = document.getElementById('hudHovLeft');
+    hovLeft.textContent = win.hasService
+      ? `전체 지평 통과: [−${Math.round(win.tHor)} s, +${Math.round(win.tHor)} s] · 서비스 구간(θ ≥ ${state.minEl}°): [−${Math.round(win.tMin)} s, +${Math.round(win.tMin)} s]`
+      : `전체 지평 통과: [−${Math.round(win.tHor)} s, +${Math.round(win.tHor)} s] · 서비스 구간 없음 (θ_max < ${state.minEl}°)`;
+
+    // Sync active preset chips
+    document.querySelectorAll('#altPresets .preset-chip').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.alt) === state.h);
+    });
+    document.querySelectorAll('#cellPresets .preset-chip').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.cell) === state.cellDiam);
+    });
+    document.querySelectorAll('#freqPresets .preset-chip').forEach(btn => {
+      btn.classList.toggle('active', Math.abs(Number(btn.dataset.freq) - state.fcGHz) < 0.05);
+    });
+    document.querySelectorAll('#offElPresets .preset-chip[data-maxel]').forEach(btn => {
+      btn.classList.toggle('active', Math.abs(Number(btn.dataset.maxel) - win.maxElDeg) < 1.2);
+    });
+  }
+
+  let tableRowsMeta = [];
+
+  function rebuildSummaryTable() {
+    const { orb, win, passMaxAbsCenterDop, passMaxAbsRes, tcaCenter } = simCache;
+    const cSpec = freqDisplaySpec(Math.max(passMaxAbsCenterDop, 1));
+    const rSpec = rateDisplaySpec(Math.max(Math.abs(tcaCenter.rateHzPerS), 1));
+    const resSpec = freqDisplaySpec(Math.max(passMaxAbsRes, 1));
+
+    // Collect canonical elevation checkpoints up to maxElDeg
+    const baseEls = [0, state.minEl, 20, 30, 45, 60, 75].filter((e, idx, arr) =>
+      e >= 0 && e < win.maxElDeg - 1.5 && arr.indexOf(e) === idx
+    ).sort((a, b) => a - b);
+
+    const checkpoints = [];
+    for (const el of baseEls) {
+      const elR = el * DEG;
+      const g = Math.max(0, Math.acos(clamp((RE / orb.r) * Math.cos(elR), -1, 1)) - elR);
+      const cp = clamp(Math.cos(g) / Math.max(win.cosB, 1e-12), -1, 1);
+      const t = -Math.acos(cp) / orb.omega;
+      checkpoints.push({ t, tag: el === 0 ? 'AOS 0°' : (el === state.minEl ? `AOS ${el}°` : `상승 ${el}°`), cls: 'rise' });
+    }
+    checkpoints.push({ t: 0, tag: `TCA ${win.maxElDeg.toFixed(1)}°`, cls: 'tca' });
+    for (let i = baseEls.length - 1; i >= 0; i--) {
+      const el = baseEls[i];
+      const elR = el * DEG;
+      const g = Math.max(0, Math.acos(clamp((RE / orb.r) * Math.cos(elR), -1, 1)) - elR);
+      const cp = clamp(Math.cos(g) / Math.max(win.cosB, 1e-12), -1, 1);
+      const t = Math.acos(cp) / orb.omega;
+      checkpoints.push({ t, tag: el === 0 ? 'LOS 0°' : (el === state.minEl ? `LOS ${el}°` : `하강 ${el}°`), cls: 'desc' });
+    }
+
+    const tbody = document.getElementById('summaryTableBody');
+    tbody.innerHTML = '';
+    tableRowsMeta = [];
+
+    for (const cp of checkpoints) {
+      const ev = evalInstant(cp.t);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><span class="phase-tag ${cp.cls}">${cp.tag}</span></td>
+        <td>${fmtSigned(cp.t, 1)}</td>
+        <td>${ev.cEv.elDeg.toFixed(1)}°</td>
+        <td>${ev.cEv.d.toFixed(1)} km</td>
+        <td>${fmtSigned(ev.cEv.dopplerHz / cSpec.div, cSpec.dec)} ${cSpec.unit}</td>
+        <td>${fmtSigned(ev.cEv.rateHzPerS / rSpec.div, rSpec.dec)} ${rSpec.unit}</td>
+        <td>±${(ev.peakAbsRes / resSpec.div).toFixed(resSpec.dec)} ${resSpec.unit}</td>
+        <td>${(ev.rmsRes / resSpec.div).toFixed(resSpec.dec)} ${resSpec.unit}</td>
+        <td>${fmtSigned(ev.grad.angleDeg, 1)}°</td>
+      `;
+      tr.addEventListener('click', () => {
+        state.playing = false;
+        updatePlayButton();
+        state.t = cp.t;
+        renderFrame();
+      });
+      tbody.appendChild(tr);
+      tableRowsMeta.push({ tr, t: cp.t });
+    }
+  }
+
+  function highlightNearestTableRow(t) {
+    let bestIdx = -1, bestDist = Infinity;
+    for (let i = 0; i < tableRowsMeta.length; i++) {
+      const d = Math.abs(tableRowsMeta[i].t - t);
+      if (d < bestDist) { bestDist = d; bestIdx = i; }
+    }
+    for (let i = 0; i < tableRowsMeta.length; i++) {
+      tableRowsMeta[i].tr.classList.toggle('active-row', i === bestIdx && bestDist < 12);
+    }
+  }
+
+  /* ============================================================
+   * 11. DRAWING UTILITIES
+   * ============================================================ */
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawArrow2D(ctx, x0, y0, x1, y1, color, lw = 2) {
+    const dx = x1 - x0, dy = y1 - y0;
+    const len = Math.hypot(dx, dy);
+    if (len < 2) return;
+    const ux = dx / len, uy = dy / len;
+    const head = Math.min(10, len * 0.35);
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - ux * head - uy * head * 0.45, y1 - uy * head + ux * head * 0.45);
+    ctx.lineTo(x1 - ux * head + uy * head * 0.45, y1 - uy * head - ux * head * 0.45);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function drawStar(ctx, cx, cy, spikes, outerR, innerR, fillCol, strokeCol) {
+    let rot = -Math.PI / 2;
+    const step = Math.PI / spikes;
+    ctx.beginPath();
+    for (let i = 0; i < spikes * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const x = cx + Math.cos(rot) * r;
+      const y = cy + Math.sin(rot) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      rot += step;
+    }
+    ctx.closePath();
+    ctx.fillStyle = fillCol;
+    ctx.fill();
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+
+  /* ============================================================
+   * 12. MASTER RENDER LOOP & PARAMETER REBUILD
+   * ============================================================ */
+  function rebuildAll(keepTimeFrac = false) {
+    const oldSpan = simCache ? simCache.tSpan : 380;
+    const oldFrac = clamp(state.t / Math.max(oldSpan, 1), -1, 1);
+
+    const orb = orbitParams(state.h);
+    state.yOff = clamp(state.yOff, -orb.maxYOffKm, orb.maxYOffKm);
+
+    buildSimCache();
+    if (keepTimeFrac) {
+      state.t = oldFrac * simCache.tSpan;
+    } else {
+      state.t = clamp(state.t, -simCache.tSpan, simCache.tSpan);
+    }
+
+    updateControlMeta();
+    rebuildSummaryTable();
+    renderFrame();
+  }
+
+  function renderFrame() {
+    if (!simCache) buildSimCache();
+    const inst = evalInstant(state.t);
+    updateKPIs(inst);
+    updateTimelineReadout(inst);
+    highlightNearestTableRow(inst.t);
+    renderPanel3D(inst);
+    renderPanelCell(inst);
+    renderPanelHovmoller(inst);
+    renderChart1(inst);
+    renderChart2(inst);
+    renderChart3(inst);
+    renderChart4(inst);
+  }
+
+  function updatePlayButton() {
+    const btn = document.getElementById('btnPlayPause');
+    btn.textContent = state.playing ? '⏸ 일시정지' : '▶ 재생';
+  }
+
+  // Smooth 60 FPS animation loop
+  let lastTs = null;
+  function animTick(ts) {
+    if (lastTs !== null && state.playing && simCache) {
+      const dtReal = Math.min((ts - lastTs) / 1000, 0.1);
+      // Traverse full pass in ~18 seconds at 1x speed
+      const loopSpan = simCache.win.hasService ? simCache.win.tMin * 1.08 : simCache.tSpan;
+      const simSpeed = (2 * loopSpan) / 18;
+      state.t += dtReal * simSpeed * state.speed;
+      if (state.t > loopSpan) state.t = -loopSpan;
+      if (state.t < -loopSpan) state.t = loopSpan;
+      renderFrame();
+    }
+    lastTs = ts;
+    requestAnimationFrame(animTick);
+  }
+
+  /* ============================================================
+   * 13. INTERACTIVE HANDLERS (DRAG, CLICK, HOVER, EXPORT)
+   * ============================================================ */
+  function positionTooltip(el, stage, clientX, clientY) {
+    const rect = stage.getBoundingClientRect();
+    let x = clientX - rect.left + 14;
+    let y = clientY - rect.top - 10;
+    el.style.display = 'block';
+    const tw = el.offsetWidth, th = el.offsetHeight;
+    if (x + tw > rect.width - 8) x = clientX - rect.left - tw - 14;
+    if (y + th > rect.height - 8) y = rect.height - th - 8;
+    if (y < 6) y = 6;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+  }
+
+  function bind3DControls() {
+    const canvas = document.getElementById('canvas3d');
+    let dragging = false, lx = 0, ly = 0;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true; lx = e.clientX; ly = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      lx = e.clientX; ly = e.clientY;
+      const cam = state.mode3d === 'surface' ? state.camSurf : state.camOrbit;
+      cam.yaw += dx * 0.0085;
+      cam.pitch = clamp(cam.pitch + dy * 0.0085, -1.35, 1.45);
+      renderPanel3D(evalInstant(state.t));
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+    canvas.addEventListener('pointercancel', () => { dragging = false; });
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const cam = state.mode3d === 'surface' ? state.camSurf : state.camOrbit;
+      cam.zoom = clamp(cam.zoom * Math.exp(-e.deltaY * 0.0012), 0.55, 2.4);
+      renderPanel3D(evalInstant(state.t));
+    }, { passive: false });
+
+    document.querySelectorAll('#mode3dTabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode3d = btn.dataset.mode3d;
+        document.querySelectorAll('#mode3dTabs button').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('cellScaleWrap').style.display = state.mode3d === 'orbit' ? 'inline-flex' : 'none';
+        renderPanel3D(evalInstant(state.t));
+      });
+    });
+
+    document.querySelectorAll('[data-cam3d]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = btn.dataset.cam3d;
+        const cam = state.mode3d === 'surface' ? state.camSurf : state.camOrbit;
+        if (v === 'iso') { cam.yaw = -0.68; cam.pitch = 0.44; cam.zoom = 1.02; }
+        else if (v === 'orbitSide') { cam.yaw = 0.0; cam.pitch = 0.12; cam.zoom = 1.04; }
+        else if (v === 'cross') { cam.yaw = -Math.PI * 0.5; cam.pitch = 0.22; cam.zoom = 1.04; }
+        else if (v === 'top') { cam.yaw = 0.0; cam.pitch = 1.44; cam.zoom = 1.02; }
+        renderPanel3D(evalInstant(state.t));
+      });
+    });
+
+    document.getElementById('selCellMag').addEventListener('change', (e) => {
+      state.cellMag3d = e.target.value;
+      renderPanel3D(evalInstant(state.t));
+    });
+  }
+
+  function bindCellMapControls() {
+    const canvas = document.getElementById('canvasCell');
+    const stage = document.getElementById('stageCell');
+    const tt = document.getElementById('tooltipCell');
+    let draggingProbe = false;
+
+    function clientToUV(e) {
+      if (!cellPlotGeom) return null;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const un = (x - cellPlotGeom.cx) / cellPlotGeom.radiusPx;
+      const vn = -(y - cellPlotGeom.cy) / cellPlotGeom.radiusPx;
+      const r2 = un * un + vn * vn;
+      return { un, vn, r2, inside: r2 <= 1.0 };
+    }
+
+    function setProbeFromEvent(e) {
+      const hit = clientToUV(e);
+      if (!hit) return;
+      let { un, vn, r2 } = hit;
+      if (r2 > 1) {
+        const s = 1 / Math.sqrt(r2);
+        un *= s; vn *= s;
+      }
+      state.probeNorm.u = un;
+      state.probeNorm.v = vn;
+      updateProbeOnly();
+      document.getElementById('lblProbeInfo').textContent =
+        `선택 UE (★): (u=${fmtSigned(simCache.probeU, 1)}, v=${fmtSigned(simCache.probeV, 1)}) km`;
+      renderFrame();
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const hit = clientToUV(e);
+      if (hit && hit.r2 <= 1.08) {
+        draggingProbe = true;
+        canvas.setPointerCapture(e.pointerId);
+        setProbeFromEvent(e);
+      }
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (draggingProbe) {
+        setProbeFromEvent(e);
+      }
+      const hit = clientToUV(e);
+      if (!hit || !hit.inside) {
+        tt.style.display = 'none';
+        return;
+      }
+      const u = hit.un * simCache.R;
+      const v = hit.vn * simCache.R;
+      const p = groundPoint(simCache.basis, u, v);
+      const inst = evalInstant(state.t);
+      const ev = evalPointDoppler(p, inst.sat, simCache.orb, simCache.fc);
+      const resDop = ev.dopplerHz - inst.cEv.dopplerHz;
+      const resRate = ev.rateHzPerS - inst.cEv.rateHzPerS;
+      const fSp = freqDisplaySpec(Math.max(simCache.passMaxAbsRes, 1));
+      const cSp = freqDisplaySpec(Math.max(simCache.passMaxAbsCenterDop, 1));
+      const rSp = rateDisplaySpec(Math.max(simCache.passMaxAbsResRate, 1));
+
+      tt.innerHTML =
+        `<div><strong>셀 위치</strong>: u=${fmtSigned(u, 1)} km, v=${fmtSigned(v, 1)} km (r=${Math.hypot(u, v).toFixed(1)} km)</div>` +
+        `<div><strong>잔여 도플러</strong>: ${fmtSigned(resDop / fSp.div, fSp.dec)} ${fSp.unit} (${fmtSigned(ev.ppm - inst.cEv.ppm, 3)} ppm)</div>` +
+        `<div><strong>절대 도플러</strong>: ${fmtSigned(ev.dopplerHz / cSp.div, cSp.dec)} ${cSp.unit}</div>` +
+        `<div><strong>잔여 변화율</strong>: ${fmtSigned(resRate / rSp.div, rSp.dec)} ${rSp.unit}</div>` +
+        `<div><strong>앙각 / 거리</strong>: θ=${ev.elDeg.toFixed(2)}° (Δ${fmtSigned(ev.elDeg - inst.cEv.elDeg, 2)}°) · d=${ev.d.toFixed(2)} km</div>`;
+      positionTooltip(tt, stage, e.clientX, e.clientY);
+    });
+    canvas.addEventListener('pointerup', () => { draggingProbe = false; });
+    canvas.addEventListener('pointercancel', () => { draggingProbe = false; });
+    canvas.addEventListener('pointerleave', () => { tt.style.display = 'none'; });
+
+    document.querySelectorAll('#cellMetricPills .metric-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.cellMetric = btn.dataset.cmetric;
+        document.querySelectorAll('#cellMetricPills .metric-pill').forEach(b => b.classList.toggle('active', b === btn));
+        renderPanelCell(evalInstant(state.t));
+      });
+    });
+
+    document.querySelectorAll('#cellScaleToggle button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.cellScale = btn.dataset.cscale;
+        document.querySelectorAll('#cellScaleToggle button').forEach(b => b.classList.toggle('active', b === btn));
+        const inst = evalInstant(state.t);
+        renderPanelCell(inst);
+        renderPanel3D(inst);
+      });
+    });
+  }
+
+  function bindHovmollerControls() {
+    const canvas = document.getElementById('canvasHov');
+    const stage = document.getElementById('stageHov');
+    const tt = document.getElementById('tooltipHov');
+    let dragging = false;
+
+    function hitTestHov(e) {
+      if (!hovGeom) return null;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const boxes = hovGeom.boxB ? [
+        { key: 'A', b: hovGeom.boxA },
+        { key: 'B', b: hovGeom.boxB }
+      ] : [{ key: 'A', b: hovGeom.boxA }];
+      for (const item of boxes) {
+        const b = item.b;
+        if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
+          const fx = clamp((x - b.x) / b.w, 0, 1);
+          const fy = clamp((y - b.y) / b.h, 0, 1);
+          const t = -hovGeom.tSpan + fx * (2 * hovGeom.tSpan);
+          const yVal = hovGeom.yMax - fy * (hovGeom.yMax - hovGeom.yMin);
+          return { key: item.key, fx, fy, t, yVal };
+        }
+      }
+      return null;
+    }
+
+    function applyDrag(e) {
+      const hit = hitTestHov(e);
+      if (!hit) return;
+      state.playing = false;
+      updatePlayButton();
+      if (hovGeom.mode === 'offorbit') {
+        const sign = state.yOff < 0 ? -1 : 1;
+        state.yOff = sign * Math.round(clamp(hit.yVal, 0, simCache.orb.maxYOffKm));
+        state.t = hit.t;
+        rebuildAll(false);
+      } else {
+        state.t = clamp(hit.t, -simCache.tSpan, simCache.tSpan);
+        renderFrame();
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const hit = hitTestHov(e);
+      if (!hit) return;
+      dragging = true;
+      canvas.setPointerCapture(e.pointerId);
+      applyDrag(e);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (dragging) applyDrag(e);
+      const hit = hitTestHov(e);
+      if (!hit) {
+        tt.style.display = 'none';
+        if (state.hoverT !== null) { state.hoverT = null; renderFrame(); }
+        return;
+      }
+      state.hoverT = clamp(hit.t, -simCache.tSpan, simCache.tSpan);
+
+      if (hovGeom.mode === 'uv') {
+        const it = Math.round(hit.fx * (hovGeom.Nt - 1));
+        const j  = Math.round(hit.fy * (hovGeom.Ns - 1));
+        const arr = hit.key === 'A' ? hovGeom.arrU : hovGeom.arrV;
+        const val = arr[j * hovGeom.Nt + it];
+        const sp = hovGeom.unitSpec;
+        const axisName = hit.key === 'A' ? '궤도방향 u' : '횡방향 v';
+        tt.innerHTML =
+          `<div><strong>${hit.key === 'A' ? '궤도방향 단면 (v=0)' : '횡방향 단면 (u=0)'}</strong></div>` +
+          `<div>시각 t = ${fmtSigned(hit.t, 1)} s · ${axisName} = ${fmtSigned(hit.yVal, 1)} km</div>` +
+          `<div>값: ${fmtSigned(val / sp.div, sp.dec)} ${sp.unit}</div>`;
+      } else if (hovGeom.mode === 'rim') {
+        const it = Math.round(hit.fx * (hovGeom.Nt - 1));
+        const j  = Math.round(hit.fy * (hovGeom.Ns - 1));
+        const val = hovGeom.arrR[j * hovGeom.Nt + it];
+        const sp = hovGeom.unitSpec;
+        tt.innerHTML =
+          `<div><strong>셀 외곽 경계 (r = ${simCache.R.toFixed(1)} km)</strong></div>` +
+          `<div>시각 t = ${fmtSigned(hit.t, 1)} s · 방위각 α = ${fmtSigned(hit.yVal, 1)}°</div>` +
+          `<div>값: ${fmtSigned(val / sp.div, sp.dec)} ${sp.unit}</div>`;
+      } else {
+        const map = hovGeom.map;
+        const it = Math.round(hit.fx * (map.Nt - 1));
+        const iy = Math.round(hit.fy * (map.Ny - 1));
+        const idx = iy * map.Nt + it;
+        const elMax = maxElFromYOff(simCache.orb, hit.yVal);
+        if (!map.valid[idx]) {
+          tt.innerHTML = `<div>|y_off| = ${hit.yVal.toFixed(0)} km (θ_max=${elMax.toFixed(1)}°)</div><div>시각 t = ${fmtSigned(hit.t, 1)} s · <strong>지평선 아래 (비가시)</strong></div>`;
+        } else {
+          const spA = hovGeom.specA, spB = hovGeom.specB;
+          tt.innerHTML =
+            `<div><strong>Off-Orbit |y_off| = ${hit.yVal.toFixed(0)} km (θ_max = ${elMax.toFixed(1)}°)</strong></div>` +
+            `<div>시각 t = ${fmtSigned(hit.t, 1)} s</div>` +
+            `<div>셀 중심 f_D: ${fmtSigned(map.centerDop[idx] / spA.div, spA.dec)} ${spA.unit}</div>` +
+            `<div>셀 최대 |f_res|: ${(map.maxRes[idx] / spB.div).toFixed(spB.dec)} ${spB.unit}</div>`;
+        }
+      }
+      positionTooltip(tt, stage, e.clientX, e.clientY);
+      renderFrame();
+    });
+
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+    canvas.addEventListener('pointercancel', () => { dragging = false; });
+    canvas.addEventListener('pointerleave', () => {
+      tt.style.display = 'none';
+      if (state.hoverT !== null) { state.hoverT = null; renderFrame(); }
+    });
+
+    document.querySelectorAll('#hovModeTabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.hovMode = btn.dataset.hovmode;
+        document.querySelectorAll('#hovModeTabs button').forEach(b => b.classList.toggle('active', b === btn));
+        const mp = document.getElementById('hovMetricPills');
+        const desc = document.getElementById('hovDesc');
+        mp.style.display = state.hovMode === 'offorbit' ? 'none' : 'flex';
+        if (state.hovMode === 'uv') {
+          desc.textContent = '좌: 궤도방향 단면 f_res(u, 0, t) (TCA에서 최대) · 우: 횡방향 단면 f_res(0, v, t) (Off-Orbit에 의해 TCA 전후 부호 반전)';
+        } else if (state.hovMode === 'rim') {
+          desc.textContent = '셀 외곽(r = R) 전 방위각 × 시간 진화 · 최악(+/−) UE 방위각이 Off-Orbit 통과 중 연속 회전하는 궤적 표시';
+        } else {
+          desc.textContent = '모든 Off-Orbit 거리 |y_off| × 시각 t에 대한 셀 중심 도플러(좌)와 최대 잔여 도플러(우) 전역 파라미터 맵 (클릭하여 즉시 이동)';
+        }
+        renderPanelHovmoller(evalInstant(state.t));
+      });
+    });
+
+    document.querySelectorAll('#hovMetricPills .metric-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.hovMetric = btn.dataset.hmetric;
+        document.querySelectorAll('#hovMetricPills .metric-pill').forEach(b => b.classList.toggle('active', b === btn));
+        renderPanelHovmoller(evalInstant(state.t));
+      });
+    });
+  }
+
+  function bind2DChartInteractions() {
+    const configs = [
+      { id: 'chartCenterDop', ttId: 'ttChart1' },
+      { id: 'chartResEnv', ttId: 'ttChart2' },
+      { id: 'chartGradRate', ttId: 'ttChart3' },
+      { id: 'chartCompareOff', ttId: 'ttChart4' }
+    ];
+
+    for (const cfg of configs) {
+      const canvas = document.getElementById(cfg.id);
+      const stage = canvas.parentElement;
+      const tt = document.getElementById(cfg.ttId);
+      let dragging = false;
+
+      function xToT(e) {
+        const b = chartBounds[cfg.id];
+        if (!b) return null;
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        if (x < b.padL || x > b.padL + b.plotW || y < b.padT || y > b.padT + b.plotH) return null;
+        const frac = (x - b.padL) / b.plotW;
+        return b.xMin + frac * (b.xMax - b.xMin);
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const t = xToT(e);
+        if (t === null) return;
+        dragging = true;
+        canvas.setPointerCapture(e.pointerId);
+        state.playing = false;
+        updatePlayButton();
+        state.t = clamp(t, -simCache.tSpan, simCache.tSpan);
+        renderFrame();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const t = xToT(e);
+        if (t === null) {
+          tt.style.display = 'none';
+          if (state.hoverT !== null) { state.hoverT = null; renderFrame(); }
+          return;
+        }
+        const tc = clamp(t, -simCache.tSpan, simCache.tSpan);
+        state.hoverT = tc;
+        if (dragging) {
+          state.t = tc;
+        }
+        const ev = evalInstant(tc);
+        const cSp = freqDisplaySpec(Math.max(simCache.passMaxAbsCenterDop, 1));
+        const resSp = freqDisplaySpec(Math.max(simCache.passMaxAbsRes, 1));
+        const rSp = rateDisplaySpec(Math.max(Math.abs(simCache.tcaCenter.rateHzPerS), 1));
+        const gSp = gradDisplaySpec(Math.max(simCache.passMaxGrad, 1));
+
+        tt.innerHTML =
+          `<div><strong>t = ${fmtSigned(tc, 1)} s</strong> · θ_c = ${ev.cEv.elDeg.toFixed(1)}° · d_c = ${ev.cEv.d.toFixed(1)} km</div>` +
+          `<div>중심 f_D: ${fmtSigned(ev.cEv.dopplerHz / cSp.div, cSp.dec)} ${cSp.unit} · ḟ_D: ${fmtSigned(ev.cEv.rateHzPerS / rSp.div, rSp.dec)} ${rSp.unit}</div>` +
+          `<div>잔여 범위: [${fmtSigned(ev.minRes / resSp.div, resSp.dec)}, ${fmtSigned(ev.maxRes / resSp.div, resSp.dec)}] ${resSp.unit} (RMS ${(ev.rmsRes / resSp.div).toFixed(resSp.dec)})</div>` +
+          `<div>★UE 잔여: ${fmtSigned(ev.probeRes / resSp.div, resSp.dec)} ${resSp.unit} · ψ_∇ = ${fmtSigned(ev.grad.angleDeg, 1)}° (${(ev.grad.mag / gSp.div).toFixed(gSp.dec)} ${gSp.unit})</div>`;
+        positionTooltip(tt, stage, e.clientX, e.clientY);
+        renderFrame();
+      });
+
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('pointercancel', () => { dragging = false; });
+      canvas.addEventListener('pointerleave', () => {
+        tt.style.display = 'none';
+        if (state.hoverT !== null) { state.hoverT = null; renderFrame(); }
+      });
+    }
+  }
+
+  function exportCanvasPNG(canvasId, filename) {
+    const canvas = document.getElementById(canvasId);
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  function exportPassCSV() {
+    const { series, orb, win } = simCache;
+    const header = [
+      't_s', 'elev_center_deg', 'slant_center_km',
+      'center_doppler_Hz', 'center_doppler_ppm', 'center_doppler_rate_Hz_per_s',
+      'cell_max_res_doppler_Hz', 'cell_min_res_doppler_Hz', 'cell_peak_abs_res_Hz',
+      'cell_rms_res_doppler_Hz', 'grad_df_du_Hz_per_km', 'grad_df_dv_Hz_per_km',
+      'grad_angle_deg', 'max_res_rim_azimuth_deg', 'min_res_rim_azimuth_deg',
+      'probe_ue_res_doppler_Hz'
+    ].join(',');
+    const rows = [
+      `# LEO Off-Orbit Cell Doppler Simulation: h=${state.h}km, y_off=${state.yOff}km (theta_max=${win.maxElDeg.toFixed(2)}deg), D_cell=${state.cellDiam}km, fc=${state.fcGHz}GHz, v=${orb.v.toFixed(4)}km/s`,
+      header
+    ];
+    const fcMHz = state.fcGHz * 1e3;
+    for (const s of series) {
+      rows.push([
+        s.t.toFixed(3), s.elDeg.toFixed(4), s.d.toFixed(4),
+        s.centerDop.toFixed(3), (s.centerDop / fcMHz).toFixed(5), s.centerRate.toFixed(4),
+        s.maxRes.toFixed(3), s.minRes.toFixed(3), s.peakAbsRes.toFixed(3),
+        s.rmsRes.toFixed(3), s.dfDu.toFixed(4), s.dfDv.toFixed(4),
+        s.gradAng.toFixed(3), s.maxResAng.toFixed(2), s.minResAng.toFixed(2),
+        s.probeRes.toFixed(3)
+      ].join(','));
+    }
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `leo-doppler-h${state.h}-off${Math.round(state.yOff)}-D${state.cellDiam}-fc${state.fcGHz}GHz.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function bindAllUI() {
+    // Pair range & number inputs
+    function bindNumericPair(rangeId, numId, getter, setter, keepFrac = true) {
+      const rEl = document.getElementById(rangeId);
+      const nEl = document.getElementById(numId);
+      const sync = (val) => {
+        const lo = parseFloat(rEl.min), hi = parseFloat(rEl.max);
+        const clamped = clamp(val, lo, hi);
+        rEl.value = clamped; nEl.value = clamped;
+        setter(clamped);
+        rebuildAll(keepFrac);
+      };
+      rEl.addEventListener('input', () => sync(parseFloat(rEl.value)));
+      nEl.addEventListener('change', () => {
+        const v = parseFloat(nEl.value);
+        sync(Number.isFinite(v) ? v : getter());
+      });
+    }
+
+    bindNumericPair('rangeAlt', 'numAlt', () => state.h, v => { state.h = v; }, true);
+    bindNumericPair('rangeOff', 'numOff', () => state.yOff, v => { state.yOff = v; }, true);
+    bindNumericPair('rangeCell', 'numCell', () => state.cellDiam, v => { state.cellDiam = v; }, false);
+    bindNumericPair('rangeFreq', 'numFreq', () => state.fcGHz, v => { state.fcGHz = v; }, false);
+
+    // Preset chips
+    document.querySelectorAll('#altPresets .preset-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.h = Number(btn.dataset.alt);
+        document.getElementById('rangeAlt').value = state.h;
+        document.getElementById('numAlt').value = state.h;
+        rebuildAll(true);
+      });
+    });
+
+    document.querySelectorAll('#offElPresets .preset-chip[data-maxel]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mEl = Number(btn.dataset.maxel);
+        const sign = state.yOff < 0 ? -1 : 1;
+        const orb = orbitParams(state.h);
+        state.yOff = mEl >= 90 ? 0 : Math.round(yOffFromMaxEl(orb, mEl, sign));
+        rebuildAll(true);
+      });
+    });
+
+    document.getElementById('btnFlipOff').addEventListener('click', () => {
+      state.yOff = -state.yOff;
+      rebuildAll(false);
+    });
+
+    document.querySelectorAll('#cellPresets .preset-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.cellDiam = Number(btn.dataset.cell);
+        document.getElementById('rangeCell').value = state.cellDiam;
+        document.getElementById('numCell').value = state.cellDiam;
+        rebuildAll(false);
+      });
+    });
+
+    document.querySelectorAll('#freqPresets .preset-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.fcGHz = Number(btn.dataset.freq);
+        document.getElementById('rangeFreq').value = state.fcGHz;
+        document.getElementById('numFreq').value = state.fcGHz;
+        rebuildAll(false);
+      });
+    });
+
+    // Timeline playback & scrubber
+    document.getElementById('btnPlayPause').addEventListener('click', () => {
+      state.playing = !state.playing;
+      updatePlayButton();
+    });
+    document.getElementById('selSpeed').addEventListener('change', (e) => {
+      state.speed = parseFloat(e.target.value) || 1;
+    });
+    document.getElementById('rangeTime').addEventListener('input', (e) => {
+      state.playing = false;
+      updatePlayButton();
+      state.t = clamp(parseFloat(e.target.value), -simCache.tSpan, simCache.tSpan);
+      renderFrame();
+    });
+
+    const jumpTime = (tNew) => {
+      state.playing = false;
+      updatePlayButton();
+      state.t = clamp(tNew, -simCache.tSpan, simCache.tSpan);
+      renderFrame();
+    };
+    document.getElementById('btnJumpAos').addEventListener('click', () =>
+      jumpTime(simCache.win.hasService ? -simCache.win.tMin : -simCache.tSpan));
+    document.getElementById('btnJumpPre').addEventListener('click', () => jumpTime(-60));
+    document.getElementById('btnJumpTca').addEventListener('click', () => jumpTime(0));
+    document.getElementById('btnJumpPost').addEventListener('click', () => jumpTime(60));
+    document.getElementById('btnJumpLos').addEventListener('click', () =>
+      jumpTime(simCache.win.hasService ? simCache.win.tMin : simCache.tSpan));
+
+    // Min elevation mask
+    document.getElementById('rangeMinEl').addEventListener('input', (e) => {
+      state.minEl = Number(e.target.value);
+      document.getElementById('valMinEl').textContent = `${state.minEl}°`;
+      rebuildAll(false);
+    });
+
+    // Unit toggle
+    document.querySelectorAll('#unitToggle button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.unitMode = btn.dataset.unit;
+        document.querySelectorAll('#unitToggle button').forEach(b => b.classList.toggle('active', b === btn));
+        rebuildSummaryTable();
+        renderFrame();
+      });
+    });
+
+    // Reset Probe UE
+    document.getElementById('btnResetProbe').addEventListener('click', () => {
+      state.probeNorm = { u: 0.70, v: -0.50 };
+      updateProbeOnly();
+      updateControlMeta();
+      renderFrame();
+    });
+
+    // Section 3 checkboxes & dropdowns
+    document.getElementById('chkServiceMask').addEventListener('change', (e) => {
+      state.showServiceMask = e.target.checked;
+      renderFrame();
+    });
+    document.getElementById('chkShowProbeCurve').addEventListener('change', (e) => {
+      state.showProbeCurve = e.target.checked;
+      renderFrame();
+    });
+    document.getElementById('selChart3Mode').addEventListener('change', (e) => {
+      state.chart3Mode = e.target.value;
+      renderChart3(evalInstant(state.t));
+    });
+    document.getElementById('selChart4Metric').addEventListener('change', (e) => {
+      state.chart4Metric = e.target.value;
+      renderChart4(evalInstant(state.t));
+    });
+
+    // Header actions
+    document.getElementById('btnExportCsv').addEventListener('click', exportPassCSV);
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state.h = 600; state.yOff = 350; state.cellDiam = 50; state.fcGHz = 2.0;
+      state.minEl = 10; state.t = -80; state.playing = true; state.speed = 1.0;
+      state.unitMode = 'hz'; state.probeNorm = { u: 0.70, v: -0.50 };
+      state.camOrbit = { yaw: -0.68, pitch: 0.44, zoom: 1.02 };
+      state.camSurf  = { yaw: -0.64, pitch: 0.50, zoom: 1.0 };
+      document.getElementById('rangeAlt').value = 600; document.getElementById('numAlt').value = 600;
+      document.getElementById('rangeCell').value = 50; document.getElementById('numCell').value = 50;
+      document.getElementById('rangeFreq').value = 2.0; document.getElementById('numFreq').value = 2.0;
+      document.getElementById('rangeMinEl').value = 10; document.getElementById('valMinEl').textContent = '10°';
+      document.getElementById('selSpeed').value = '1';
+      document.querySelectorAll('#unitToggle button').forEach(b => b.classList.toggle('active', b.dataset.unit === 'hz'));
+      updatePlayButton();
+      rebuildAll(false);
+    });
+
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('btnTheme').textContent = state.theme === 'dark' ? '☀ 라이트 모드' : '🌙 다크 모드';
+      renderFrame();
+    });
+
+    // PNG Exports
+    document.getElementById('btnPng3d').addEventListener('click', () => exportCanvasPNG('canvas3d', `leo-doppler-3d-h${state.h}-off${Math.round(state.yOff)}.png`));
+    document.getElementById('btnPngCell').addEventListener('click', () => exportCanvasPNG('canvasCell', `leo-doppler-cell-h${state.h}-off${Math.round(state.yOff)}-t${Math.round(state.t)}s.png`));
+    document.getElementById('btnPngHov').addEventListener('click', () => exportCanvasPNG('canvasHov', `leo-doppler-timespatial-${state.hovMode}-h${state.h}-off${Math.round(state.yOff)}.png`));
+
+    // Keyboard shortcut: Space toggles playback
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        state.playing = !state.playing;
+        updatePlayButton();
+      }
+    });
+
+    // Resize responsiveness
+    let resizeRaf = null;
+    window.addEventListener('resize', () => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => renderFrame());
+    });
+
+    bind3DControls();
+    bindCellMapControls();
+    bindHovmollerControls();
+    bind2DChartInteractions();
+  }
+
+  /* ============================================================
+   * 14. INITIALIZE
+   * ============================================================ */
+  bindAllUI();
+  rebuildAll(false);
+  requestAnimationFrame(animTick);
+
+})();
+</script>
+</body>
+</html>
