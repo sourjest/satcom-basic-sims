@@ -610,7 +610,7 @@
       </div>
       <div>
         <h1>SatCom Basic Sims</h1>
-        <p>위성통신(NTN)의 6대 케플러 궤도요소·좌표변환·J₂ 섭동·이클립스, 3D 궤도 기동, 다중 위성군, 전파 지연·도플러 기하학, 전자기파·편파·대기/전리층 감쇠, 다중경로 페이딩·섀도잉(LMS/NTN 채널), 다중 스폿빔 재사용·빔 호핑, RF 열잡음(G/T)·링크 버짓, 1550 nm 광 ISL 라우팅 및 3GPP NTN PHY(OFDMA 도플러 ICI·Timing Advance·장지연 HARQ·인터리버)를 브라우저에서 즉시 탐색하는 단일 HTML 시뮬레이터 모음</p>
+        <p>위성통신(NTN)의 6대 케플러 궤도요소·좌표변환·J₂ 섭동·이클립스, 3D 궤도 기동, 다중 위성군, 전파 지연·도플러 기하학, 전자기파·편파·대기/전리층 감쇠, 다중경로 페이딩·섀도잉(LMS/NTN 채널), 다중 스폿빔 재사용·빔 호핑, RF 열잡음(G/T)·링크 버짓, 3GPP NTN PHY(OFDMA ICI·TA·HARQ), 1550 nm 광 ISL 라우팅 및 NGSO–GSO Clarke Belt 간섭 공존·EPFD를 브라우저에서 즉시 탐색하는 단일 HTML 시뮬레이터 모음</p>
       </div>
     </div>
     <div class="hero-actions">
@@ -621,8 +621,8 @@
 
   <!-- META STRIP -->
   <div class="meta-strip">
-    <span class="meta-pill"><span class="meta-dot"></span>시뮬레이터 11종 · 4대 영역 · 5대 유형</span>
-    <span class="meta-pill">3GPP TR 38.811 / 38.821 · ITU-R P.526/676/681/838/618/531 · 2체 케플러 모델</span>
+    <span class="meta-pill"><span class="meta-dot"></span>시뮬레이터 12종 · 4대 영역 · 5대 유형</span>
+    <span class="meta-pill">3GPP TR 38.811 / 38.821 · ITU-R RR Art.22 / S.1428 / S.1503 / P.676/838/618/531</span>
     <span class="meta-pill">Zero-Dependency 단일 HTML · 오프라인 실행</span>
     <span class="meta-pill">CSV / PNG 내보내기 · 다크/라이트 테마</span>
   </div>
@@ -645,18 +645,18 @@
           <option value="title">이름순 (가나다 / ABC)</option>
           <option value="file">파일명순 (A → Z)</option>
         </select>
-        <span class="catalog-count" id="visibleCount">11 / 11종</span>
+        <span class="catalog-count" id="visibleCount">12 / 12종</span>
       </div>
     </div>
 
     <div class="catalog-row">
       <div class="catalog-group-wrap" id="domainFilters">
         <span class="catalog-label">영역 필터</span>
-        <button class="filter-chip active" data-domain-filter="all" type="button">전체 <span class="chip-count">11</span></button>
+        <button class="filter-chip active" data-domain-filter="all" type="button">전체 <span class="chip-count">12</span></button>
         <button class="filter-chip" data-domain-filter="orbit" style="--chip-accent:var(--amber);--chip-soft:var(--amber-soft);" type="button">01 궤도·위성군 <span class="chip-count">3</span></button>
         <button class="filter-chip" data-domain-filter="channel" style="--chip-accent:var(--cyan);--chip-soft:var(--cyan-soft);" type="button">02 전자기·전파·채널 <span class="chip-count">4</span></button>
         <button class="filter-chip" data-domain-filter="rf" style="--chip-accent:var(--emerald);--chip-soft:var(--emerald-soft);" type="button">03 RF·링크·다중빔 <span class="chip-count">2</span></button>
-        <button class="filter-chip" data-domain-filter="network" style="--chip-accent:var(--violet);--chip-soft:var(--violet-soft);" type="button">04 NTN PHY·광ISL <span class="chip-count">2</span></button>
+        <button class="filter-chip" data-domain-filter="network" style="--chip-accent:var(--violet);--chip-soft:var(--violet-soft);" type="button">04 NTN PHY·네트워크·공존 <span class="chip-count">3</span></button>
       </div>
 
       <div class="catalog-group-wrap" id="typeFilters">
@@ -666,7 +666,7 @@
         <button class="filter-chip" data-type-filter="wave" type="button">파동·채널 물리 <span class="chip-count">2</span></button>
         <button class="filter-chip" data-type-filter="spatiotemporal" type="button">시공간 전파 기하 <span class="chip-count">2</span></button>
         <button class="filter-chip" data-type-filter="system" type="button">링크·시스템 분석 <span class="chip-count">2</span></button>
-        <button class="filter-chip" data-type-filter="protocol" type="button">PHY·네트워크 <span class="chip-count">2</span></button>
+        <button class="filter-chip" data-type-filter="protocol" type="button">PHY·네트워크 <span class="chip-count">3</span></button>
       </div>
     </div>
   </section>
@@ -1368,11 +1368,11 @@
         <div class="section-head-left">
           <span class="section-num">04</span>
           <div>
-            <h2>3GPP NTN 물리계층 & 위성 광 네트워크 <span class="section-en">NTN PHY, Synchronization & Optical Networking</span></h2>
-            <p class="section-flow">OFDMA 도플러 ICI·Timing Advance·장지연 HARQ → 1550 nm 광 ISL +Grid 라우팅·대륙간 레이스</p>
+            <h2>3GPP NTN 물리계층 · 광 네트워크 &amp; 다중 궤도 공존 <span class="section-en">NTN PHY, Optical ISL &amp; NGSO–GSO Coexistence</span></h2>
+            <p class="section-flow">OFDMA 도플러 ICI·Timing Advance·장지연 HARQ → 1550 nm 광 ISL +Grid 라우팅 → Clarke Belt Inline 회피 &amp; EPFD</p>
           </div>
         </div>
-        <span class="section-count">2종</span>
+        <span class="section-count">3종</span>
       </div>
       <div class="sim-grid">
       <a class="sim-card" data-order="10" data-domain="network" data-type="protocol" data-type-label="PHY·네트워크" data-title="OFDMA 도플러 ICI·3GPP NTN TA·장지연 HARQ" data-file="ntn-ofdma-ta-harq-simulator.html" href="./ntn-ofdma-ta-harq-simulator.html" style="--accent: var(--violet); --badge-bg: var(--violet-soft); --badge-bd: rgba(167,139,250,0.42);">
@@ -1529,6 +1529,81 @@
               </div>
             </div>
           </a>
+
+      <a class="sim-card" data-order="12" data-domain="network" data-type="protocol" data-type-label="PHY·네트워크" data-title="NGSO-GSO 다중 궤도 간섭 공존·Clarke Belt Inline 회피·EPFD" data-file="ngso-gso-epfd-simulator.html" href="./ngso-gso-epfd-simulator.html" style="--accent: var(--rose); --badge-bg: rgba(251,113,133,0.16); --badge-bd: rgba(251,113,133,0.42);">
+            <div class="sim-preview">
+              <span class="sim-badge">NGSO–GSO · CLARKE BELT · EPFD</span>
+              <span class="sim-file">ngso-gso-epfd-simulator.html</span>
+              <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="epfdGlow" cx="35%" cy="54%" r="58%">
+                    <stop offset="0%" stop-color="#facc15" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="#fb7185" stop-opacity="0"/>
+                  </radialGradient>
+                  <radialGradient id="earthEpfdGrad" cx="38%" cy="38%" r="65%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72"/>
+                    <stop offset="100%" stop-color="#0f2757" stop-opacity="0.94"/>
+                  </radialGradient>
+                </defs>
+                <rect width="520" height="196" fill="url(#epfdGlow)"/>
+                <!-- Golden Clarke Belt Arc -->
+                <ellipse cx="164" cy="112" rx="134" ry="44" transform="rotate(-14 164 112)" stroke="#facc15" stroke-opacity="0.88" stroke-width="2.2"/>
+                <!-- LEO Shell Arc -->
+                <ellipse cx="164" cy="112" rx="68" ry="38" transform="rotate(24 164 112)" stroke="#38bdf8" stroke-opacity="0.62" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <!-- Earth -->
+                <circle cx="164" cy="112" r="28" fill="url(#earthEpfdGrad)" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.4"/>
+                <!-- Red Exclusion Cone from GS toward Victim GSO -->
+                <polygon points="164,89 194,60 222,74" fill="#fb7185" fill-opacity="0.22" stroke="#fb7185" stroke-opacity="0.65" stroke-width="1.2"/>
+                <!-- Victim GSO LoS Ray -->
+                <line x1="164" y1="89" x2="256" y2="54" stroke="#facc15" stroke-width="1.8" stroke-dasharray="4 3"/>
+                <!-- Active Switchover Emerald NGSO Ray -->
+                <line x1="164" y1="89" x2="114" y2="66" stroke="#34d399" stroke-width="2.4"/>
+                <!-- Nodes: GS, Inline Excluded Sat, Active Backup Sat, Victim GSO -->
+                <circle cx="164" cy="89" r="4.4" fill="#38bdf8" stroke="#ffffff" stroke-width="1.4"/>
+                <circle cx="204" cy="73" r="5" fill="#fb7185" stroke="#ffffff" stroke-width="1.3"/>
+                <line x1="201" y1="70" x2="207" y2="76" stroke="#ffffff" stroke-width="1.4"/>
+                <line x1="207" y1="70" x2="201" y2="76" stroke="#ffffff" stroke-width="1.4"/>
+                <circle cx="114" cy="66" r="5.2" fill="#34d399" stroke="#ffffff" stroke-width="1.4"/>
+                <circle cx="256" cy="54" r="6" fill="#facc15" stroke="#080d1a" stroke-width="1.4"/>
+                <!-- Right Side: Mini ITU RR Art. 22 EPFD CCDF Chart -->
+                <rect x="312" y="48" width="182" height="118" rx="9" fill="#0f172a" fill-opacity="0.62" stroke="#334a78" stroke-width="1.3"/>
+                <text x="324" y="64" fill="var(--text-muted)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">ITU Art. 22 EPFD↓ CCDF</text>
+                <!-- Forbidden Shaded Area & Mask -->
+                <polygon points="366,76 410,96 440,148 484,148 484,76" fill="#fb7185" fill-opacity="0.16"/>
+                <polyline points="366,76 410,96 440,148" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 3"/>
+                <!-- No Mitigation Curve (FAIL) -->
+                <path d="M342,76 C378,86 436,106 474,146" stroke="#fb923c" stroke-width="1.8" stroke-dasharray="3 2.5"/>
+                <!-- Exclusion+Switchover Curve (PASS) -->
+                <path d="M332,76 C352,92 372,118 398,148" stroke="#34d399" stroke-width="2.4"/>
+                <text x="416" y="88" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="8.8" font-weight="700">FAIL Mask</text>
+                <text x="324" y="156" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="9.2" font-weight="700">✓ PASS (α_ex 회피)</text>
+                <text x="430" y="156" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="9" font-weight="700">No Mit</text>
+                <!-- Left Labels -->
+                <text x="234" y="42" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">★ Victim GSO</text>
+                <text x="44" y="60" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">Switchover</text>
+                <text x="208" y="92" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">±α_ex</text>
+                <text x="36" y="182" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10.2" font-weight="700">Clarke Belt · S.1428-1 · S.1503 · Table 22-1A/B/C</text>
+              </svg>
+            </div>
+            <div class="sim-body">
+              <div class="sim-kicker"><span class="sim-num">#12</span><span class="sim-type-chip">PHY·네트워크</span></div>
+              <h2>NGSO–GSO 다중 궤도 간섭 공존 · Clarke Belt Inline 회피 &amp; EPFD</h2>
+              <p>
+                적도 정지궤도(Clarke Belt) 통과 시 발생하는 Inline 간섭을 3D 지구본·2D 하늘도(±α_ex 회피 띠)로 시각화하고, 회피+위성 전환·점진적 피치·적응형 널링 4전략의 EPFD↓ CCDF를 ITU-R RR Article 22 규제 마스크·S.1428 안테나 패턴과 비교 검증합니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">3D Clarke Belt · 회피 원뿔</span>
+                <span class="tag">2D 하늘도 ±α_ex 회피 띠</span>
+                <span class="tag">ITU RR Art.22 EPFD CCDF</span>
+                <span class="tag">S.1428-1 · 4전략 비교</span>
+                <span class="tag">α_ex 트레이드오프 · EPFD↑</span>
+              </div>
+              <div class="sim-footer">
+                <span class="sim-params">7 Scenarios · Ku/Ka Masks · 3D/SkyDome/LatMap</span>
+                <span class="sim-cta">시뮬레이터 열기 →</span>
+              </div>
+            </div>
+          </a>
       </div>
     </section>
   </main>
@@ -1584,8 +1659,8 @@
     },
     {
       id: 'network', num: '04',
-      title: '3GPP NTN 물리계층 & 위성 광 네트워크', en: 'NTN PHY, Synchronization & Optical Networking',
-      flow: 'OFDMA 도플러 ICI·Timing Advance·장지연 HARQ → 1550 nm 광 ISL +Grid 라우팅·대륙간 레이스',
+      title: '3GPP NTN 물리계층 · 광 네트워크 & 다중 궤도 공존', en: 'NTN PHY, Optical ISL & NGSO–GSO Coexistence',
+      flow: 'OFDMA 도플러 ICI·Timing Advance·장지연 HARQ → 1550 nm 광 ISL +Grid 라우팅 → Clarke Belt Inline 회피 & EPFD',
       accent: 'var(--violet)', soft: 'var(--violet-soft)'
     }
   ];
@@ -1617,8 +1692,8 @@
     },
     {
       id: 'protocol', num: 'T5',
-      title: 'PHY · 네트워크 프로토콜 시뮬레이터', en: '3GPP NTN PHY & Optical ISL Routing',
-      flow: 'OFDMA Sinc ICI · Timing Advance · 장지연 HARQ · +Grid Dijkstra 광 ISL 레이스',
+      title: 'PHY · 네트워크 프로토콜 & 공존 시뮬레이터', en: '3GPP NTN PHY, Optical ISL & NGSO–GSO Coexistence',
+      flow: 'OFDMA Sinc ICI · TA · HARQ · +Grid 광 ISL 레이스 · Clarke Belt Inline 회피 & ITU EPFD',
       accent: 'var(--violet)', soft: 'var(--violet-soft)'
     }
   ];

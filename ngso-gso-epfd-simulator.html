@@ -1,0 +1,4219 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NGSO–GSO 다중 궤도 간섭 공존 · Clarke Belt Inline 회피 &amp; EPFD 시뮬레이터</title>
+<style>
+  :root {
+    --bg: #080d1a;
+    --bg-elev: #0f172a;
+    --card: #111c33;
+    --card-2: #16233d;
+    --border: #233354;
+    --border-strong: #334a78;
+    --text: #e6eefb;
+    --text-muted: #93a7c7;
+    --text-dim: #647aa0;
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.16);
+    --amber: #fb923c;
+    --amber-soft: rgba(251, 146, 60, 0.16);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.16);
+    --violet: #a78bfa;
+    --violet-soft: rgba(167, 139, 250, 0.16);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.16);
+    --gold: #facc15;
+    --gold-soft: rgba(250, 204, 21, 0.16);
+    --canvas-bg: #091020;
+    --grid-line: rgba(148, 163, 184, 0.14);
+    --axis-line: rgba(148, 163, 184, 0.42);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, ui-monospace, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
+  }
+
+  [data-theme="light"] {
+    --bg: #f1f5fb;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafd;
+    --border: #d7e1f0;
+    --border-strong: #b6c7e2;
+    --text: #0f172a;
+    --text-muted: #475a78;
+    --text-dim: #6f82a2;
+    --cyan: #0284c7;
+    --cyan-soft: rgba(2, 132, 199, 0.11);
+    --amber: #ea580c;
+    --amber-soft: rgba(234, 88, 12, 0.11);
+    --emerald: #059669;
+    --emerald-soft: rgba(5, 150, 105, 0.11);
+    --violet: #7c3aed;
+    --violet-soft: rgba(124, 58, 237, 0.11);
+    --rose: #e11d48;
+    --rose-soft: rgba(225, 29, 72, 0.10);
+    --gold: #ca8a04;
+    --gold-soft: rgba(202, 138, 4, 0.12);
+    --canvas-bg: #fbfdff;
+    --grid-line: rgba(15, 23, 42, 0.08);
+    --axis-line: rgba(15, 23, 42, 0.35);
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 1620px;
+    margin: 0 auto;
+    padding: 18px 20px 52px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Header */
+  .app-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, var(--card) 0%, var(--card-2) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(251, 113, 133, 0.22));
+    border: 1px solid var(--border-strong);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 18.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Buttons & Chips */
+  .btn {
+    appearance: none;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--cyan); background: var(--cyan-soft); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--cyan-soft); border-color: var(--cyan); color: var(--cyan); }
+  .btn.emerald { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); }
+  .btn.amber { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+  .btn.rose { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
+  .btn.gold { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+  .btn.sm { padding: 4px 9px; font-size: 11.5px; border-radius: 7px; }
+
+  /* Controls Card */
+  .controls-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .presets-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .strip-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-right: 4px;
+  }
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .preset-chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.14s;
+    white-space: nowrap;
+  }
+  .preset-chip:hover { border-color: var(--cyan); color: var(--text); }
+  .preset-chip.active { background: var(--cyan-soft); border-color: var(--cyan); color: var(--cyan); }
+  .preset-chip.rose-active.active { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
+  .preset-chip.gold-active.active { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+  .preset-chip.emerald-active.active { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); }
+  .preset-chip.amber-active.active { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+
+  .param-sections {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 1280px) {
+    .param-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .param-sections { grid-template-columns: 1fr; }
+  }
+  .param-box {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .param-box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .param-box-title {
+    font-size: 12px;
+    font-weight: 750;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .param-box-badge {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--cyan);
+    background: var(--cyan-soft);
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .dot-badge {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .control-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .control-label {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .control-value-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .control-value-box input[type="number"] {
+    width: 54px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: right;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 5px;
+    border-radius: 99px;
+    accent-color: var(--cyan);
+    cursor: pointer;
+    margin: 2px 0;
+  }
+  input[type="range"].rose-range { accent-color: var(--rose); }
+  input[type="range"].gold-range { accent-color: var(--gold); }
+  input[type="range"].emerald-range { accent-color: var(--emerald); }
+  input[type="range"].amber-range { accent-color: var(--amber); }
+  input[type="range"].violet-range { accent-color: var(--violet); }
+
+  .two-col-mini {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .chart-select {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    outline: none;
+  }
+  .chart-select:focus { border-color: var(--cyan); }
+
+  .toggle-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-check input { accent-color: var(--cyan); cursor: pointer; margin: 0; }
+
+  /* Timeline Scrubber Bar */
+  .timeline-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .timeline-slider-wrap {
+    flex: 1;
+    min-width: 220px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mono-readout {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 1280px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 13px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; right: 0;
+    height: 3px;
+    background: var(--kpi-accent, var(--cyan));
+  }
+  .kpi-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-dim);
+  }
+  .kpi-label span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kpi-label span:last-child { flex-shrink: 0; font-family: var(--mono); font-size: 10px; }
+  .kpi-value {
+    font-family: var(--mono);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+  }
+  .kpi-sub {
+    font-family: var(--mono);
+    font-size: 10.8px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .badge-pass {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: var(--emerald-soft);
+    border: 1px solid var(--emerald);
+    color: var(--emerald);
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .badge-fail {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: var(--rose-soft);
+    border: 1px solid var(--rose);
+    color: var(--rose);
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .badge-warn {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: var(--amber-soft);
+    border: 1px solid var(--amber);
+    color: var(--amber);
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  /* Main Visualization Grid */
+  .main-viz-grid {
+    display: grid;
+    grid-template-columns: 1.06fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 1120px) { .main-viz-grid { grid-template-columns: 1fr; } }
+
+  .viz-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-header {
+    padding: 11px 15px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .panel-title {
+    font-size: 13.5px;
+    font-weight: 750;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-toolbar {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card);
+  }
+  .metric-pills {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+  }
+  .metric-pill {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11.2px;
+    font-weight: 650;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .metric-pill:hover { color: var(--text); }
+  .metric-pill.active {
+    background: var(--cyan-soft);
+    color: var(--cyan);
+  }
+
+  .canvas-stage {
+    position: relative;
+    width: 100%;
+    height: 440px;
+    background: var(--canvas-bg);
+    overflow: hidden;
+  }
+  .canvas-stage.grab { cursor: grab; }
+  .canvas-stage.grab:active { cursor: grabbing; }
+  .canvas-stage.crosshair { cursor: crosshair; }
+  .canvas-stage canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .canvas-tooltip {
+    position: absolute;
+    pointer-events: none;
+    display: none;
+    z-index: 20;
+    background: rgba(8, 13, 26, 0.94);
+    color: #e6eefb;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.5;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+    max-width: 280px;
+    backdrop-filter: blur(8px);
+  }
+  [data-theme="light"] .canvas-tooltip {
+    background: rgba(255, 255, 255, 0.96);
+    color: #0f172a;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+  }
+  .panel-status-strip {
+    padding: 7px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--card-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  /* Section Bar */
+  .section-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .section-bar h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+  .section-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* 2x2 Analytics Charts */
+  .charts-2d-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 1080px) { .charts-2d-grid { grid-template-columns: 1fr; } }
+
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .chart-card-head {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .chart-card-title {
+    font-size: 12.8px;
+    font-weight: 750;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .chart-readout {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .chart-2d-stage {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    background: var(--canvas-bg);
+  }
+  .chart-2d-stage canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Bottom Grid: Table + Formula / Regulatory Guide */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 1120px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+  .table-wrap {
+    overflow: auto;
+    max-height: 360px;
+  }
+  table.sat-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 11.2px;
+    font-variant-numeric: tabular-nums;
+  }
+  table.sat-table th, table.sat-table td {
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+    white-space: nowrap;
+  }
+  table.sat-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--card-2);
+    color: var(--text-dim);
+    font-weight: 700;
+    font-size: 10.6px;
+  }
+  table.sat-table th:first-child, table.sat-table td:first-child { text-align: left; }
+  table.sat-table tbody tr { cursor: pointer; transition: background 0.12s; }
+  table.sat-table tbody tr:hover { background: var(--cyan-soft); }
+  table.sat-table tbody tr.row-serving { background: rgba(52, 211, 153, 0.11); }
+  table.sat-table tbody tr.row-inline { background: rgba(251, 113, 133, 0.13); }
+  table.sat-table tbody tr.row-selected { outline: 1px solid var(--gold); }
+
+  .status-pill {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .st-serv { background: var(--emerald-soft); color: var(--emerald); }
+  .st-excl { background: var(--rose-soft); color: var(--rose); }
+  .st-inln { background: rgba(251,113,133,0.28); color: var(--rose); border: 1px solid var(--rose); }
+  .st-boff { background: var(--amber-soft); color: var(--amber); }
+  .st-bg   { background: var(--card-2); color: var(--text-dim); }
+
+  .formula-body {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .eq-block {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-family: var(--mono);
+    font-size: 11.4px;
+    color: var(--text);
+    line-height: 1.65;
+    overflow-x: auto;
+  }
+  .eq-block .eq-title {
+    font-family: var(--sans);
+    font-size: 11.2px;
+    font-weight: 750;
+    color: var(--gold);
+    margin-bottom: 3px;
+  }
+  .insight-box {
+    background: var(--cyan-soft);
+    border: 1px solid var(--cyan);
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 12.2px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .insight-box strong { color: var(--cyan); }
+  .insight-box.fail-box {
+    background: var(--rose-soft);
+    border-color: var(--rose);
+  }
+  .insight-box.fail-box strong { color: var(--rose); }
+  .insight-box.pass-box {
+    background: var(--emerald-soft);
+    border-color: var(--emerald);
+  }
+  .insight-box.pass-box strong { color: var(--emerald); }
+
+  .page-footer {
+    padding: 12px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="18" r="7.5" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.4"/>
+          <ellipse cx="14" cy="14" rx="12.5" ry="4.5" stroke="#facc15" stroke-width="1.9"/>
+          <path d="M5 9.5 C9.5 4.2, 18.5 4.2, 23 9.5" stroke="#34d399" stroke-width="1.7" stroke-dasharray="2.5 2"/>
+          <line x1="14" y1="15.5" x2="14" y2="9.5" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="2 1.5"/>
+          <line x1="14" y1="15.5" x2="20" y2="7.2" stroke="#34d399" stroke-width="1.8"/>
+          <circle cx="14" cy="9.5" r="2.2" fill="#facc15"/>
+          <circle cx="20" cy="7.2" r="2.2" fill="#34d399"/>
+          <circle cx="14" cy="15.5" r="1.9" fill="#38bdf8"/>
+        </svg>
+      </div>
+      <div>
+        <h1>NGSO–GSO 다중 궤도 간섭 공존 · Clarke Belt Inline 회피 &amp; EPFD 시뮬레이터</h1>
+        <p>적도 정지궤도(Clarke Belt) 통과 시 Inline 간섭 기하학, 회피 구역(Exclusion Zone)·위성 전환·점진적 피치·적응형 널링과 ITU-R RR Article 22 EPFD CCDF 마스크 검증</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="btn" href="./index.html" title="시뮬레이터 목록으로 돌아가기">← 목록</a>
+      <button class="btn" id="btnExportCsv" type="button" title="시계열 EPFD·I/N·분리각 및 CCDF CSV 내보내기">⬇ CSV 저장</button>
+      <button class="btn" id="btnExportPng" type="button" title="현재 EPFD CCDF 차트 PNG 저장">📷 CCDF PNG</button>
+      <button class="btn" id="btnReset" type="button" title="기본 프리셋으로 초기화">↺ 초기화</button>
+      <button class="btn primary" id="btnTheme" type="button" title="다크/라이트 테마 전환">☀ 라이트 모드</button>
+    </div>
+  </header>
+
+  <!-- CONTROLS CARD -->
+  <section class="controls-card" aria-label="NGSO 위성군, 피해 GSO 지구국, 회피 전략 및 시뮬레이션 제어">
+
+    <!-- Row 1: Scenario Presets -->
+    <div class="presets-strip" id="scenarioPresets">
+      <span class="strip-label">공존 시나리오:</span>
+      <button class="preset-chip emerald-active active" data-preset="starlinkPass" type="button">Starlink형 LEO · 서울 Ku 1.2m (회피 PASS)</button>
+      <button class="preset-chip rose-active" data-preset="inlineFail" type="button">회피 없음 · Inline 폭발 (ITU FAIL)</button>
+      <button class="preset-chip gold-active" data-preset="onewebPitch" type="button">OneWeb형 극궤도 · 점진적 피치 (1,200 km)</button>
+      <button class="preset-chip amber-active" data-preset="o3bMeo" type="button">O3b형 적도 MEO · 괌 (8,062 km 시차)</button>
+      <button class="preset-chip" data-preset="kaGateway" type="button">Ka-Band 3.0m 게이트웨이 (19.7 GHz)</button>
+      <button class="preset-chip" data-preset="dthSmall" type="button">소형 DTH 0.6m 안테나 (넓은 빔폭)</button>
+      <button class="preset-chip" data-preset="highLatLondon" type="button">고위도 런던 (51.5°N · 저앙각 GSO 아크)</button>
+    </div>
+
+    <!-- Row 2: 4 Parameter Boxes -->
+    <div class="param-sections">
+
+      <!-- Box 1: NGSO Constellation -->
+      <div class="param-box">
+        <div class="param-box-head">
+          <span class="param-box-title"><span class="dot-badge" style="background:var(--cyan)"></span>NGSO 위성군 (Walker)</span>
+          <div class="preset-row">
+            <button class="preset-chip active" id="btnWalkerDelta" type="button">Δ 360°</button>
+            <button class="preset-chip" id="btnWalkerStar" type="button">★ 180°</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="inpAltR">NGSO 고도 (h)</label>
+            <div class="control-value-box"><input type="number" id="inpAltN" min="350" max="10000" step="10" value="550" /><span>km</span></div>
+          </div>
+          <input type="range" id="inpAltR" min="350" max="10000" step="10" value="550" />
+        </div>
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="inpIncR">궤도 경사각 (i)</label>
+            <div class="control-value-box"><input type="number" id="inpIncN" min="0" max="98" step="0.5" value="53" /><span>°</span></div>
+          </div>
+          <input type="range" id="inpIncR" class="violet-range" min="0" max="98" step="0.5" value="53" />
+        </div>
+        <div class="two-col-mini">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="inpPlanesR">궤도면 (P)</label>
+              <div class="control-value-box"><input type="number" id="inpPlanesN" min="1" max="36" step="1" value="24" style="width:40px;" /><span>면</span></div>
+            </div>
+            <input type="range" id="inpPlanesR" min="1" max="36" step="1" value="24" />
+          </div>
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="inpSatsR">면당 위성 (S)</label>
+              <div class="control-value-box"><input type="number" id="inpSatsN" min="4" max="30" step="1" value="22" style="width:40px;" /><span>기</span></div>
+            </div>
+            <input type="range" id="inpSatsR" min="4" max="30" step="1" value="22" />
+          </div>
+        </div>
+        <div class="two-col-mini">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="inpMinElR">최소 앙각</label>
+              <div class="control-value-box"><input type="number" id="inpMinElN" min="10" max="50" step="1" value="25" style="width:40px;" /><span>°</span></div>
+            </div>
+            <input type="range" id="inpMinElR" min="10" max="50" step="1" value="25" />
+          </div>
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="inpEirpR">EIRP 밀도</label>
+              <div class="control-value-box"><input type="number" id="inpEirpN" min="-20" max="15" step="0.5" value="-4.5" style="width:52px;" /><span>dBW</span></div>
+            </div>
+            <input type="range" id="inpEirpR" class="amber-range" min="-20" max="15" step="0.5" value="-4.5" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Box 2: Victim GSO Earth Station & Clarke Belt -->
+      <div class="param-box">
+        <div class="param-box-head">
+          <span class="param-box-title"><span class="dot-badge" style="background:var(--gold)"></span>피해 GSO 지구국 · Clarke Belt</span>
+          <select class="chart-select" id="selSitePreset" aria-label="지상국 위치 프리셋">
+            <option value="seoul" selected>서울 (37.5°N)</option>
+            <option value="guam">괌 O3b 게이트웨이 (13.5°N)</option>
+            <option value="singapore">싱가포르 (1.3°N)</option>
+            <option value="equator">적도 (0.0°N)</option>
+            <option value="london">런던 (51.5°N)</option>
+            <option value="nyc">뉴욕 (40.7°N)</option>
+            <option value="sydney">시드니 (33.9°S)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="inpLatR">지구국 위도 (φ_GS)</label>
+            <div class="control-value-box"><input type="number" id="inpLatN" min="-65" max="65" step="0.5" value="37.5" /><span>°</span></div>
+          </div>
+          <input type="range" id="inpLatR" class="gold-range" min="-65" max="65" step="0.5" value="37.5" />
+        </div>
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="inpGsoOffR">피해 GSO 경도 오프셋 (Δλ)</label>
+            <div class="control-value-box"><input type="number" id="inpGsoOffN" min="-55" max="55" step="1" value="0" /><span>°</span></div>
+          </div>
+          <input type="range" id="inpGsoOffR" class="gold-range" min="-55" max="55" step="1" value="0" />
+        </div>
+        <div class="two-col-mini">
+          <div class="control-group">
+            <label class="control-label" for="selBand">주파수 대역 (ITU Art.22)</label>
+            <select class="chart-select" id="selBand">
+              <option value="ku117" selected>Ku 11.7 GHz (40 kHz)</option>
+              <option value="ka182">Ka 18.2 GHz (40 kHz)</option>
+              <option value="ka197">Ka 19.7 GHz (40 kHz)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="selDish">피해 GSO 접시 직경 (D_r)</label>
+            <select class="chart-select" id="selDish">
+              <option value="0.6">0.6 m (소형 DTH)</option>
+              <option value="1.2" selected>1.2 m (표준 VSAT)</option>
+              <option value="2.4">2.4 m (중형 지구국)</option>
+              <option value="3.0">3.0 m (게이트웨이)</option>
+              <option value="5.0">5.0 m (대형 허브)</option>
+              <option value="10.0">10.0 m (초대형)</option>
+            </select>
+          </div>
+        </div>
+        <div class="mono-readout" id="metaGsoLook" style="font-size:10.5px;color:var(--text-dim);white-space:normal;line-height:1.4;">—</div>
+      </div>
+
+      <!-- Box 3: Inline Avoidance & Coexistence Mitigation -->
+      <div class="param-box">
+        <div class="param-box-head">
+          <span class="param-box-title"><span class="dot-badge" style="background:var(--emerald)"></span>Inline 회피 &amp; 공존 전략</span>
+          <span class="param-box-badge" id="badgeMitTag">Diversity</span>
+        </div>
+        <div class="control-group">
+          <label class="control-label" for="selStrategy">회피·공존 메커니즘</label>
+          <select class="chart-select" id="selStrategy">
+            <option value="none">회피 없음 (No Mitigation · 최고앙각 고정)</option>
+            <option value="exclusion" selected>GSO 아크 회피 구역 + 위성 전환 (Diversity)</option>
+            <option value="pitch">점진적 빔 피치 &amp; 전력 백오프 (Progressive Pitch)</option>
+            <option value="nulling">회피 구역 + 적응형 널 스티어링 (Adaptive Null)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="inpExclR">GSO 아크 회피각 (α_ex)</label>
+            <div class="control-value-box"><input type="number" id="inpExclN" min="0" max="30" step="0.5" value="15" /><span>°</span></div>
+          </div>
+          <input type="range" id="inpExclR" class="emerald-range" min="0" max="30" step="0.5" value="15" />
+        </div>
+        <div class="two-col-mini">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="inpNullDbR">백오프/널 깊이</label>
+              <div class="control-value-box"><input type="number" id="inpNullDbN" min="0" max="25" step="1" value="12" style="width:40px;" /><span>dB</span></div>
+            </div>
+            <input type="range" id="inpNullDbR" class="rose-range" min="0" max="25" step="1" value="12" />
+          </div>
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="inpNcoR">동시활성 빔 N_co</label>
+              <div class="control-value-box"><input type="number" id="inpNcoN" min="1" max="4" step="1" value="1" style="width:36px;" /><span>개</span></div>
+            </div>
+            <input type="range" id="inpNcoR" min="1" max="4" step="1" value="1" />
+          </div>
+        </div>
+        <div class="preset-row" style="justify-content:space-between;">
+          <label class="toggle-check"><input type="checkbox" id="chkArcMode" checked /><span>전체 GSO 아크 회피</span></label>
+          <label class="toggle-check"><input type="checkbox" id="chkCompareAll" checked /><span>4전략 CCDF 비교</span></label>
+        </div>
+      </div>
+
+      <!-- Box 4: Simulation Window & Quick Navigation -->
+      <div class="param-box">
+        <div class="param-box-head">
+          <span class="param-box-title"><span class="dot-badge" style="background:var(--rose)"></span>통계 윈도우 &amp; 이벤트 제어</span>
+          <span class="param-box-badge" id="badgeSamples">900 pts</span>
+        </div>
+        <div class="two-col-mini">
+          <div class="control-group">
+            <label class="control-label" for="selWindow">관측 시간창 (T_sim)</label>
+            <select class="chart-select" id="selWindow">
+              <option value="60">60 분</option>
+              <option value="120" selected>120 분 (권장)</option>
+              <option value="240">240 분 (장기)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="selStep">샘플 간격 (Δt)</label>
+            <select class="chart-select" id="selStep">
+              <option value="4">4 초 (초정밀)</option>
+              <option value="8" selected>8 초 (표준)</option>
+              <option value="15">15 초 (고속)</option>
+            </select>
+          </div>
+        </div>
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="inpTsysR">피해 GSO 잡음온도 (T_sys)</label>
+            <div class="control-value-box"><input type="number" id="inpTsysN" min="60" max="400" step="10" value="150" /><span>K</span></div>
+          </div>
+          <input type="range" id="inpTsysR" min="60" max="400" step="10" value="150" />
+        </div>
+        <div class="preset-row" style="margin-top:auto;">
+          <button class="btn sm rose" id="btnJumpWorst" type="button" style="flex:1;justify-content:center;">⚡ 최악 Inline 시각 점프</button>
+          <button class="btn sm emerald" id="btnJumpSwitch" type="button" style="flex:1;justify-content:center;">⇄ 위성 전환 시각 점프</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Timeline Scrubber Bar -->
+    <div class="timeline-strip">
+      <button class="btn sm primary" id="btnPlay" type="button">▶ 실시간 재생</button>
+      <select class="chart-select" id="selSpeed" aria-label="재생 속도">
+        <option value="1">1× 실시간</option>
+        <option value="10">10× 가속</option>
+        <option value="30" selected>30× 가속</option>
+        <option value="90">90× 고속</option>
+      </select>
+      <div class="timeline-slider-wrap">
+        <span class="mono-readout">시각 t:</span>
+        <input type="range" id="inpTimeR" min="0" max="7200" step="8" value="0" />
+      </div>
+      <span class="mono-readout" id="readoutTimeMain">t = 00:00 / 120:00 · 가시 NGSO: —기</span>
+    </div>
+
+  </section>
+
+  <!-- KPI STRIP -->
+  <section class="kpi-grid" aria-label="핵심 EPFD·간섭 공존 지표">
+    <div class="kpi-card" id="kpiCardCompliance" style="--kpi-accent: var(--emerald);">
+      <div class="kpi-label"><span>ITU RR Art. 22 판정</span><span id="kpiMaskBand">Table 22-1A</span></div>
+      <div class="kpi-value" id="kpiVerdict">—</div>
+      <div class="kpi-sub" id="kpiVerdictSub">마스크 최소 마진: — dB</div>
+    </div>
+    <div class="kpi-card" style="--kpi-accent: var(--rose);">
+      <div class="kpi-label"><span>실시간 합성 EPFD↓(t)</span><span>dBW/m²/40kHz</span></div>
+      <div class="kpi-value" id="kpiEpfdNow">—</div>
+      <div class="kpi-sub" id="kpiEpfdSub">피크(100%): — · 중앙값: —</div>
+    </div>
+    <div class="kpi-card" style="--kpi-accent: var(--gold);">
+      <div class="kpi-label"><span>활성 NGSO–GSO 분리각</span><span>α_GSO / α_arc</span></div>
+      <div class="kpi-value" id="kpiSepAngle">—</div>
+      <div class="kpi-sub" id="kpiSepSub">최근접 위성: — · 회피각 α_ex: —</div>
+    </div>
+    <div class="kpi-card" style="--kpi-accent: var(--amber);">
+      <div class="kpi-label"><span>피해 GSO I/N &amp; 열화</span><span>기준 −12.2 dB</span></div>
+      <div class="kpi-value" id="kpiInRatio">—</div>
+      <div class="kpi-sub" id="kpiInSub">Δ(C/N): — dB · 피크 I/N: —</div>
+    </div>
+    <div class="kpi-card" style="--kpi-accent: var(--cyan);">
+      <div class="kpi-label"><span>NGSO 가용률 &amp; 전환</span><span>Switchover</span></div>
+      <div class="kpi-value" id="kpiAvail">—</div>
+      <div class="kpi-sub" id="kpiAvailSub">GSO 회피 전환: —회 · 차단: —%</div>
+    </div>
+    <div class="kpi-card" style="--kpi-accent: var(--violet);">
+      <div class="kpi-label"><span>상향링크 EPFD↑ 피크</span><span>한계 −160 dB</span></div>
+      <div class="kpi-value" id="kpiEpfdUp">—</div>
+      <div class="kpi-sub" id="kpiEpfdUpSub">현재: — · 마진: — dB</div>
+    </div>
+  </section>
+
+  <!-- MAIN VISUALIZATION ROW (3D GLOBE + 2D SKY DOME / LATITUDE HEATMAP) -->
+  <section class="main-viz-grid" aria-label="3D Clarke Belt 지구 공존 뷰 및 2D 하늘도">
+
+    <!-- Left Panel: 3D Earth + Clarke Belt + NGSO Shell -->
+    <div class="viz-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="dot-badge" style="background:var(--gold)"></span>
+          3D 지구 · Clarke Belt(GSO 아크) &amp; NGSO Inline 회피 뷰
+        </div>
+        <div class="metric-pills" id="scale3dPills">
+          <button class="metric-pill active" data-scale="compact" type="button">압축 뷰 (LEO+GSO 한눈에)</button>
+          <button class="metric-pill" data-scale="true" type="button">실축 비율 (1:1 거리비)</button>
+        </div>
+      </div>
+      <div class="panel-toolbar">
+        <div class="preset-row">
+          <label class="toggle-check"><input type="checkbox" id="chk3dOrbits" checked /><span>NGSO 궤도면</span></label>
+          <label class="toggle-check"><input type="checkbox" id="chk3dCone" checked /><span>회피 원뿔(α_ex)</span></label>
+          <label class="toggle-check"><input type="checkbox" id="chk3dRays" checked /><span>간섭·서비스 빔</span></label>
+          <button class="btn sm" id="btnFocusGs" type="button">◎ 지구국 정면</button>
+          <button class="btn sm" id="btnReset3d" type="button">↺ 시점 초기화</button>
+        </div>
+        <span style="font-family:var(--mono);font-size:10.6px;color:var(--text-dim);">드래그 회전 · 휠 줌 · 위성 클릭 검사</span>
+      </div>
+      <div class="canvas-stage grab" id="stage3d">
+        <canvas id="cv3d"></canvas>
+        <div class="canvas-tooltip" id="tip3d"></div>
+      </div>
+      <div class="panel-status-strip">
+        <span id="status3dLeft">—</span>
+        <span id="status3dRight">금색=Clarke Belt(GSO) · 에메랄드=활성 NGSO · 적색=회피구역 진입/Inline</span>
+      </div>
+    </div>
+
+    <!-- Right Panel: 2D Topocentric Sky Dome OR Latitude x Exclusion Tradeoff Heatmap -->
+    <div class="viz-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="dot-badge" style="background:var(--cyan)"></span>
+          <span id="panel2dTitle">2D 지상국 하늘도 (Az/El) · GSO 아크 회피 띠</span>
+        </div>
+        <div class="metric-pills" id="view2dTabs">
+          <button class="metric-pill active" data-v2d="skydome" type="button">하늘도 (Az/El)</button>
+          <button class="metric-pill" data-v2d="latmap" type="button">위도×회피각 맵</button>
+        </div>
+      </div>
+      <div class="panel-toolbar">
+        <div class="preset-row" id="toolbarSky">
+          <label class="toggle-check"><input type="checkbox" id="chkSkyBand" checked /><span>±α_ex 회피 띠</span></label>
+          <label class="toggle-check"><input type="checkbox" id="chkSkyContours" checked /><span>GSO 안테나 등고선</span></label>
+          <label class="toggle-check"><input type="checkbox" id="chkSkyTrails" checked /><span>NGSO 궤적</span></label>
+        </div>
+        <div class="preset-row" id="toolbarLat" style="display:none;">
+          <div class="metric-pills" id="latMetricPills">
+            <button class="metric-pill active" data-latm="margin" type="button">EPFD 마스크 마진 (dB)</button>
+            <button class="metric-pill" data-latm="avail" type="button">NGSO 가용률 (%)</button>
+          </div>
+        </div>
+        <span style="font-family:var(--mono);font-size:10.6px;color:var(--text-dim);" id="hint2dRight">천정(90°)=중앙 · 지평(0°)=외곽 · 호버 검사</span>
+      </div>
+      <div class="canvas-stage crosshair" id="stage2d">
+        <canvas id="cv2d"></canvas>
+        <div class="canvas-tooltip" id="tip2d"></div>
+      </div>
+      <div class="panel-status-strip">
+        <span id="status2dLeft">—</span>
+        <span id="status2dRight">—</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- SECTION 2 BAR -->
+  <div class="section-bar">
+    <div>
+      <h2>ITU-R RR Article 22 EPFD 통계(CCDF) · 시계열 · S.1428 안테나 패턴 &amp; 트레이드오프 심층 분석</h2>
+      <div class="section-meta">시계열 차트(우상단)를 클릭하면 해당 시각의 3D 지구·하늘도·간섭원 테이블로 즉시 이동합니다.</div>
+    </div>
+    <div class="preset-row">
+      <div class="metric-pills" id="ccdfScalePills">
+        <button class="metric-pill active" data-ccdf="ccdf" type="button">CCDF (% 시간 초과 · ITU 표준)</button>
+        <button class="metric-pill" data-ccdf="cdf" type="button">CDF (% 시간 이하)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2x2 DEEP-DIVE CHARTS -->
+  <section class="charts-2d-grid">
+
+    <!-- Chart 1: EPFD CCDF vs ITU-R RR Art. 22 Mask -->
+    <div class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title">
+          <span class="dot-badge" style="background:var(--rose)"></span>
+          EPFD↓ CCDF vs ITU-R RR Article 22 규제 마스크 (4전략 비교)
+        </div>
+        <div class="chart-readout" id="readoutCcdf">—</div>
+      </div>
+      <div class="chart-2d-stage"><canvas id="cvCcdf"></canvas></div>
+    </div>
+
+    <!-- Chart 2: Time-Series EPFD(t), I/N(t) & Separation Angle alpha(t) -->
+    <div class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title">
+          <span class="dot-badge" style="background:var(--amber)"></span>
+          시계열 EPFD↓(t) &amp; GSO 분리각 α(t) (클릭하여 시각 이동)
+        </div>
+        <div class="chart-readout" id="readoutSeries">—</div>
+      </div>
+      <div class="chart-2d-stage" style="cursor:pointer;"><canvas id="cvSeries"></canvas></div>
+    </div>
+
+    <!-- Chart 3: ITU-R S.1428-1 GSO Antenna Pattern + Live Visible NGSO Dots -->
+    <div class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title">
+          <span class="dot-badge" style="background:var(--gold)"></span>
+          ITU-R S.1428-1 피해 GSO 안테나 패턴 &amp; 실시간 가시 NGSO 이입각
+        </div>
+        <div class="chart-readout" id="readoutAnt">—</div>
+      </div>
+      <div class="chart-2d-stage"><canvas id="cvAnt"></canvas></div>
+    </div>
+
+    <!-- Chart 4: Exclusion Angle Sweep Tradeoff (Margin vs NGSO Availability) / Uplink EPFD -->
+    <div class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title">
+          <span class="dot-badge" style="background:var(--emerald)"></span>
+          <span id="chart4Title">회피각(α_ex) 스윕: EPFD 마진 vs NGSO 가용률 트레이드오프</span>
+        </div>
+        <div class="metric-pills" id="chart4Tabs">
+          <button class="metric-pill active" data-c4="sweep" type="button">α_ex 스윕</button>
+          <button class="metric-pill" data-c4="uplink" type="button">상향 EPFD↑</button>
+        </div>
+      </div>
+      <div class="chart-2d-stage"><canvas id="cvTrade"></canvas></div>
+    </div>
+
+  </section>
+
+  <!-- BOTTOM GRID: LIVE VISIBLE SATELLITE TABLE + FORMULAS & DIAGNOSTIC -->
+  <section class="bottom-grid">
+
+    <!-- Visible NGSO Interference Breakdown Table -->
+    <div class="viz-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="dot-badge" style="background:var(--cyan)"></span>
+          현재 시각 가시 NGSO 위성 간섭 기여도 명세 (행 클릭 시 3D/하늘도 하이라이트)
+        </div>
+        <span style="font-family:var(--mono);font-size:11px;color:var(--text-dim);" id="tableSummary">—</span>
+      </div>
+      <div class="table-wrap">
+        <table class="sat-table">
+          <thead>
+            <tr>
+              <th>위성 ID (면/번)</th>
+              <th>상태</th>
+              <th>앙각 El</th>
+              <th>α_GSO</th>
+              <th>α_arc</th>
+              <th>거리 d</th>
+              <th>G_r/G_max</th>
+              <th>EPFD_i</th>
+              <th>기여율</th>
+              <th>I/N_i</th>
+            </tr>
+          </thead>
+          <tbody id="satTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Regulatory Formulas & Real-Time Engineering Diagnosis -->
+    <div class="viz-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="dot-badge" style="background:var(--gold)"></span>
+          ITU-R RR Article 22 수식 &amp; 실시간 공존 진단
+        </div>
+        <span style="font-family:var(--mono);font-size:10.8px;color:var(--text-dim);">S.1503 · S.1428-1 · S.1528</span>
+      </div>
+      <div class="formula-body">
+        <div class="insight-box" id="diagBox">계산 중...</div>
+
+        <div class="eq-block">
+          <div class="eq-title">① 등가 전력속밀도 (EPFD↓, ITU RR No. 22.5C)</div>
+          EPFD↓ = 10·log₁₀ [ Σᵢ 10^(Pᵢ/10) · (G_t(θᵢ) / 4πdᵢ²) · (G_r(φᵢ) / G_r,max) ]<br/>
+          • 단위: dB(W / (m² · 40 kHz)) &nbsp;·&nbsp; φᵢ = α_GSO,i (피해 GSO 접시 이축각)<br/>
+          • Inline (φᵢ → 0°): G_r/G_r,max = 0 dB → GSO 주엽 정면 타격 (+25~35 dB 급등)
+        </div>
+
+        <div class="eq-block" style="border-left-color:var(--cyan);">
+          <div class="eq-title">② 피해 GSO 수신기 I/N &amp; 링크 열화</div>
+          I₀ = EPFD↓ + 10·log₁₀(λ² / 4π) + G_r,max − 10·log₁₀(B_ref)<br/>
+          I/N = I₀ − 10·log₁₀(k_B · T_sys) &nbsp;[장기 보호 기준: −12.2 dB (ΔT/T = 6%)]<br/>
+          Δ(C/N) = 10·log₁₀(1 + 10^((I/N)/10)) dB
+        </div>
+
+        <div class="eq-block" style="border-left-color:var(--emerald);">
+          <div class="eq-title">③ 대표적 NGSO–GSO 공존 회피 기법</div>
+          • <b>GSO 아크 회피+전환(Starlink/Kuiper)</b>: α_arc &lt; α_ex 위성 송신 차단 후 타 가시 위성 전환<br/>
+          • <b>점진적 빔 피치(OneWeb)</b>: 적도 근접 시 빔을 점진 틸트/전력 백오프해 부엽 급등 억제<br/>
+          • <b>적응형 널링</b>: 위상배열 가중치로 GSO 방향 영점(Null) 형성 → 좁은 α_ex에서도 적합
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="page-footer">
+    <span>물리 상수: R_E = 6,371.0 km · R_GSO = 42,164.17 km · μ = 398,600.4418 km³/s² · k_B = 1.380649×10⁻²³ J/K</span>
+    <span>ITU-R RR Article 22 (Tables 22-1A/B/C, 22-2) · Rec. ITU-R S.1428-1 / S.1503 / S.1528</span>
+  </footer>
+
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * 1. PHYSICAL CONSTANTS & ITU-R REGULATORY MASKS
+   * ========================================================================= */
+  const RE = 6371.0;                 // Earth radius (km)
+  const R_GSO = 42164.17;            // Geostationary orbit radius (km)
+  const MU = 398600.4418;            // Earth GM (km^3/s^2)
+  const C_LIGHT = 299792.458;        // Speed of light (km/s)
+  const OMEGA_E = 7.2921159e-5;      // Earth rotation rate (rad/s)
+  const K_BOLTZ_DB = -228.5991;      // 10*log10(k_B) dBW/(K*Hz)
+  const B_REF_HZ = 40000;            // 40 kHz ITU reference bandwidth
+  const B_REF_DB = 10 * Math.log10(B_REF_HZ); // 46.0206 dB-Hz
+  const DEG = Math.PI / 180;
+  const RAD = 180 / Math.PI;
+
+  const BANDS = {
+    ku117: { id: 'ku117', label: 'Ku 11.7 GHz', fGHz: 11.7, tableName: 'T.22-1A (Ku)', epfdUpLimit: -160.0 },
+    ka182: { id: 'ka182', label: 'Ka 18.2 GHz', fGHz: 18.2, tableName: 'T.22-1B (Ka)', epfdUpLimit: -162.0 },
+    ka197: { id: 'ka197', label: 'Ka 19.7 GHz', fGHz: 19.7, tableName: 'T.22-1C (Ka)', epfdUpLimit: -162.0 }
+  };
+
+  // Authentic ITU-R RR Article 22 EPFD_down validation masks:
+  // Each step: { pExc: % of time EPFD may be exceeded (100 - CDF%), limit: dB(W/(m^2 * 40 kHz)) }
+  // Ordered from largest pExc (100% -> baseline) down to 0% (100% ceiling)
+  function getItuEpfdMask(bandId, dishM) {
+    // Table 22-1A (10.7-12.75 GHz, 40 kHz ref BW)
+    if (bandId === 'ku117') {
+      if (dishM <= 0.7) {
+        return [
+          { pExc: 100.0,   limit: -175.4 },
+          { pExc: 10.0,    limit: -174.0 },
+          { pExc: 1.0,     limit: -170.8 },
+          { pExc: 0.27,    limit: -165.3 },
+          { pExc: 0.009,   limit: -160.4 },
+          { pExc: 0.0,     limit: -160.0 }
+        ];
+      }
+      if (dishM <= 1.5) {
+        return [
+          { pExc: 100.0,   limit: -175.4 },
+          { pExc: 10.0,    limit: -174.0 },
+          { pExc: 1.0,     limit: -169.0 },
+          { pExc: 0.1,     limit: -164.0 },
+          { pExc: 0.01,    limit: -161.0 },
+          { pExc: 0.0,     limit: -160.0 }
+        ];
+      }
+      if (dishM <= 3.5) {
+        return [
+          { pExc: 100.0,   limit: -175.4 },
+          { pExc: 10.0,    limit: -174.0 },
+          { pExc: 0.5,     limit: -167.5 },
+          { pExc: 0.05,    limit: -164.0 },
+          { pExc: 0.005,   limit: -161.0 },
+          { pExc: 0.0,     limit: -160.0 }
+        ];
+      }
+      // 5m - 10m large GSO earth stations
+      return [
+        { pExc: 100.0,   limit: -175.4 },
+        { pExc: 5.0,     limit: -173.0 },
+        { pExc: 0.1,     limit: -168.0 },
+        { pExc: 0.01,    limit: -162.0 },
+        { pExc: 0.0,     limit: -160.0 }
+      ];
+    }
+    // Ka-band 17.8-18.6 GHz / 19.7-20.2 GHz (Tables 22-1B / 22-1C normalized to 40 kHz ref BW)
+    const shift = bandId === 'ka197' ? -1.5 : 0.0;
+    if (dishM <= 1.5) {
+      return [
+        { pExc: 100.0,   limit: -175.4 + shift },
+        { pExc: 10.0,    limit: -174.0 + shift },
+        { pExc: 1.0,     limit: -169.0 + shift },
+        { pExc: 0.03,    limit: -164.0 + shift },
+        { pExc: 0.0,     limit: -160.0 + shift }
+      ];
+    }
+    return [
+      { pExc: 100.0,   limit: -175.4 + shift },
+      { pExc: 5.0,     limit: -172.0 + shift },
+      { pExc: 0.2,     limit: -167.0 + shift },
+      { pExc: 0.02,    limit: -163.0 + shift },
+      { pExc: 0.0,     limit: -160.0 + shift }
+    ];
+  }
+
+  // Evaluate mask limit at a given exceedance probability pExc in [0, 100]
+  // Linear interpolation in log10(pExc) between regulatory breakpoints, constant floor/ceiling at ends
+  function evalMaskAtPExc(mask, pExc) {
+    if (pExc <= 0) return mask[mask.length - 1].limit;
+    if (pExc >= mask[0].pExc) return mask[0].limit;
+    for (let i = 0; i < mask.length - 1; i++) {
+      const a = mask[i], b = mask[i + 1];
+      if (pExc <= a.pExc && pExc >= b.pExc) {
+        if (b.pExc <= 0) return b.limit;
+        const la = Math.log10(a.pExc), lb = Math.log10(b.pExc), lp = Math.log10(pExc);
+        const u = (lp - la) / (lb - la);
+        return a.limit + u * (b.limit - a.limit);
+      }
+    }
+    return mask[mask.length - 1].limit;
+  }
+
+  const SITE_PRESETS = {
+    seoul:     { name: '서울',     lat: 37.5,  lon: 127.0 },
+    guam:      { name: '괌(O3b)',  lat: 13.5,  lon: 144.8 },
+    singapore: { name: '싱가포르', lat: 1.3,   lon: 103.8 },
+    equator:   { name: '적도',     lat: 0.0,   lon: 100.0 },
+    london:    { name: '런던',     lat: 51.5,  lon: -0.1  },
+    nyc:       { name: '뉴욕',     lat: 40.7,  lon: -74.0 },
+    sydney:    { name: '시드니',   lat: -33.9, lon: 151.2 }
+  };
+
+  // Coarse world continent outlines [lon, lat] for 3D globe context
+  const CONTINENTS = [
+    // Eurasia
+    [[-9,38],[-8,44],[2,49],[8,54],[14,55],[24,60],[38,66],[60,70],[95,73],[135,70],[168,65],[162,56],[142,54],[136,44],[129,35],[126,37],[122,39],[121,31],[114,22],[108,16],[104,10],[101,14],[96,17],[88,22],[80,10],[72,21],[62,25],[56,26],[48,30],[36,36],[26,38],[18,40],[12,44],[4,43],[-5,36],[-9,38]],
+    // Africa
+    [[-17,15],[-12,28],[-5,35],[10,37],[25,32],[33,31],[42,12],[51,12],[40,-5],[35,-24],[20,-35],[14,-22],[9,-4],[2,6],[-8,5],[-17,15]],
+    // North America
+    [[-166,65],[-140,70],[-110,69],[-82,64],[-60,52],[-66,44],[-76,35],[-81,25],[-97,26],[-90,16],[-79,9],[-85,11],[-105,20],[-118,33],[-125,49],[-140,60],[-166,65]],
+    // South America
+    [[-79,9],[-62,10],[-50,0],[-35,-6],[-40,-22],[-54,-35],[-68,-54],[-75,-46],[-71,-18],[-81,-5],[-79,9]],
+    // Australia
+    [[114,-22],[130,-12],[142,-11],[153,-28],[147,-38],[135,-34],[115,-34],[114,-22]],
+    // Japan / Korea accent
+    [[130,32],[136,34],[141,38],[144,44],[140,41],[135,36],[130,32]]
+  ];
+
+  const SCENARIO_PRESETS = {
+    starlinkPass: {
+      walkerType: 'delta', alt: 550, inc: 53.0, planes: 24, sats: 22, minEl: 25, eirp: -4.5,
+      site: 'seoul', lat: 37.5, lon: 127.0, gsoOff: 0, band: 'ku117', dish: 1.2,
+      strategy: 'exclusion', excl: 15.0, nullDb: 12, nCo: 1, arcMode: true, tSys: 150, winMin: 120, dt: 8
+    },
+    inlineFail: {
+      walkerType: 'delta', alt: 550, inc: 53.0, planes: 24, sats: 22, minEl: 25, eirp: -4.5,
+      site: 'seoul', lat: 37.5, lon: 127.0, gsoOff: 0, band: 'ku117', dish: 1.2,
+      strategy: 'none', excl: 15.0, nullDb: 12, nCo: 1, arcMode: true, tSys: 150, winMin: 120, dt: 8
+    },
+    onewebPitch: {
+      walkerType: 'star', alt: 1200, inc: 87.9, planes: 18, sats: 20, minEl: 25, eirp: 0.0,
+      site: 'seoul', lat: 37.5, lon: 127.0, gsoOff: 0, band: 'ku117', dish: 1.2,
+      strategy: 'pitch', excl: 14.0, nullDb: 16, nCo: 1, arcMode: true, tSys: 150, winMin: 120, dt: 8
+    },
+    o3bMeo: {
+      walkerType: 'delta', alt: 8062, inc: 0.5, planes: 1, sats: 20, minEl: 15, eirp: 9.5,
+      site: 'guam', lat: 13.5, lon: 144.8, gsoOff: 0, band: 'ka182', dish: 2.4,
+      strategy: 'exclusion', excl: 7.5, nullDb: 14, nCo: 1, arcMode: true, tSys: 180, winMin: 240, dt: 15
+    },
+    kaGateway: {
+      walkerType: 'delta', alt: 630, inc: 51.9, planes: 24, sats: 24, minEl: 25, eirp: -3.5,
+      site: 'seoul', lat: 37.5, lon: 127.0, gsoOff: 5, band: 'ka197', dish: 3.0,
+      strategy: 'exclusion', excl: 12.0, nullDb: 12, nCo: 1, arcMode: true, tSys: 210, winMin: 120, dt: 8
+    },
+    dthSmall: {
+      walkerType: 'delta', alt: 550, inc: 53.0, planes: 24, sats: 22, minEl: 25, eirp: -4.0,
+      site: 'seoul', lat: 37.5, lon: 127.0, gsoOff: 0, band: 'ku117', dish: 0.6,
+      strategy: 'exclusion', excl: 18.0, nullDb: 12, nCo: 1, arcMode: true, tSys: 140, winMin: 120, dt: 8
+    },
+    highLatLondon: {
+      walkerType: 'delta', alt: 550, inc: 53.0, planes: 24, sats: 22, minEl: 20, eirp: -4.5,
+      site: 'london', lat: 51.5, lon: -0.1, gsoOff: 0, band: 'ku117', dish: 1.2,
+      strategy: 'exclusion', excl: 12.0, nullDb: 12, nCo: 1, arcMode: true, tSys: 150, winMin: 120, dt: 8
+    }
+  };
+
+  /* =========================================================================
+   * 2. STATE & UI REFERENCES
+   * ========================================================================= */
+  const state = {
+    walkerType: 'delta',
+    alt: 550,
+    inc: 53.0,
+    planes: 24,
+    sats: 22,
+    minEl: 25,
+    eirp: -4.5,        // dBW / 40 kHz per NGSO beam
+    site: 'seoul',
+    lat: 37.5,
+    lon: 127.0,
+    gsoOff: 0,         // deg relative to GS lon
+    band: 'ku117',
+    dish: 1.2,
+    strategy: 'exclusion', // 'none' | 'exclusion' | 'pitch' | 'nulling'
+    excl: 15.0,        // deg
+    nullDb: 12.0,      // dB
+    nCo: 1,
+    arcMode: true,
+    compareAll: true,
+    tSys: 150,
+    winMin: 120,
+    dt: 8,
+    // Interactive state
+    timeSec: 0,
+    playing: false,
+    speed: 30,
+    scale3d: 'compact', // 'compact' | 'true'
+    show3dOrbits: true,
+    show3dCone: true,
+    show3dRays: true,
+    v2dMode: 'skydome', // 'skydome' | 'latmap'
+    latMetric: 'margin',
+    showSkyBand: true,
+    showSkyContours: true,
+    showSkyTrails: true,
+    ccdfMode: 'ccdf',   // 'ccdf' | 'cdf'
+    chart4Mode: 'sweep', // 'sweep' | 'uplink'
+    selectedSatId: -1,
+    hoveredSat3d: -1,
+    hoveredSat2d: -1,
+    // 3D camera
+    camYaw: -0.55,
+    camPitch: 0.42,
+    camZoom: 1.0,
+    theme: 'dark'
+  };
+
+  // Cached simulation structures
+  let constellation = [];      // Precomputed orbital basis per sat
+  let gsoArcPoints = [];       // Visible Clarke belt samples (ECEF + Az/El)
+  let victimGso = null;        // Victim GSO ECEF + Look angle
+  let gsFrame = null;          // GS ECEF + ENU basis
+  let simResult = null;        // Full time-series + CCDFs + compliance
+  let sweepData = null;        // Exclusion angle sweep results
+  let latMapCache = null;      // Latitude x Exclusion heatmap cache
+  let liveSnapshot = null;     // Snapshot at exact state.timeSec
+  let screenSats3d = [];       // Projected 3D sats for hit-testing
+  let screenSats2d = [];       // Projected 2D sky sats for hit-testing
+
+  /* =========================================================================
+   * 3. ITU-R ANTENNA PATTERNS (S.1428-1 GSO RX & S.1528 NGSO TX)
+   * ========================================================================= */
+  function gsoDishParams(dishM, fGHz) {
+    const lam = (C_LIGHT * 1e-6) / fGHz; // m (0.299792458 / fGHz)
+    const dOverL = dishM / lam;
+    const eta = 0.65;
+    const gMax = 10 * Math.log10(eta * Math.pow(Math.PI * dOverL, 2));
+    const bw3db = 70 / dOverL; // approx deg
+    let phiR, g1;
+    if (dOverL >= 100) {
+      phiR = 15.85 * Math.pow(dOverL, -0.6);
+      g1 = -1 + 15 * Math.log10(dOverL); // exact match to 29 - 25*log10(phiR)
+    } else {
+      phiR = 95 / dOverL;
+      g1 = 29 - 25 * Math.log10(phiR);
+    }
+    const phiM = (20 / dOverL) * Math.sqrt(Math.max(0.01, gMax - g1));
+    return { lam, dOverL, gMax, bw3db, phiM, phiR, g1 };
+  }
+
+  // Rec. ITU-R S.1428-1 reference GSO FSS earth station gain (dBi)
+  function ituS1428Gain(phiDeg, p) {
+    const phi = Math.max(0, Math.abs(phiDeg));
+    if (phi < p.phiM) {
+      return p.gMax - 2.5e-3 * Math.pow(p.dOverL * phi, 2);
+    }
+    if (phi < p.phiR) {
+      return p.g1;
+    }
+    if (p.dOverL >= 100) {
+      if (phi < 10.0) return 29 - 25 * Math.log10(phi);
+      if (phi < 34.1) return 34 - 30 * Math.log10(phi);
+      if (phi < 80.0) return -12.0;
+      if (phi < 120.0) return -7.0;
+      return -12.0;
+    } else {
+      if (phi < 33.1) return Math.max(-9.0, 29 - 25 * Math.log10(phi));
+      if (phi < 80.0) return -9.0;
+      if (phi < 120.0) return -4.0;
+      return -9.0;
+    }
+  }
+
+  // Rec. ITU-R S.1528 NGSO satellite spot-beam relative gain (dB relative to peak)
+  function ituS1528RelGain(thetaDeg, bw3db = 2.8) {
+    const t = Math.abs(thetaDeg);
+    const psiB = bw3db * 0.5; // half-beamwidth
+    const r = t / psiB;
+    if (r <= 1.0) return -3.0 * r * r;
+    if (r <= 2.58) return Math.max(-20.0, -3.0 * r * r);
+    if (r <= 6.32) return -20.0;
+    return Math.max(-30.0, -20.0 - 25 * Math.log10(r / 6.32));
+  }
+
+  // NGSO User Terminal phased-array relative off-axis gain (dB) for Uplink EPFD_up
+  function ngsoUtRelGain(phiDeg) {
+    const p = Math.abs(phiDeg);
+    if (p <= 2.5) return -0.48 * p * p; // ~3.5 deg beamwidth phased array
+    if (p <= 7.0) return Math.max(-18, -3.0 - 16 * Math.log10(p / 2.5));
+    if (p <= 35.0) return Math.max(-30, -14 - 22 * Math.log10(p / 7.0));
+    return -30.0;
+  }
+
+  /* =========================================================================
+   * 4. ORBITAL & CLARKE BELT GEOMETRY ENGINE
+   * ========================================================================= */
+  function buildGsFrame(latDeg, lonDeg) {
+    const lat = latDeg * DEG, lon = lonDeg * DEG;
+    const clat = Math.cos(lat), slat = Math.sin(lat);
+    const clon = Math.cos(lon), slon = Math.sin(lon);
+    const r = [RE * clat * clon, RE * clat * slon, RE * slat];
+    // Local ENU unit vectors in ECEF
+    const east  = [-slon, clon, 0];
+    const north = [-slat * clon, -slat * slon, clat];
+    const up    = [clat * clon, clat * slon, slat];
+    return { latDeg, lonDeg, r, east, north, up };
+  }
+
+  function ecefToTopocentric(pos, gs) {
+    const dx = pos[0] - gs.r[0];
+    const dy = pos[1] - gs.r[1];
+    const dz = pos[2] - gs.r[2];
+    const dist = Math.hypot(dx, dy, dz);
+    const inv = 1 / dist;
+    const ux = dx * inv, uy = dy * inv, uz = dz * inv;
+    const e = ux * gs.east[0]  + uy * gs.east[1]  + uz * gs.east[2];
+    const n = ux * gs.north[0] + uy * gs.north[1] + uz * gs.north[2];
+    const u = ux * gs.up[0]    + uy * gs.up[1]    + uz * gs.up[2];
+    const el = Math.asin(Math.max(-1, Math.min(1, u))) * RAD;
+    let az = Math.atan2(e, n) * RAD;
+    if (az < 0) az += 360;
+    return { dist, u: [ux, uy, uz], el, az, enu: [e, n, u] };
+  }
+
+  function buildGsoArc(gs, gsoOffDeg) {
+    const vLon = gs.lonDeg + gsoOffDeg;
+    const vRad = vLon * DEG;
+    const vPos = [R_GSO * Math.cos(vRad), R_GSO * Math.sin(vRad), 0];
+    const vTopo = ecefToTopocentric(vPos, gs);
+    const victim = { lonDeg: vLon, r: vPos, ...vTopo };
+
+    // Sample entire Clarke Belt every 1 deg in relative longitude [-85, +85]
+    const arc = [];
+    for (let dl = -85; dl <= 85; dl += 1) {
+      const lDeg = gs.lonDeg + dl;
+      const lr = lDeg * DEG;
+      const pos = [R_GSO * Math.cos(lr), R_GSO * Math.sin(lr), 0];
+      const topo = ecefToTopocentric(pos, gs);
+      if (topo.el >= 0) {
+        arc.push({ lonDeg: lDeg, dl, r: pos, ...topo });
+      }
+    }
+    return { victim, arc };
+  }
+
+  // Ultra-fast exact minimum topocentric angle (deg) from unit look vector u to visible GSO arc
+  function minAngleToGsoArc(uVec, gs, arc) {
+    if (!arc || arc.length === 0) return 90;
+    // Analytic initial guess: intersect ray r_GS + s*u with sphere radius R_GSO
+    const b = gs.r[0] * uVec[0] + gs.r[1] * uVec[1] + gs.r[2] * uVec[2];
+    const cq = RE * RE - R_GSO * R_GSO;
+    const s = -b + Math.sqrt(Math.max(0, b * b - cq));
+    const px = gs.r[0] + s * uVec[0];
+    const py = gs.r[1] + s * uVec[1];
+    const lam0 = Math.atan2(py, px);
+
+    // Check candidate longitudes around lam0 and arc endpoints
+    let maxDot = -1;
+    const testLon = (lr) => {
+      const gx = R_GSO * Math.cos(lr) - gs.r[0];
+      const gy = R_GSO * Math.sin(lr) - gs.r[1];
+      const gz = -gs.r[2];
+      // Check visible above horizon (dot with up >= 0)
+      const upDot = gx * gs.up[0] + gy * gs.up[1] + gz * gs.up[2];
+      if (upDot < 0) return;
+      const inv = 1 / Math.hypot(gx, gy, gz);
+      const d = (gx * uVec[0] + gy * uVec[1] + gz * uVec[2]) * inv;
+      if (d > maxDot) maxDot = d;
+    };
+
+    // 7-point fine stencil around lam0 (+/- 6 deg) + refine (+/- 1 deg)
+    let bestL = lam0;
+    for (let k = -6; k <= 6; k += 2) {
+      const lr = lam0 + k * DEG;
+      const gx = R_GSO * Math.cos(lr) - gs.r[0];
+      const gy = R_GSO * Math.sin(lr) - gs.r[1];
+      const gz = -gs.r[2];
+      if (gx * gs.up[0] + gy * gs.up[1] + gz * gs.up[2] < 0) continue;
+      const d = (gx * uVec[0] + gy * uVec[1] + gz * uVec[2]) / Math.hypot(gx, gy, gz);
+      if (d > maxDot) { maxDot = d; bestL = lr; }
+    }
+    for (let k = -4; k <= 4; k++) {
+      testLon(bestL + k * 0.4 * DEG);
+    }
+    // Also check arc horizon endpoints in case lam0 is below horizon
+    testLon(arc[0].lonDeg * DEG);
+    testLon(arc[arc.length - 1].lonDeg * DEG);
+    if (maxDot < -0.999) {
+      // Fallback scan coarse arc
+      for (let i = 0; i < arc.length; i += 4) {
+        const a = arc[i].u;
+        const d = a[0] * uVec[0] + a[1] * uVec[1] + a[2] * uVec[2];
+        if (d > maxDot) maxDot = d;
+      }
+    }
+    return Math.acos(Math.max(-1, Math.min(1, maxDot))) * RAD;
+  }
+
+  function buildConstellation(cfg) {
+    const a = RE + cfg.alt;
+    const n = Math.sqrt(MU / (a * a * a)); // mean motion rad/s
+    const inc = cfg.inc * DEG;
+    const ci = Math.cos(inc), si = Math.sin(inc);
+    const P = cfg.planes;
+    const S = cfg.sats;
+    const raanSpan = cfg.walkerType === 'star' ? Math.PI : 2 * Math.PI;
+    const F = P > 1 ? 1 : 0; // Walker phasing factor
+    const sats = [];
+    let id = 0;
+    for (let p = 0; p < P; p++) {
+      const raan = (p / P) * raanSpan;
+      const cO = Math.cos(raan), sO = Math.sin(raan);
+      // In-plane basis vectors P_vec (u=0) and Q_vec (u=90) in ECI
+      const px = cO,        py = sO,       pz = 0;
+      const qx = -sO * ci,  qy = cO * ci,  qz = si;
+      for (let s = 0; s < S; s++) {
+        const u0 = (2 * Math.PI * s) / S + (2 * Math.PI * F * p) / (P * S);
+        sats.push({ id: id++, plane: p, slot: s, a, n, u0, px, py, pz, qx, qy, qz });
+      }
+    }
+    return sats;
+  }
+
+  // Evaluate ECEF positions of all satellites at time t (seconds)
+  function satEcefAt(sat, t, cG, sG) {
+    const u = sat.u0 + sat.n * t;
+    const cu = Math.cos(u), su = Math.sin(u);
+    const xEci = sat.a * (sat.px * cu + sat.qx * su);
+    const yEci = sat.a * (sat.py * cu + sat.qy * su);
+    const zEci = sat.a * (sat.pz * cu + sat.qz * su);
+    // Rotate ECI -> ECEF by +thetaG around Z: x_ecef = cG*x + sG*y, y_ecef = -sG*x + cG*y
+    return [cG * xEci + sG * yEci, -sG * xEci + cG * yEci, zEci];
+  }
+
+  /* =========================================================================
+   * 5. INSTANTANEOUS EPFD & MITIGATION EVALUATOR
+   * ========================================================================= */
+  // Evaluate one epoch for a given strategy, returning detailed per-sat metrics & aggregate EPFD
+  function evaluateEpoch(t, cfg, sats, gs, gso, dishP, stratOverride, exclOverride, returnDetails) {
+    const strat = stratOverride !== undefined ? stratOverride : cfg.strategy;
+    const exclDeg = exclOverride !== undefined ? exclOverride : cfg.excl;
+    const nullDb = cfg.nullDb;
+    const nCo = cfg.nCo;
+    const arcMode = cfg.arcMode;
+
+    const thetaG = OMEGA_E * t;
+    const cG = Math.cos(thetaG), sG = Math.sin(thetaG);
+    const minElSin = Math.sin(cfg.minEl * DEG);
+    const vis = [];
+
+    // 1) Fast cull visible satellites above minEl
+    for (let i = 0; i < sats.length; i++) {
+      const sat = sats[i];
+      const pos = satEcefAt(sat, t, cG, sG);
+      const dx = pos[0] - gs.r[0], dy = pos[1] - gs.r[1], dz = pos[2] - gs.r[2];
+      const dist = Math.hypot(dx, dy, dz);
+      const inv = 1 / dist;
+      const ux = dx * inv, uy = dy * inv, uz = dz * inv;
+      const upDot = ux * gs.up[0] + uy * gs.up[1] + uz * gs.up[2];
+      if (upDot < minElSin) continue;
+
+      const el = Math.asin(Math.max(-1, Math.min(1, upDot))) * RAD;
+      const alphaGso = Math.acos(Math.max(-1, Math.min(1,
+        ux * gso.victim.u[0] + uy * gso.victim.u[1] + uz * gso.victim.u[2]
+      ))) * RAD;
+      const alphaArc = arcMode ? minAngleToGsoArc([ux, uy, uz], gs, gso.arc) : alphaGso;
+
+      let az = 0;
+      if (returnDetails) {
+        const e = ux * gs.east[0] + uy * gs.east[1] + uz * gs.east[2];
+        const n = ux * gs.north[0] + uy * gs.north[1] + uz * gs.north[2];
+        az = Math.atan2(e, n) * RAD;
+        if (az < 0) az += 360;
+      }
+
+      vis.push({
+        id: sat.id, plane: sat.plane, slot: sat.slot,
+        pos, dist, el, az, u: [ux, uy, uz],
+        alphaGso, alphaArc,
+        sepCheck: arcMode ? alphaArc : alphaGso,
+        status: 'bg',
+        epfdLin: 0, epfdDb: -300,
+        grRelDb: 0, txOffDb: 0, backoffDb: 0, inDb: -300
+      });
+    }
+
+    // Sort visible satellites by elevation descending (highest elevation first)
+    vis.sort((a, b) => b.el - a.el);
+
+    // 2) Apply satellite selection & mitigation strategy
+    const pitchOuter = Math.max(exclDeg + 10.0, exclDeg * 1.65);
+    const eligible = [];
+    const excluded = [];
+    for (let i = 0; i < vis.length; i++) {
+      const s = vis[i];
+      if (strat === 'none') {
+        eligible.push(s);
+      } else {
+        // exclusion, pitch, or nulling all avoid direct core < exclDeg
+        const hardCut = strat === 'pitch' ? Math.max(2.0, exclDeg * 0.55) : exclDeg;
+        if (s.sepCheck < hardCut) {
+          s.status = 'excluded';
+          excluded.push(s);
+        } else {
+          eligible.push(s);
+        }
+      }
+    }
+
+    // Pick up to nCo serving satellites (highest elevation among eligible)
+    const serving = eligible.slice(0, nCo);
+    const ngsoAvailable = serving.length > 0;
+    const primarySat = serving.length > 0 ? serving[0] : null;
+    for (let i = 0; i < serving.length; i++) {
+      serving[i].status = 'serving';
+    }
+
+    // 3) Compute aggregate Downlink EPFD_down (ITU RR No. 22.5C)
+    //    & Uplink EPFD_up (NGSO UT -> Victim GSO Sat)
+    let epfdDownLin = 0;
+    let minAlphaVis = 180;
+    let minAlphaArcVis = 180;
+    let worstInlineSat = null;
+
+    // NGSO satellite beamwidth scales gently with altitude
+    const ngsoBw3db = cfg.alt > 3000 ? 5.2 : (cfg.alt > 900 ? 3.5 : 2.8);
+
+    for (let i = 0; i < vis.length; i++) {
+      const s = vis[i];
+      if (s.alphaGso < minAlphaVis) { minAlphaVis = s.alphaGso; worstInlineSat = s; }
+      if (s.alphaArc < minAlphaArcVis) minAlphaArcVis = s.alphaArc;
+
+      // Victim GSO Earth Station relative receive gain at off-axis angle alphaGso
+      const grAbs = ituS1428Gain(s.alphaGso, dishP);
+      const grRelDb = grAbs - dishP.gMax; // <= 0 dB
+      s.grRelDb = grRelDb;
+
+      // Free-space spreading 10*log10(4*pi*d_m^2)
+      const spreadDb = 70.9921 + 20 * Math.log10(s.dist);
+
+      let activeTx = true;
+      let txRelDb = 0;
+      let backoffDb = 0;
+
+      if (s.status === 'serving') {
+        // Serving satellite points its main beam at the co-located NGSO cell (theta_tx = 0)
+        txRelDb = 0;
+        if (strat === 'none' && s.sepCheck < Math.max(4, exclDeg * 0.5)) {
+          s.status = 'inline';
+        } else if (strat === 'pitch' && s.sepCheck < pitchOuter) {
+          // Progressive pitch & power backoff as satellite approaches GSO arc
+          const hardCut = Math.max(2.0, exclDeg * 0.55);
+          const frac = 1 - Math.max(0, Math.min(1, (s.sepCheck - hardCut) / Math.max(1, pitchOuter - hardCut)));
+          backoffDb = frac * nullDb;
+          s.status = 'backoff';
+        } else if (strat === 'nulling' && s.sepCheck < exclDeg + 12) {
+          // Phased-array adaptive null toward victim GSO ES direction
+          backoffDb = nullDb * Math.exp(-Math.pow((s.sepCheck - exclDeg) / 14, 2));
+        }
+      } else if (s.status === 'excluded') {
+        // Satellite inside Exclusion Zone blanks/mutes co-frequency beams over the victim zone;
+        // residual leakage is only far sidelobes (-30 dB S.1528) x 4-color co-channel reuse (-6 dB) = -36 dB
+        if (strat === 'nulling') {
+          txRelDb = -38.0 - Math.min(8, nullDb * 0.4);
+        } else if (strat === 'pitch') {
+          txRelDb = -37.0 - Math.min(8, nullDb * 0.35);
+        } else {
+          txRelDb = -36.0;
+        }
+      } else {
+        // Background visible NGSO satellite illuminating its own nadir / neighboring cell (off-boresight angle)
+        // Approximate off-boresight angle from satellite to victim GS based on elevation offset
+        const thetaTx = Math.max(4.5, (90 - s.el) * 0.55 + 3.5);
+        txRelDb = ituS1528RelGain(thetaTx, ngsoBw3db);
+        if (strat === 'nulling' && s.alphaArc < exclDeg + 15) {
+          backoffDb = nullDb * 0.45;
+        }
+        // Only a fraction of background satellites use the exact same 40 kHz co-channel subband
+        txRelDb -= 6.0; // 4-color / frequency reuse factor (1/4 co-channel)
+      }
+
+      s.txOffDb = txRelDb;
+      s.backoffDb = backoffDb;
+
+      if (activeTx) {
+        const epfdDb = cfg.eirp + txRelDb - backoffDb - spreadDb + grRelDb;
+        const lin = Math.pow(10, epfdDb / 10);
+        s.epfdDb = epfdDb;
+        s.epfdLin = lin;
+        epfdDownLin += lin;
+      }
+    }
+
+    const epfdDownDb = epfdDownLin > 0 ? 10 * Math.log10(epfdDownLin) : -240;
+
+    // Victim GSO I/N calculation
+    // I0 = EPFD_down + 10*log10(lam^2 / (4*pi)) + G_r,max - 10*log10(B_ref)
+    const effAreaFactorDb = 10 * Math.log10((dishP.lam * dishP.lam) / (4 * Math.PI)) + dishP.gMax - B_REF_DB;
+    const n0Db = K_BOLTZ_DB + 10 * Math.log10(cfg.tSys);
+    const inDb = epfdDownDb + effAreaFactorDb - n0Db;
+    const cnDegDb = 10 * Math.log10(1 + Math.pow(10, inDb / 10));
+
+    // Uplink EPFD_up from co-located NGSO UT transmitting to active serving satellite(s)
+    // Typical NGSO UT EIRP density = +6.0 dBW / 40 kHz (38 dBW over 60 MHz)
+    let epfdUpLin = 0;
+    const gsoSpreadDb = 70.9921 + 20 * Math.log10(gso.victim.dist);
+    const utEirpDens = cfg.eirp + 10.5; // ~ +6 dBW/40kHz for nominal -4.5 dBW DL
+    for (let i = 0; i < serving.length; i++) {
+      const s = serving[i];
+      // UT points at serving sat s; off-axis toward Victim GSO is s.alphaGso!
+      let utOffDb = ngsoUtRelGain(s.alphaGso);
+      if (strat === 'nulling') utOffDb -= nullDb * 0.5;
+      if (strat === 'pitch' && s.backoffDb > 0) utOffDb -= s.backoffDb * 0.5;
+      const eUpDb = utEirpDens + utOffDb - gsoSpreadDb;
+      epfdUpLin += Math.pow(10, eUpDb / 10);
+    }
+    const epfdUpDb = epfdUpLin > 0 ? 10 * Math.log10(epfdUpLin) : -240;
+
+    // Per-sat I/N and contribution percentage if details requested
+    if (returnDetails) {
+      for (let i = 0; i < vis.length; i++) {
+        const s = vis[i];
+        s.contribPct = epfdDownLin > 0 ? (s.epfdLin / epfdDownLin) * 100 : 0;
+        s.inDb = s.epfdDb + effAreaFactorDb - n0Db;
+      }
+      // Sort table by interference contribution descending (serving/inline naturally at top)
+      vis.sort((a, b) => b.epfdLin - a.epfdLin);
+    }
+
+    return {
+      t,
+      epfdDownDb,
+      epfdUpDb,
+      inDb,
+      cnDegDb,
+      ngsoAvailable,
+      primaryId: primarySat ? primarySat.id : -1,
+      primaryAlphaGso: primarySat ? primarySat.alphaGso : 180,
+      primaryAlphaArc: primarySat ? primarySat.alphaArc : 180,
+      primaryEl: primarySat ? primarySat.el : 0,
+      minAlphaVis,
+      minAlphaArcVis,
+      worstInlineId: worstInlineSat ? worstInlineSat.id : -1,
+      visCount: vis.length,
+      excludedCount: excluded.length,
+      vis: returnDetails ? vis : null
+    };
+  }
+
+  /* =========================================================================
+   * 6. FULL TIME-SERIES, CCDF & ITU COMPLIANCE ENGINE
+   * ========================================================================= */
+  function buildCcdf(values, mask) {
+    const sorted = Float64Array.from(values).sort(); // ascending
+    const N = sorted.length;
+    // Build log-spaced exceedance probabilities for smooth plotting & compliance check
+    const pts = [];
+    const logProbs = [100, 80, 50, 30, 20, 10, 5, 2, 1, 0.5, 0.27, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0];
+    for (const pExc of logProbs) {
+      // pExc% of time exceeded => quantile at (1 - pExc/100)
+      const idx = Math.min(N - 1, Math.max(0, Math.floor(((100 - pExc) / 100) * (N - 1))));
+      pts.push({ pExc, val: sorted[idx] });
+    }
+    // Check compliance at every empirical sample (from pExc = 100% down to 0%)
+    let worstMargin = Infinity; // mask - actual (>0 PASS, <0 FAIL)
+    let worstPExc = 0;
+    let exceedCount = 0;
+    for (let i = 0; i < N; i++) {
+      const pExc = ((N - 1 - i) / N) * 100;
+      const lim = evalMaskAtPExc(mask, pExc);
+      const margin = lim - sorted[i];
+      if (margin < worstMargin) {
+        worstMargin = margin;
+        worstPExc = pExc;
+      }
+      if (margin < 0) exceedCount++;
+    }
+    // Also check exact peak against 0% ceiling
+    const peak = sorted[N - 1];
+    const median = sorted[Math.floor(N * 0.5)];
+    const p99 = sorted[Math.min(N - 1, Math.floor(N * 0.99))];
+    const ceilingMargin = mask[mask.length - 1].limit - peak;
+    if (ceilingMargin < worstMargin) {
+      worstMargin = ceilingMargin;
+      worstPExc = 0;
+    }
+    return {
+      pts,
+      peak,
+      median,
+      p99,
+      worstMargin,
+      worstPExc,
+      pass: worstMargin >= 0,
+      exceedPct: (exceedCount / N) * 100
+    };
+  }
+
+  function runFullSimulation() {
+    const band = BANDS[state.band];
+    const dishP = gsoDishParams(state.dish, band.fGHz);
+    const mask = getItuEpfdMask(state.band, state.dish);
+    gsFrame = buildGsFrame(state.lat, state.lon);
+    const gsoObj = buildGsoArc(gsFrame, state.gsoOff);
+    victimGso = gsoObj.victim;
+    gsoArcPoints = gsoObj.arc;
+    constellation = buildConstellation(state);
+
+    const totalSec = state.winMin * 60;
+    const dt = state.dt;
+    const steps = Math.floor(totalSec / dt) + 1;
+
+    const times = new Float64Array(steps);
+    const epfdDown = new Float64Array(steps);
+    const epfdUp = new Float64Array(steps);
+    const inSeries = new Float64Array(steps);
+    const alphaServ = new Float64Array(steps);
+    const alphaMin = new Float64Array(steps);
+    const primaryIds = new Int32Array(steps);
+    const availFlags = new Uint8Array(steps);
+    const switchEvents = [];
+
+    // Also run all 4 strategies for CCDF overlay comparison
+    const stratKeys = ['none', 'exclusion', 'pitch', 'nulling'];
+    const compEpfd = {};
+    for (const k of stratKeys) compEpfd[k] = new Float64Array(steps);
+
+    let prevId = -2;
+    let availCount = 0;
+    let worstIdx = 0, worstEpfd = -999;
+    let peakEpfdUp = -999;
+    let peakIn = -999;
+
+    for (let i = 0; i < steps; i++) {
+      const t = i * dt;
+      times[i] = t;
+      const res = evaluateEpoch(t, state, constellation, gsFrame, gsoObj, dishP, state.strategy, state.excl, false);
+      epfdDown[i] = res.epfdDownDb;
+      epfdUp[i] = res.epfdUpDb;
+      inSeries[i] = res.inDb;
+      alphaServ[i] = res.ngsoAvailable ? (state.arcMode ? res.primaryAlphaArc : res.primaryAlphaGso) : NaN;
+      alphaMin[i] = state.arcMode ? res.minAlphaArcVis : res.minAlphaVis;
+      primaryIds[i] = res.primaryId;
+      availFlags[i] = res.ngsoAvailable ? 1 : 0;
+      if (res.ngsoAvailable) availCount++;
+
+      if (i > 0 && res.primaryId !== prevId && prevId >= 0 && res.primaryId >= 0) {
+        switchEvents.push({ idx: i, t, from: prevId, to: res.primaryId });
+      }
+      prevId = res.primaryId;
+
+      if (res.epfdDownDb > worstEpfd) { worstEpfd = res.epfdDownDb; worstIdx = i; }
+      if (res.epfdUpDb > peakEpfdUp) peakEpfdUp = res.epfdUpDb;
+      if (res.inDb > peakIn) peakIn = res.inDb;
+
+      compEpfd[state.strategy][i] = res.epfdDownDb;
+      if (state.compareAll) {
+        for (const k of stratKeys) {
+          if (k === state.strategy) continue;
+          const r2 = evaluateEpoch(t, state, constellation, gsFrame, gsoObj, dishP, k, state.excl, false);
+          compEpfd[k][i] = r2.epfdDownDb;
+        }
+      }
+    }
+
+    const ccdfs = {};
+    for (const k of stratKeys) {
+      if (k === state.strategy || state.compareAll) {
+        ccdfs[k] = buildCcdf(compEpfd[k], mask);
+      }
+    }
+
+    // Compute fast alpha_ex sweep (0 to 25 deg, step 2.5 deg) on coarse stride for Chart 4
+    const sweepExcls = [0, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25];
+    const stride = Math.max(1, Math.floor(steps / 180));
+    const swMargin = [], swAvail = [], swSwitches = [], swPeak = [];
+    const activeStratForSweep = state.strategy === 'none' ? 'exclusion' : state.strategy;
+    for (const ex of sweepExcls) {
+      const vals = [];
+      let av = 0, sw = 0, pid = -2, cnt = 0;
+      for (let i = 0; i < steps; i += stride) {
+        const st = ex === 0 ? 'none' : activeStratForSweep;
+        const r = evaluateEpoch(times[i], state, constellation, gsFrame, gsoObj, dishP, st, ex, false);
+        vals.push(r.epfdDownDb);
+        if (r.ngsoAvailable) av++;
+        if (cnt > 0 && r.primaryId !== pid && pid >= 0 && r.primaryId >= 0) sw++;
+        pid = r.primaryId;
+        cnt++;
+      }
+      const c = buildCcdf(vals, mask);
+      swMargin.push(c.worstMargin);
+      swPeak.push(c.peak);
+      swAvail.push((av / Math.max(1, cnt)) * 100);
+      swSwitches.push(sw * stride);
+    }
+    sweepData = { excls: sweepExcls, margin: swMargin, peak: swPeak, avail: swAvail, switches: swSwitches, strat: activeStratForSweep };
+
+    simResult = {
+      band, dishP, mask, gsoObj,
+      totalSec, dt, steps,
+      times, epfdDown, epfdUp, epfdNone: compEpfd.none, inSeries, alphaServ, alphaMin, primaryIds, availFlags,
+      switchEvents,
+      availPct: (availCount / steps) * 100,
+      outagePct: ((steps - availCount) / steps) * 100,
+      worstIdx, worstTime: times[worstIdx], worstEpfd,
+      peakEpfdUp, peakIn,
+      ccdfActive: ccdfs[state.strategy],
+      ccdfs
+    };
+
+    // Invalidate latitude heatmap cache (recomputed lazily when LatMap tab opened)
+    latMapCache = null;
+
+    // Clamp timeSec
+    if (state.timeSec > totalSec) state.timeSec = 0;
+    document.getElementById('inpTimeR').max = String(totalSec);
+    document.getElementById('inpTimeR').step = String(dt);
+    document.getElementById('badgeSamples').textContent = `${steps} pts · ${state.planes * state.sats}기`;
+
+    updateLiveEpoch();
+  }
+
+  function updateLiveEpoch() {
+    if (!simResult) return;
+    liveSnapshot = evaluateEpoch(
+      state.timeSec, state, constellation, gsFrame, simResult.gsoObj, simResult.dishP,
+      state.strategy, state.excl, true
+    );
+    updateUIReadouts();
+    renderAllCanvases();
+  }
+
+  function computeLatMap() {
+    if (latMapCache) return latMapCache;
+    const lats = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
+    const excls = [0, 4, 8, 12, 16, 20, 24];
+    const margins = [];
+    const avails = [];
+    const mask = simResult.mask;
+    const dishP = simResult.dishP;
+    const stUse = state.strategy === 'none' ? 'exclusion' : state.strategy;
+    const sampleSteps = 72;
+    const dtMap = (state.winMin * 60) / sampleSteps;
+
+    for (let li = 0; li < lats.length; li++) {
+      const gs = buildGsFrame(lats[li], state.lon);
+      const gso = buildGsoArc(gs, state.gsoOff);
+      const mRow = [], aRow = [];
+      for (let ei = 0; ei < excls.length; ei++) {
+        const ex = excls[ei];
+        const vals = [];
+        let av = 0;
+        for (let k = 0; k < sampleSteps; k++) {
+          const r = evaluateEpoch(k * dtMap, state, constellation, gs, gso, dishP, ex === 0 ? 'none' : stUse, ex, false);
+          vals.push(r.epfdDownDb);
+          if (r.ngsoAvailable) av++;
+        }
+        const c = buildCcdf(vals, mask);
+        mRow.push(c.worstMargin);
+        aRow.push((av / sampleSteps) * 100);
+      }
+      margins.push(mRow);
+      avails.push(aRow);
+    }
+    latMapCache = { lats, excls, margins, avails };
+    return latMapCache;
+  }
+
+  /* =========================================================================
+   * 7. UI READOUTS, TABLE & DIAGNOSTIC ENGINE
+   * ========================================================================= */
+  function fmtTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function getPalette() {
+    const light = state.theme === 'light';
+    return {
+      light,
+      bg: light ? '#fbfdff' : '#091020',
+      text: light ? '#0f172a' : '#e6eefb',
+      muted: light ? '#475a78' : '#93a7c7',
+      dim: light ? '#6f82a2' : '#647aa0',
+      grid: light ? 'rgba(15,23,42,0.09)' : 'rgba(148,163,184,0.14)',
+      axis: light ? 'rgba(15,23,42,0.40)' : 'rgba(148,163,184,0.45)',
+      cyan: light ? '#0284c7' : '#38bdf8',
+      amber: light ? '#ea580c' : '#fb923c',
+      emerald: light ? '#059669' : '#34d399',
+      violet: light ? '#7c3aed' : '#a78bfa',
+      rose: light ? '#e11d48' : '#fb7185',
+      gold: light ? '#ca8a04' : '#facc15',
+      earthFill1: light ? '#bae6fd' : '#13315c',
+      earthFill2: light ? '#38bdf8' : '#09162e',
+      landStroke: light ? 'rgba(3,105,161,0.48)' : 'rgba(56,189,248,0.34)'
+    };
+  }
+
+  function updateUIReadouts() {
+    const r = simResult;
+    const snap = liveSnapshot;
+    const ccdf = r.ccdfActive;
+
+    // GSO look angle readout
+    document.getElementById('metaGsoLook').textContent =
+      `피해 GSO 지향: El ${victimGso.el.toFixed(1)}° · Az ${victimGso.az.toFixed(1)}° · 거리 ${Math.round(victimGso.dist).toLocaleString()} km · G_max ${r.dishP.gMax.toFixed(1)} dBi (θ_3dB ${r.dishP.bw3db.toFixed(2)}°)`;
+
+    const stratNames = { none: 'No Mit', exclusion: 'Diversity', pitch: 'Prog.Pitch', nulling: 'Nulling' };
+    document.getElementById('badgeMitTag').textContent = stratNames[state.strategy];
+
+    // Timeline readout
+    document.getElementById('inpTimeR').value = String(Math.round(state.timeSec));
+    document.getElementById('readoutTimeMain').textContent =
+      `t = ${fmtTime(state.timeSec)} / ${fmtTime(r.totalSec)} · 가시 NGSO: ${snap.visCount}기 · 회피구역 내: ${snap.excludedCount}기`;
+
+    // KPI 1: ITU RR Art. 22 Compliance
+    const kpiCardC = document.getElementById('kpiCardCompliance');
+    kpiCardC.style.setProperty('--kpi-accent', ccdf.pass ? 'var(--emerald)' : 'var(--rose)');
+    document.getElementById('kpiMaskBand').textContent = r.band.tableName;
+    document.getElementById('kpiVerdict').innerHTML = ccdf.pass
+      ? `<span class="badge-pass">PASS 적합</span> <span style="font-size:15px;color:var(--emerald)">+${ccdf.worstMargin.toFixed(1)} dB</span>`
+      : `<span class="badge-fail">FAIL 초과</span> <span style="font-size:15px;color:var(--rose)">${ccdf.worstMargin.toFixed(1)} dB</span>`;
+    document.getElementById('kpiVerdictSub').textContent = ccdf.pass
+      ? `전 구간 마스크 이하 (최소 마진 @ ${ccdf.worstPExc.toFixed(2)}% 초과)`
+      : `초과 시간률 ${ccdf.exceedPct.toFixed(2)}% · 최악 @ ${ccdf.worstPExc.toFixed(2)}%`;
+
+    // KPI 2: Live EPFD_down
+    document.getElementById('kpiEpfdNow').textContent = `${snap.epfdDownDb.toFixed(1)} dB`;
+    document.getElementById('kpiEpfdNow').style.color =
+      snap.epfdDownDb > r.mask[r.mask.length - 1].limit ? 'var(--rose)' : 'var(--text)';
+    document.getElementById('kpiEpfdSub').textContent =
+      `피크: ${ccdf.peak.toFixed(1)} · 99%: ${ccdf.p99.toFixed(1)} · 50%: ${ccdf.median.toFixed(1)}`;
+
+    // KPI 3: Separation Angle
+    if (snap.ngsoAvailable) {
+      const aUse = state.arcMode ? snap.primaryAlphaArc : snap.primaryAlphaGso;
+      document.getElementById('kpiSepAngle').textContent = `${snap.primaryAlphaGso.toFixed(1)}° / ${snap.primaryAlphaArc.toFixed(1)}°`;
+      document.getElementById('kpiSepAngle').style.color = aUse < state.excl ? 'var(--rose)' : 'var(--emerald)';
+      document.getElementById('kpiSepSub').textContent =
+        `최근접 가시위성 α_arc: ${snap.minAlphaArcVis.toFixed(1)}° · 기준 α_ex: ${state.excl.toFixed(1)}°`;
+    } else {
+      document.getElementById('kpiSepAngle').innerHTML = `<span class="badge-warn">NGSO 차단</span>`;
+      document.getElementById('kpiSepSub').textContent = `α_ex=${state.excl.toFixed(1)}° 밖 가시 위성 없음 (서비스 단절)`;
+    }
+
+    // KPI 4: Victim GSO I/N
+    document.getElementById('kpiInRatio').textContent = `${snap.inDb.toFixed(1)} dB`;
+    document.getElementById('kpiInRatio').style.color =
+      snap.inDb > -12.2 ? (snap.inDb > -3 ? 'var(--rose)' : 'var(--amber)') : 'var(--emerald)';
+    document.getElementById('kpiInSub').textContent =
+      `Δ(C/N): +${snap.cnDegDb.toFixed(2)} dB · 피크 I/N: ${r.peakIn.toFixed(1)} dB`;
+
+    // KPI 5: NGSO Availability & Switchovers
+    document.getElementById('kpiAvail').textContent = `${r.availPct.toFixed(1)}%`;
+    document.getElementById('kpiAvail').style.color = r.availPct >= 99 ? 'var(--emerald)' : (r.availPct >= 90 ? 'var(--amber)' : 'var(--rose)');
+    document.getElementById('kpiAvailSub').textContent =
+      `위성 전환: ${r.switchEvents.length}회 · 회피 단절: ${r.outagePct.toFixed(1)}%`;
+
+    // KPI 6: Uplink EPFD_up
+    const upMargin = r.band.epfdUpLimit - r.peakEpfdUp;
+    document.getElementById('kpiEpfdUp').textContent = `${r.peakEpfdUp.toFixed(1)} dB`;
+    document.getElementById('kpiEpfdUp').style.color = upMargin >= 0 ? 'var(--emerald)' : 'var(--rose)';
+    document.getElementById('kpiEpfdUpSub').textContent =
+      `현재: ${snap.epfdUpDb.toFixed(1)} dB · 마진: ${upMargin >= 0 ? '+' : ''}${upMargin.toFixed(1)} dB`;
+
+    // Chart headers
+    document.getElementById('readoutCcdf').textContent =
+      `피크 ${ccdf.peak.toFixed(1)} vs 한계 ${r.mask[r.mask.length - 1].limit.toFixed(1)} dB(W/m²/40kHz)`;
+    document.getElementById('readoutSeries').textContent =
+      `최악 시각 ${fmtTime(r.worstTime)} (${r.worstEpfd.toFixed(1)} dB) · 전환 ${r.switchEvents.length}회`;
+    document.getElementById('readoutAnt').textContent =
+      `D_r=${state.dish}m · D/λ=${r.dishP.dOverL.toFixed(1)} · G_max=${r.dishP.gMax.toFixed(1)} dBi · φ_r=${r.dishP.phiR.toFixed(2)}°`;
+
+    // Live visible satellites table
+    const tbody = document.getElementById('satTableBody');
+    const vis = snap.vis || [];
+    document.getElementById('tableSummary').textContent =
+      `가시 ${vis.length}기 · 합성 EPFD↓ = ${snap.epfdDownDb.toFixed(2)} dB · I/N = ${snap.inDb.toFixed(1)} dB`;
+
+    const stLabel = {
+      serving:  ['활성 서비스', 'st-serv'],
+      inline:   ['Inline 간섭!', 'st-inln'],
+      excluded: ['회피 차단', 'st-excl'],
+      backoff:  ['피치·백오프', 'st-boff'],
+      bg:       ['배경(타셀)', 'st-bg']
+    };
+
+    const maxRows = Math.min(vis.length, 30);
+    let html = '';
+    for (let i = 0; i < maxRows; i++) {
+      const s = vis[i];
+      const [txt, cls] = stLabel[s.status] || ['배경', 'st-bg'];
+      const rowCls = (s.status === 'serving' ? 'row-serving' : (s.status === 'inline' || s.status === 'excluded' ? 'row-inline' : ''))
+        + (s.id === state.selectedSatId ? ' row-selected' : '');
+      html += `<tr class="${rowCls}" data-satid="${s.id}">
+        <td>SAT-${String(s.id).padStart(3, '0')} <span style="color:var(--text-dim)">(P${s.plane + 1}/S${s.slot + 1})</span></td>
+        <td><span class="status-pill ${cls}">${txt}</span></td>
+        <td>${s.el.toFixed(1)}°</td>
+        <td style="color:${s.alphaGso < 5 ? 'var(--rose)' : (s.alphaGso < state.excl ? 'var(--amber)' : 'inherit')}">${s.alphaGso.toFixed(1)}°</td>
+        <td>${s.alphaArc.toFixed(1)}°</td>
+        <td>${Math.round(s.dist)} km</td>
+        <td>${s.grRelDb.toFixed(1)} dB</td>
+        <td>${s.epfdDb.toFixed(1)}</td>
+        <td>${s.contribPct.toFixed(1)}%</td>
+        <td>${s.inDb.toFixed(1)}</td>
+      </tr>`;
+    }
+    if (vis.length === 0) {
+      html = `<tr><td colspan="10" style="text-align:center;color:var(--text-dim);padding:20px;">현재 시각에 최소 앙각(${state.minEl}°) 이상 가시 NGSO 위성이 없습니다.</td></tr>`;
+    }
+    tbody.innerHTML = html;
+
+    // Real-time Diagnostic Box
+    const diag = document.getElementById('diagBox');
+    diag.className = 'insight-box ' + (ccdf.pass ? 'pass-box' : 'fail-box');
+    const gsoAbsLat = Math.abs(state.lat);
+    if (!ccdf.pass) {
+      if (state.strategy === 'none') {
+        diag.innerHTML = `<strong>⚠ ITU-R RR Article 22 부적합 (초과 ${Math.abs(ccdf.worstMargin).toFixed(1)} dB):</strong> `
+          + `회피 기법 없이 최고 앙각 위성에 고정 연결하면, NGSO 위성이 Clarke Belt(${victimGso.el.toFixed(0)}° 앙각)를 가로지르는 Inline 순간 `
+          + `피해 GSO 접시(${state.dish} m, 주엽 이득 ${r.dishP.gMax.toFixed(1)} dBi) 정면으로 간섭이 직격해 I/N이 <b>${r.peakIn.toFixed(1)} dB</b>까지 폭증합니다. `
+          + `회피 전략을 <b>GSO 아크 회피+전환</b>으로 바꾸고 α_ex를 12~18°로 설정해 보세요.`;
+      } else {
+        diag.innerHTML = `<strong>⚠ 마스크 마진 부족 (${ccdf.worstMargin.toFixed(1)} dB):</strong> `
+          + `현재 회피각(α_ex=${state.excl}°) 또는 EIRP 밀도(${state.eirp} dBW/40kHz) 조건에서 소형/광빔 GSO 안테나(${state.dish} m, θ_3dB=${r.dishP.bw3db.toFixed(2)}°)의 부엽 간섭 또는 다중빔(N_co=${state.nCo}) 합성이 규제선을 넘습니다. `
+          + `α_ex를 높이거나 <b>적응형 널링</b>·EIRP 백오프를 적용해 보세요.`;
+      }
+    } else if (r.availPct < 95) {
+      diag.className = 'insight-box';
+      diag.innerHTML = `<strong>⚖ ITU EPFD 적합 (+${ccdf.worstMargin.toFixed(1)} dB) · 단 NGSO 가용률 저하 (${r.availPct.toFixed(1)}%):</strong> `
+        + `${gsoAbsLat < 15 ? '저위도(적도 인근)에서는 Clarke Belt가 천정(90°)을 가로질러 ' : ''}`
+        + `회피각 α_ex=${state.excl}°가 위성군 밀도(${state.planes}×${state.sats}) 대비 넓어 백업 위성이 일시 부재합니다. `
+        + `위성군 밀도를 높이거나 <b>적응형 널링</b>으로 α_ex를 줄여 공존 균형점을 찾아보세요.`;
+    } else {
+      diag.innerHTML = `<strong>✓ ITU-R RR Article 22 완전 적합 (마진 +${ccdf.worstMargin.toFixed(1)} dB · NGSO 가용률 ${r.availPct.toFixed(1)}%):</strong> `
+        + `GSO 아크 ±${state.excl.toFixed(1)}° 회피 구역에서 S.1428-1 GSO 접시 부엽이 최소 <b>${Math.abs(ituS1428Gain(Math.max(1, state.excl), r.dishP) - r.dishP.gMax).toFixed(1)} dB</b> 감쇠되어 `
+        + `총 ${r.switchEvents.length}회의 매끄러운 위성 전환으로 GSO 링크(피크 I/N ${r.peakIn.toFixed(1)} dB)와 NGSO 서비스를 동시 보호합니다.`;
+    }
+  }
+
+  /* =========================================================================
+   * 8. CANVAS RENDERERS (DPR-AWARE)
+   * ========================================================================= */
+  function prepCanvas(canvas) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(100, Math.round(rect.width));
+    const h = Math.max(100, Math.round(rect.height));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function renderAllCanvases() {
+    if (!simResult || !liveSnapshot) return;
+    render3DGlobe();
+    if (state.v2dMode === 'skydome') renderSkyDome();
+    else renderLatMap();
+    renderCcdfChart();
+    renderTimeSeriesChart();
+    renderAntennaChart();
+    if (state.chart4Mode === 'sweep') renderTradeoffChart();
+    else renderUplinkChart();
+  }
+
+  /* ---- 8A. 3D EARTH + CLARKE BELT + NGSO SHELL ---- */
+  function render3DGlobe() {
+    const cv = document.getElementById('cv3d');
+    const { ctx, w, h } = prepCanvas(cv);
+    const P = getPalette();
+
+    ctx.fillStyle = P.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle starfield in dark mode
+    if (!P.light) {
+      ctx.fillStyle = 'rgba(226,238,255,0.28)';
+      for (let i = 0; i < 42; i++) {
+        const sx = ((i * 197 + 31) % 997) / 997 * w;
+        const sy = ((i * 353 + 73) % 991) / 991 * h;
+        ctx.fillRect(sx, sy, (i % 3 === 0) ? 1.6 : 1, (i % 3 === 0) ? 1.6 : 1);
+      }
+    }
+
+    // Scale mapping:
+    // Compact mode: Earth R = 1.0, LEO/MEO compressed log-smoothly to [1.18..1.85], Clarke Belt at 2.42
+    // True 1:1 mode: Earth R = 1.0, exact r/RE (Clarke Belt at 6.618!)
+    const isTrue = state.scale3d === 'true';
+    const earthPxBase = isTrue ? Math.min(w, h) * 0.068 : Math.min(w, h) * 0.175;
+    const scalePx = earthPxBase * state.camZoom;
+    const cx = w * 0.5, cy = h * 0.52;
+
+    const mapRadius = (rKm) => {
+      if (isTrue) return rKm / RE;
+      if (rKm <= RE * 1.001) return 1.0;
+      if (rKm >= R_GSO * 0.98) return 2.48;
+      // Smooth mapping for NGSO altitude [350..10000 km] -> [1.18..1.98]
+      const hKm = rKm - RE;
+      return 1.16 + 0.82 * Math.pow(Math.min(1, hKm / 10000), 0.45);
+    };
+
+    const cyaw = Math.cos(state.camYaw), syaw = Math.sin(state.camYaw);
+    const cpitch = Math.cos(state.camPitch), spitch = Math.sin(state.camPitch);
+
+    // Project ECEF [x,y,z] (in km) to 2D canvas
+    const projectKm = (vec) => {
+      const rKm = Math.hypot(vec[0], vec[1], vec[2]);
+      const rm = mapRadius(rKm);
+      const s = rKm > 0 ? rm / rKm : 0;
+      const vx = vec[0] * s, vy = vec[1] * s, vz = vec[2] * s;
+      // Camera coordinates: rotate around Z by yaw, then tilt by pitch
+      // Standard Earth-up (+Z -> screen -Y)
+      const x1 = vx * cyaw - vy * syaw;
+      const y1 = vx * syaw + vy * cyaw;
+      const z1 = vz;
+      const y2 = y1 * cpitch + z1 * spitch;  // depth (positive = toward viewer)
+      const z2 = -y1 * spitch + z1 * cpitch; // screen up
+      return { x: cx + x1 * scalePx, y: cy - z2 * scalePx, z: y2, rNorm: rm };
+    };
+
+    // Split back-half & front-half Clarke Belt ring (z < 0 vs z >= 0)
+    const gsoRingPts = [];
+    for (let deg = 0; deg <= 360; deg += 3) {
+      const lr = deg * DEG;
+      gsoRingPts.push(projectKm([R_GSO * Math.cos(lr), R_GSO * Math.sin(lr), 0]));
+    }
+
+    const drawGsoRingHalf = (front) => {
+      ctx.save();
+      ctx.lineWidth = front ? 2.4 : 1.3;
+      ctx.strokeStyle = front ? P.gold : (P.light ? 'rgba(202,138,4,0.32)' : 'rgba(250,204,21,0.30)');
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i < gsoRingPts.length; i++) {
+        const pt = gsoRingPts[i];
+        const ok = front ? pt.z >= 0 : pt.z < 0;
+        if (ok) {
+          if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+          else ctx.lineTo(pt.x, pt.y);
+        } else {
+          started = false;
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    // Draw back half of Clarke Belt
+    drawGsoRingHalf(false);
+
+    // Draw back NGSO orbital rings (subset up to 12 planes for clarity)
+    const drawOrbitRings = (front) => {
+      if (!state.show3dOrbits) return;
+      const P_cnt = state.planes;
+      const strideP = Math.max(1, Math.ceil(P_cnt / 12));
+      const a = RE + state.alt;
+      const thetaG = OMEGA_E * state.timeSec;
+      const cG = Math.cos(thetaG), sG = Math.sin(thetaG);
+      ctx.save();
+      ctx.lineWidth = front ? 0.9 : 0.6;
+      ctx.strokeStyle = front
+        ? (P.light ? 'rgba(2,132,199,0.28)' : 'rgba(56,189,248,0.22)')
+        : (P.light ? 'rgba(2,132,199,0.10)' : 'rgba(56,189,248,0.08)');
+      for (let p = 0; p < P_cnt; p += strideP) {
+        const sampleSat = constellation[p * state.sats];
+        if (!sampleSat) continue;
+        ctx.beginPath();
+        let started = false;
+        for (let k = 0; k <= 72; k++) {
+          const u = (k / 72) * 2 * Math.PI;
+          const cu = Math.cos(u), su = Math.sin(u);
+          const xEci = a * (sampleSat.px * cu + sampleSat.qx * su);
+          const yEci = a * (sampleSat.py * cu + sampleSat.qy * su);
+          const zEci = a * (sampleSat.pz * cu + sampleSat.qz * su);
+          const pt = projectKm([cG * xEci + sG * yEci, -sG * xEci + cG * yEci, zEci]);
+          const ok = front ? pt.z >= 0 : pt.z < 0;
+          if (ok) {
+            if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+            else ctx.lineTo(pt.x, pt.y);
+          } else {
+            started = false;
+          }
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    drawOrbitRings(false);
+
+    // Draw Earth Sphere
+    const earthGrad = ctx.createRadialGradient(
+      cx - scalePx * 0.3, cy - scalePx * 0.3, scalePx * 0.1,
+      cx, cy, scalePx
+    );
+    earthGrad.addColorStop(0, P.earthFill1);
+    earthGrad.addColorStop(1, P.earthFill2);
+    ctx.beginPath();
+    ctx.arc(cx, cy, scalePx, 0, Math.PI * 2);
+    ctx.fillStyle = earthGrad;
+    ctx.fill();
+    ctx.strokeStyle = P.light ? 'rgba(2,132,199,0.55)' : 'rgba(56,189,248,0.55)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Earth Graticule (equator + meridians + parallels)
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, scalePx, 0, Math.PI * 2);
+    ctx.clip();
+
+    // Lat lines
+    for (const latD of [-60, -30, 0, 30, 60]) {
+      ctx.beginPath();
+      let st = false;
+      for (let lonD = -180; lonD <= 180; lonD += 6) {
+        const lr = latD * DEG, nr = lonD * DEG;
+        const pt = projectKm([RE * Math.cos(lr) * Math.cos(nr), RE * Math.cos(lr) * Math.sin(nr), RE * Math.sin(lr)]);
+        if (pt.z >= 0) { if (!st) { ctx.moveTo(pt.x, pt.y); st = true; } else ctx.lineTo(pt.x, pt.y); }
+        else st = false;
+      }
+      ctx.strokeStyle = latD === 0
+        ? (P.light ? 'rgba(202,138,4,0.45)' : 'rgba(250,204,21,0.36)')
+        : (P.light ? 'rgba(15,23,42,0.10)' : 'rgba(148,163,184,0.14)');
+      ctx.lineWidth = latD === 0 ? 1.2 : 0.7;
+      ctx.stroke();
+    }
+    // Lon lines
+    for (let lonD = -150; lonD <= 180; lonD += 30) {
+      ctx.beginPath();
+      let st = false;
+      for (let latD = -84; latD <= 84; latD += 6) {
+        const lr = latD * DEG, nr = lonD * DEG;
+        const pt = projectKm([RE * Math.cos(lr) * Math.cos(nr), RE * Math.cos(lr) * Math.sin(nr), RE * Math.sin(lr)]);
+        if (pt.z >= 0) { if (!st) { ctx.moveTo(pt.x, pt.y); st = true; } else ctx.lineTo(pt.x, pt.y); }
+        else st = false;
+      }
+      ctx.strokeStyle = P.light ? 'rgba(15,23,42,0.09)' : 'rgba(148,163,184,0.12)';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    }
+    // Continent outlines
+    ctx.strokeStyle = P.landStroke;
+    ctx.lineWidth = 1.1;
+    for (const poly of CONTINENTS) {
+      ctx.beginPath();
+      let st = false;
+      for (const [lonD, latD] of poly) {
+        const lr = latD * DEG, nr = lonD * DEG;
+        const pt = projectKm([RE * Math.cos(lr) * Math.cos(nr), RE * Math.cos(lr) * Math.sin(nr), RE * Math.sin(lr)]);
+        if (pt.z >= -0.05) { if (!st) { ctx.moveTo(pt.x, pt.y); st = true; } else ctx.lineTo(pt.x, pt.y); }
+        else st = false;
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Draw front NGSO orbital rings & front Clarke Belt
+    drawOrbitRings(true);
+    drawGsoRingHalf(true);
+
+    // Highlight visible portion of Clarke Belt from Ground Station
+    if (gsoArcPoints.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = P.gold;
+      ctx.lineWidth = 3.2;
+      ctx.shadowColor = P.gold;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      let st = false;
+      for (const ap of gsoArcPoints) {
+        const pt = projectKm(ap.r);
+        if (!st) { ctx.moveTo(pt.x, pt.y); st = true; }
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Ground Station & Victim GSO points
+    const pGs = projectKm(gsFrame.r);
+    const pGso = projectKm(victimGso.r);
+
+    // Draw Exclusion Cone around GS -> Victim GSO LoS in 3D
+    if (state.show3dCone && state.excl > 0.5) {
+      const coneLenKm = (RE + state.alt) * 1.15 - RE; // visual reach near NGSO shell
+      const effLen = isTrue ? Math.min(victimGso.dist * 0.45, Math.max(2500, state.alt * 2.5)) : Math.max(state.alt * 1.6, 1200);
+      // Build orthonormal basis around victimGso.u
+      const u = victimGso.u;
+      const ref = Math.abs(u[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+      const v1x = u[1] * ref[2] - u[2] * ref[1];
+      const v1y = u[2] * ref[0] - u[0] * ref[2];
+      const v1z = u[0] * ref[1] - u[1] * ref[0];
+      const n1 = Math.hypot(v1x, v1y, v1z);
+      const b1 = [v1x / n1, v1y / n1, v1z / n1];
+      const b2 = [u[1] * b1[2] - u[2] * b1[1], u[2] * b1[0] - u[0] * b1[2], u[0] * b1[1] - u[1] * b1[0]];
+
+      const radCone = Math.tan(Math.min(35, state.excl) * DEG);
+      const rim = [];
+      for (let k = 0; k <= 24; k++) {
+        const ang = (k / 24) * 2 * Math.PI;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const dir = [
+          u[0] + radCone * (ca * b1[0] + sa * b2[0]),
+          u[1] + radCone * (ca * b1[1] + sa * b2[1]),
+          u[2] + radCone * (ca * b1[2] + sa * b2[2])
+        ];
+        const dn = Math.hypot(dir[0], dir[1], dir[2]);
+        // Extend to shell distance
+        const sRay = -(gsFrame.r[0]*dir[0] + gsFrame.r[1]*dir[1] + gsFrame.r[2]*dir[2])/dn
+          + Math.sqrt(Math.max(0, Math.pow((gsFrame.r[0]*dir[0]+gsFrame.r[1]*dir[1]+gsFrame.r[2]*dir[2])/dn, 2) - (RE*RE - Math.pow(RE + state.alt, 2))));
+        const tip = [
+          gsFrame.r[0] + (dir[0] / dn) * sRay,
+          gsFrame.r[1] + (dir[1] / dn) * sRay,
+          gsFrame.r[2] + (dir[2] / dn) * sRay
+        ];
+        rim.push(projectKm(tip));
+      }
+      ctx.save();
+      ctx.fillStyle = 'rgba(251, 113, 133, 0.14)';
+      ctx.strokeStyle = 'rgba(251, 113, 133, 0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let k = 0; k < rim.length; k++) {
+        if (k === 0) ctx.moveTo(rim[k].x, rim[k].y);
+        else ctx.lineTo(rim[k].x, rim[k].y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // 4 cone edge rays from GS
+      for (let k = 0; k < 24; k += 6) {
+        ctx.beginPath();
+        ctx.moveTo(pGs.x, pGs.y);
+        ctx.lineTo(rim[k].x, rim[k].y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Victim GSO LoS golden beam
+    if (state.show3dRays) {
+      ctx.save();
+      ctx.strokeStyle = P.gold;
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pGs.x, pGs.y);
+      ctx.lineTo(pGso.x, pGso.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Build lookup of visible satellites & their statuses
+    const visMap = new Map();
+    for (const v of (liveSnapshot.vis || [])) visMap.set(v.id, v);
+
+    // Project all NGSO satellites & draw sorted back-to-front
+    const thetaG = OMEGA_E * state.timeSec;
+    const cG = Math.cos(thetaG), sG = Math.sin(thetaG);
+    const drawList = [];
+    for (let i = 0; i < constellation.length; i++) {
+      const sat = constellation[i];
+      const pos = satEcefAt(sat, state.timeSec, cG, sG);
+      const pt = projectKm(pos);
+      const vInfo = visMap.get(sat.id);
+      drawList.push({ sat, pt, vInfo });
+    }
+    drawList.sort((a, b) => a.pt.z - b.pt.z);
+
+    screenSats3d = [];
+    for (const item of drawList) {
+      const { sat, pt, vInfo } = item;
+      // Occlude satellites strictly behind the Earth disk
+      const dist2d = Math.hypot(pt.x - cx, pt.y - cy);
+      if (pt.z < 0 && dist2d < scalePx * 0.98) continue;
+
+      if (vInfo) {
+        screenSats3d.push({ id: sat.id, x: pt.x, y: pt.y, vInfo });
+        // Draw beam for serving / inline / excluded
+        if (state.show3dRays) {
+          if (vInfo.status === 'serving' || vInfo.status === 'backoff') {
+            ctx.save();
+            ctx.strokeStyle = vInfo.status === 'backoff' ? P.amber : P.emerald;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(pGs.x, pGs.y);
+            ctx.lineTo(pt.x, pt.y);
+            ctx.stroke();
+            ctx.restore();
+          } else if (vInfo.status === 'inline') {
+            ctx.save();
+            ctx.strokeStyle = P.rose;
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.moveTo(pGs.x, pGs.y);
+            ctx.lineTo(pt.x, pt.y);
+            ctx.stroke();
+            ctx.restore();
+          } else if (vInfo.status === 'excluded') {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(251,113,133,0.45)';
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(pGs.x, pGs.y);
+            ctx.lineTo(pt.x, pt.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        let col = P.cyan, rad = 3.2;
+        if (vInfo.status === 'serving') { col = P.emerald; rad = 5.4; }
+        else if (vInfo.status === 'backoff') { col = P.amber; rad = 5.2; }
+        else if (vInfo.status === 'inline') { col = P.rose; rad = 6.0; }
+        else if (vInfo.status === 'excluded') { col = P.rose; rad = 4.4; }
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.fill();
+        if (vInfo.status !== 'bg' || sat.id === state.selectedSatId || sat.id === state.hoveredSat3d) {
+          ctx.strokeStyle = sat.id === state.selectedSatId ? P.gold : '#ffffff';
+          ctx.lineWidth = sat.id === state.selectedSatId ? 2.2 : 1.2;
+          ctx.stroke();
+        }
+      } else {
+        // Non-visible satellite dot
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = P.light ? 'rgba(71,90,120,0.34)' : 'rgba(148,163,184,0.30)';
+        ctx.fill();
+      }
+    }
+
+    // Draw Ground Station Marker
+    ctx.beginPath();
+    ctx.arc(pGs.x, pGs.y, 5.2, 0, Math.PI * 2);
+    ctx.fillStyle = P.cyan;
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Draw Victim GSO Satellite Star Marker
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pGso.x, pGso.y, 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = P.gold;
+    ctx.shadowColor = P.gold;
+    ctx.shadowBlur = 12;
+    ctx.fill();
+    ctx.strokeStyle = '#080d1a';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+
+    // Labels
+    ctx.font = '700 11px "SF Mono", Menlo, monospace';
+    ctx.fillStyle = P.gold;
+    ctx.fillText(`Victim GSO (${victimGso.lonDeg.toFixed(0)}°E)`, pGso.x + 10, pGso.y + 4);
+    ctx.fillStyle = P.cyan;
+    ctx.fillText(`GS (${state.lat.toFixed(1)}°)`, pGs.x + 9, pGs.y - 6);
+
+    // Top-left scale legend pill
+    ctx.fillStyle = P.dim;
+    ctx.font = '600 10.5px "SF Mono", Menlo, monospace';
+    ctx.fillText(
+      isTrue ? `실축 1:1 · R_GSO = 6.62 R_E · h_NGSO = ${state.alt} km` : `압축 뷰 · Clarke Belt (35,786 km) + NGSO (${state.alt} km)`,
+      12, 20
+    );
+
+    document.getElementById('status3dLeft').textContent =
+      `가시 ${liveSnapshot.visCount}기 · 활성 SAT-${liveSnapshot.primaryId >= 0 ? String(liveSnapshot.primaryId).padStart(3, '0') : '없음'} · 회피구역 내 ${liveSnapshot.excludedCount}기`;
+  }
+
+  /* ---- 8B. 2D TOPOCENTRIC SKY DOME (Az/El POLAR PLOT) ---- */
+  function renderSkyDome() {
+    const cv = document.getElementById('cv2d');
+    const { ctx, w, h } = prepCanvas(cv);
+    const P = getPalette();
+
+    ctx.fillStyle = P.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = w * 0.5, cy = h * 0.51;
+    const R = Math.min(w, h) * 0.415;
+
+    // Helper: (azDeg, elDeg) -> (x, y) on polar sky dome (Zenith=center, Horizon=R, North=top, East=right)
+    const skyXY = (azDeg, elDeg) => {
+      const r = ((90 - Math.max(0, elDeg)) / 90) * R;
+      const a = (azDeg - 90) * DEG; // Az=0 -> -90 deg (top), Az=90 -> 0 deg (right)
+      return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+    };
+
+    // Sky background circle
+    const skyGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, R);
+    skyGrad.addColorStop(0, P.light ? '#eff6ff' : '#0d1a33');
+    skyGrad.addColorStop(1, P.light ? '#e2e8f0' : '#070c18');
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = skyGrad;
+    ctx.fill();
+
+    // Elevation rings: 0, 15, 30, 45, 60, 75 deg + minEl dashed ring
+    ctx.lineWidth = 1;
+    for (const el of [0, 30, 60]) {
+      const r = ((90 - el) / 90) * R;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = el === 0 ? P.axis : P.grid;
+      ctx.stroke();
+      ctx.fillStyle = P.dim;
+      ctx.font = '600 10px "SF Mono", monospace';
+      ctx.fillText(`${el}°`, cx + 4, cy - r + 11);
+    }
+
+    // Min Elevation mask ring
+    const rMinEl = ((90 - state.minEl) / 90) * R;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, rMinEl, 0, Math.PI * 2);
+    ctx.strokeStyle = P.light ? 'rgba(2,132,199,0.45)' : 'rgba(56,189,248,0.38)';
+    ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.restore();
+
+    // Azimuth spokes (N, E, S, W & 45 deg)
+    ctx.strokeStyle = P.grid;
+    for (let az = 0; az < 360; az += 45) {
+      const p = skyXY(az, 0);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
+    ctx.fillStyle = P.muted;
+    ctx.font = '700 11.5px "SF Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('N (0°)', cx, cy - R - 8);
+    ctx.fillText('S (180°)', cx, cy + R + 16);
+    ctx.textAlign = 'left';
+    ctx.fillText('E', cx + R + 8, cy + 4);
+    ctx.textAlign = 'right';
+    ctx.fillText('W', cx - R - 8, cy + 4);
+    ctx.textAlign = 'left';
+
+    // Clip dynamic overlays to horizon circle
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.clip();
+
+    // 1) Draw ±alpha_ex Exclusion Band along the entire visible GSO Arc!
+    if (state.showSkyBand && state.excl > 0.3 && gsoArcPoints.length > 1) {
+      const bandPx = (state.excl / 90) * R * 2;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(251, 113, 133, 0.20)';
+      ctx.lineWidth = bandPx;
+      ctx.beginPath();
+      for (let i = 0; i < gsoArcPoints.length; i++) {
+        const pt = skyXY(gsoArcPoints[i].az, gsoArcPoints[i].el);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      // Dashed outer boundary visual hint (slightly wider thin outline)
+      ctx.strokeStyle = 'rgba(251, 113, 133, 0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 3]);
+      // Offset normal lines on both sides of GSO arc
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        for (let i = 0; i < gsoArcPoints.length; i++) {
+          const p0 = skyXY(gsoArcPoints[Math.max(0, i - 1)].az, gsoArcPoints[Math.max(0, i - 1)].el);
+          const p1 = skyXY(gsoArcPoints[Math.min(gsoArcPoints.length - 1, i + 1)].az, gsoArcPoints[Math.min(gsoArcPoints.length - 1, i + 1)].el);
+          const tx = p1.x - p0.x, ty = p1.y - p0.y;
+          const tn = Math.hypot(tx, ty) || 1;
+          const nx = -ty / tn, ny = tx / tn;
+          const pc = skyXY(gsoArcPoints[i].az, gsoArcPoints[i].el);
+          const ox = pc.x + side * nx * (bandPx * 0.5);
+          const oy = pc.y + side * ny * (bandPx * 0.5);
+          if (i === 0) ctx.moveTo(ox, oy);
+          else ctx.lineTo(ox, oy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 2) Victim GSO Dish Gain Contours (ITU-R S.1428-1: -3 dB, -20 dB, -35 dB)
+    const pVictim = skyXY(victimGso.az, victimGso.el);
+    if (state.showSkyContours) {
+      const levels = [
+        { deg: Math.max(1.5, simResult.dishP.bw3db * 0.5), col: 'rgba(250,204,21,0.85)', lbl: '−3dB' },
+        { deg: Math.max(4.0, simResult.dishP.phiR * 2.5),  col: 'rgba(251,146,60,0.60)', lbl: '−25dB' },
+        { deg: state.excl,                                  col: 'rgba(251,113,133,0.75)', lbl: `α_ex ${state.excl}°` }
+      ];
+      for (const lv of levels) {
+        const rr = (lv.deg / 90) * R;
+        if (rr < 2) continue;
+        ctx.beginPath();
+        ctx.arc(pVictim.x, pVictim.y, rr, 0, Math.PI * 2);
+        ctx.strokeStyle = lv.col;
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([3, 3]);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+
+    // 3) Glowing Visible Clarke Belt Arc Line
+    if (gsoArcPoints.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = P.gold;
+      ctx.lineWidth = 2.6;
+      ctx.shadowColor = P.gold;
+      ctx.shadowBlur = 7;
+      ctx.beginPath();
+      for (let i = 0; i < gsoArcPoints.length; i++) {
+        const pt = skyXY(gsoArcPoints[i].az, gsoArcPoints[i].el);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 4) NGSO Past/Future Trails for visible satellites (top 14 brightest / serving / inline)
+    const vis = liveSnapshot.vis || [];
+    if (state.showSkyTrails) {
+      const trailSats = vis.slice(0, 14);
+      for (const v of trailSats) {
+        const sat = constellation[v.id];
+        if (!sat) continue;
+        ctx.beginPath();
+        let st = false;
+        const spanSec = state.alt > 3000 ? 1800 : 210;
+        const stepS = spanSec / 14;
+        for (let dtS = -spanSec; dtS <= spanSec; dtS += stepS) {
+          const tt = state.timeSec + dtS;
+          const th = OMEGA_E * tt;
+          const pos = satEcefAt(sat, tt, Math.cos(th), Math.sin(th));
+          const topo = ecefToTopocentric(pos, gsFrame);
+          if (topo.el >= 0) {
+            const pt = skyXY(topo.az, topo.el);
+            if (!st) { ctx.moveTo(pt.x, pt.y); st = true; }
+            else ctx.lineTo(pt.x, pt.y);
+          } else {
+            st = false;
+          }
+        }
+        ctx.strokeStyle = v.status === 'serving'
+          ? 'rgba(52,211,153,0.52)'
+          : (v.status === 'inline' || v.status === 'excluded'
+            ? 'rgba(251,113,133,0.45)'
+            : (P.light ? 'rgba(2,132,199,0.22)' : 'rgba(56,189,248,0.20)'));
+        ctx.lineWidth = (v.status === 'serving' || v.status === 'inline') ? 1.7 : 1.0;
+        ctx.stroke();
+      }
+    }
+
+    // 5) Draw separation vector from Victim GSO to Primary Serving Sat (and Excluded nearest sat)
+    screenSats2d = [];
+    for (const v of vis) {
+      const pt = skyXY(v.az, v.el);
+      screenSats2d.push({ id: v.id, x: pt.x, y: pt.y, vInfo: v });
+
+      if (v.status === 'serving' || v.status === 'backoff' || v.status === 'inline') {
+        ctx.save();
+        ctx.strokeStyle = v.status === 'inline' ? P.rose : (v.status === 'backoff' ? P.amber : P.emerald);
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(pVictim.x, pVictim.y);
+        ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+        // Midpoint alpha label
+        const mx = (pVictim.x + pt.x) * 0.5, my = (pVictim.y + pt.y) * 0.5;
+        ctx.fillStyle = v.status === 'inline' ? P.rose : P.emerald;
+        ctx.font = '700 10.5px "SF Mono", monospace';
+        ctx.fillText(`α=${v.alphaGso.toFixed(1)}°`, mx + 6, my - 4);
+        ctx.restore();
+      }
+    }
+
+    // Draw visible NGSO satellites
+    for (const item of screenSats2d) {
+      const { id, x, y, vInfo } = item;
+      let col = P.cyan, rad = 4.2;
+      if (vInfo.status === 'serving') { col = P.emerald; rad = 6.8; }
+      else if (vInfo.status === 'backoff') { col = P.amber; rad = 6.5; }
+      else if (vInfo.status === 'inline') { col = P.rose; rad = 7.4; }
+      else if (vInfo.status === 'excluded') { col = P.rose; rad = 5.4; }
+
+      if (vInfo.status === 'serving' || vInfo.status === 'inline') {
+        ctx.beginPath();
+        ctx.arc(x, y, rad + 4, 0, Math.PI * 2);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(x, y, rad, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.strokeStyle = (id === state.selectedSatId || id === state.hoveredSat2d) ? P.gold : '#ffffff';
+      ctx.lineWidth = (id === state.selectedSatId) ? 2.2 : 1.1;
+      ctx.stroke();
+
+      // X mark over excluded muted satellites
+      if (vInfo.status === 'excluded') {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x - 3, y - 3); ctx.lineTo(x + 3, y + 3);
+        ctx.moveTo(x + 3, y - 3); ctx.lineTo(x - 3, y + 3);
+        ctx.stroke();
+      }
+    }
+
+    // Draw Victim GSO Satellite Star on Sky Dome
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pVictim.x, pVictim.y, 7.2, 0, Math.PI * 2);
+    ctx.fillStyle = P.gold;
+    ctx.shadowColor = P.gold;
+    ctx.shadowBlur = 10;
+    ctx.fill();
+    ctx.strokeStyle = '#080d1a';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = P.gold;
+    ctx.font = '700 10.5px "SF Mono", monospace';
+    ctx.fillText('★ GSO', pVictim.x + 10, pVictim.y + 4);
+
+    ctx.restore(); // end horizon clip
+
+    // Legend top-left
+    ctx.font = '600 10.5px "SF Mono", monospace';
+    ctx.fillStyle = P.gold; ctx.fillText('━ Clarke Belt (GSO 아크)', 12, 20);
+    ctx.fillStyle = P.rose; ctx.fillText(`▓ ±${state.excl.toFixed(1)}° 회피 띠 / 차단(×)`, 12, 35);
+    ctx.fillStyle = P.emerald; ctx.fillText('● 활성 서비스 NGSO', 12, 50);
+
+    document.getElementById('status2dLeft').textContent =
+      `Clarke Belt 최고 앙각: ${(90 - Math.abs(state.lat) - Math.atan2(Math.sin(Math.abs(state.lat)*DEG), (R_GSO/RE) - Math.cos(Math.abs(state.lat)*DEG))*RAD).toFixed(1)}°`;
+    document.getElementById('status2dRight').textContent =
+      `피해 GSO: Az ${victimGso.az.toFixed(1)}° · El ${victimGso.el.toFixed(1)}°`;
+  }
+
+  /* ---- 8C. LATITUDE x EXCLUSION ANGLE HEATMAP ---- */
+  function renderLatMap() {
+    const cv = document.getElementById('cv2d');
+    const { ctx, w, h } = prepCanvas(cv);
+    const P = getPalette();
+    ctx.fillStyle = P.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const lm = computeLatMap();
+    const pad = { l: 54, r: 66, t: 28, b: 44 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const rows = lm.lats.length;
+    const cols = lm.excls.length;
+    const cellW = pw / cols;
+    const cellH = ph / rows;
+    const isMargin = state.latMetric === 'margin';
+
+    const colorForVal = (val) => {
+      if (isMargin) {
+        // -20 dB (crimson) -> 0 dB (gold) -> +20 dB (emerald)
+        const u = Math.max(0, Math.min(1, (val + 18) / 36));
+        if (u < 0.5) {
+          const t = u * 2;
+          return `rgb(${Math.round(235 + 15 * t)}, ${Math.round(68 + 136 * t)}, ${Math.round(95 - 60 * t)})`;
+        } else {
+          const t = (u - 0.5) * 2;
+          return `rgb(${Math.round(250 - 205 * t)}, ${Math.round(204 + 8 * t)}, ${Math.round(35 + 118 * t)})`;
+        }
+      } else {
+        // Availability 50% (crimson) -> 95% (amber) -> 100% (emerald)
+        const u = Math.max(0, Math.min(1, (val - 50) / 50));
+        if (u < 0.7) {
+          const t = u / 0.7;
+          return `rgb(${Math.round(235 + 15 * t)}, ${Math.round(68 + 120 * t)}, ${Math.round(95 - 55 * t)})`;
+        } else {
+          const t = (u - 0.7) / 0.3;
+          return `rgb(${Math.round(250 - 205 * t)}, ${Math.round(188 + 24 * t)}, ${Math.round(40 + 113 * t)})`;
+        }
+      }
+    };
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const val = isMargin ? lm.margins[r][c] : lm.avails[r][c];
+        const x = pad.l + c * cellW;
+        const y = pad.t + (rows - 1 - r) * cellH;
+        ctx.fillStyle = colorForVal(val);
+        ctx.fillRect(x + 1, y + 1, cellW - 2, cellH - 2);
+        // Numeric cell text
+        ctx.fillStyle = '#080d1a';
+        ctx.font = '700 10px "SF Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(isMargin ? `${val >= 0 ? '+' : ''}${val.toFixed(0)}` : `${val.toFixed(0)}%`, x + cellW * 0.5, y + cellH * 0.5 + 3.5);
+      }
+    }
+
+    // Current operating point crosshair
+    const curLat = Math.abs(state.lat);
+    const curX = pad.l + (Math.min(24, Math.max(0, state.excl)) / 24) * (pw - cellW) + cellW * 0.5;
+    const curY = pad.t + (1 - Math.min(60, curLat) / 60) * (ph - cellH) + cellH * 0.5;
+    ctx.beginPath();
+    ctx.arc(curX, curY, 7, 0, Math.PI * 2);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Axes labels
+    ctx.fillStyle = P.muted;
+    ctx.font = '600 10.5px "SF Mono", monospace';
+    ctx.textAlign = 'center';
+    for (let c = 0; c < cols; c++) {
+      ctx.fillText(`${lm.excls[c]}°`, pad.l + c * cellW + cellW * 0.5, pad.t + ph + 16);
+    }
+    ctx.fillText('GSO 아크 회피각 α_ex (°)', pad.l + pw * 0.5, h - 10);
+
+    ctx.textAlign = 'right';
+    for (let r = 0; r < rows; r += 2) {
+      const y = pad.t + (rows - 1 - r) * cellH + cellH * 0.5 + 3.5;
+      ctx.fillText(`${lm.lats[r]}°`, pad.l - 7, y);
+    }
+    ctx.save();
+    ctx.translate(15, pad.t + ph * 0.5);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillText('지구국 위도 |φ_GS| (°)', 0, 0);
+    ctx.restore();
+
+    // Colorbar on right
+    const cbX = w - 42, cbW = 14;
+    for (let i = 0; i < ph; i++) {
+      const frac = 1 - i / ph;
+      const v = isMargin ? (-18 + frac * 36) : (50 + frac * 50);
+      ctx.fillStyle = colorForVal(v);
+      ctx.fillRect(cbX, pad.t + i, cbW, 1.5);
+    }
+    ctx.strokeStyle = P.axis;
+    ctx.strokeRect(cbX, pad.t, cbW, ph);
+    ctx.fillStyle = P.muted;
+    ctx.textAlign = 'left';
+    ctx.font = '600 9.5px "SF Mono", monospace';
+    ctx.fillText(isMargin ? '+18' : '100%', cbX + 17, pad.t + 8);
+    ctx.fillText(isMargin ? '0 dB' : '75%', cbX + 17, pad.t + ph * 0.5 + 3);
+    ctx.fillText(isMargin ? '−18' : '50%', cbX + 17, pad.t + ph);
+
+    ctx.fillStyle = P.text;
+    ctx.font = '700 11px "SF Mono", monospace';
+    ctx.fillText(isMargin ? 'ITU EPFD 마스크 마진 (dB, 양수=PASS)' : 'NGSO 서비스 가용률 (%)', pad.l, 18);
+
+    document.getElementById('status2dLeft').textContent = `흰 원: 현재 운용점 (|φ|=${curLat.toFixed(1)}°, α_ex=${state.excl.toFixed(1)}°)`;
+    document.getElementById('status2dRight').textContent = '적도 부근일수록 Clarke Belt가 천정을 통과해 회피 난이도 상승';
+  }
+
+  /* ---- 8D. CHART 1: ITU-R RR ARTICLE 22 EPFD CCDF vs MASK ---- */
+  function renderCcdfChart() {
+    const cv = document.getElementById('cvCcdf');
+    const { ctx, w, h } = prepCanvas(cv);
+    const P = getPalette();
+
+    ctx.fillStyle = P.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 58, r: 18, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const xMin = -195, xMax = -125;
+    const xPx = (v) => pad.l + ((Math.max(xMin, Math.min(xMax, v)) - xMin) / (xMax - xMin)) * pw;
+
+    const isCcdf = state.ccdfMode === 'ccdf';
+    // Y-axis: CCDF log10(pExc) from 100% (top) down to 0.005% (bottom)
+    // Or CDF linear 0% (bottom) to 100% (top)
+    const yLogMin = -2.3, yLogMax = 2.0; // 0.005% .. 100%
+    const yPx = (pExc) => {
+      if (isCcdf) {
+        const clamped = Math.max(0.005, Math.min(100, pExc <= 0 ? 0.005 : pExc));
+        const lp = Math.log10(clamped);
+        return pad.t + ((yLogMax - lp) / (yLogMax - yLogMin)) * ph;
+      } else {
+        const cdf = 100 - Math.max(0, Math.min(100, pExc));
+        return pad.t + ((100 - cdf) / 100) * ph;
+      }
+    };
+
+    // Grid
+    ctx.strokeStyle = P.grid;
+    ctx.lineWidth = 1;
+    for (let xv = -190; xv <= -130; xv += 10) {
+      const x = xPx(xv);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = P.dim;
+      ctx.font = '600 10px "SF Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${xv}`, x, pad.t + ph + 15);
+    }
+    const yTicks = isCcdf ? [100, 10, 1, 0.1, 0.01] : [0, 25, 50, 75, 100];
+    for (const yt of yTicks) {
+      const y = isCcdf ? yPx(yt) : yPx(100 - yt);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = P.dim;
+      ctx.textAlign = 'right';
+      ctx.fillText(`${yt}%`, pad.l - 6, y + 3.5);
+    }
+
+    // Clip plot area
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(pad.l, pad.t, pw, ph);
+    ctx.clip();
+
+    // Shade ITU RR Art. 22 Forbidden Region (right/above mask)
+    const mask = simResult.mask;
+    ctx.beginPath();
+    ctx.moveTo(xPx(mask[0].limit), yPx(mask[0].pExc));
+    for (let i = 1; i < mask.length; i++) {
+      ctx.lineTo(xPx(mask[i].limit), yPx(mask[i].pExc));
+    }
+    ctx.lineTo(xPx(xMax), yPx(mask[mask.length - 1].pExc));
+    ctx.lineTo(xPx(xMax), yPx(100));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(251, 113, 133, 0.14)';
+    ctx.fill();
+
+    // Draw ITU RR Art. 22 Mask Line
+    ctx.beginPath();
+    for (let i = 0; i < mask.length; i++) {
+      const x = xPx(mask[i].limit), y = yPx(mask[i].pExc);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = P.rose;
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash([6, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Draw strategy curves
+    const styles = {
+      none:      { col: P.amber,   label: '회피 없음',    dash: [3, 3] },
+      exclusion: { col: P.emerald, label: '회피+전환',    dash: [] },
+      pitch:     { col: P.cyan,    label: '점진적 피치',  dash: [] },
+      nulling:   { col: P.violet,  label: '적응형 널링',  dash: [] }
+    };
+
+    const keysToDraw = state.compareAll ? ['none', 'exclusion', 'pitch', 'nulling'] : [state.strategy];
+    for (const k of keysToDraw) {
+      const c = simResult.ccdfs[k];
+      if (!c) continue;
+      const st = styles[k];
+      const isActive = k === state.strategy;
+      ctx.beginPath();
+      for (let i = 0; i < c.pts.length; i++) {
+        const x = xPx(c.pts[i].val), y = yPx(c.pts[i].pExc);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = st.col;
+      ctx.lineWidth = isActive ? 3.0 : 1.5;
+      ctx.globalAlpha = isActive ? 1.0 : 0.62;
+      ctx.setLineDash(isActive ? [] : st.dash);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1.0;
+
+      // Peak dot
+      const pk = c.pts[c.pts.length - 1];
+      ctx.beginPath();
+      ctx.arc(xPx(pk.val), yPx(pk.pExc), isActive ? 4.5 : 3.0, 0, Math.PI * 2);
+      ctx.fillStyle = st.col;
+      ctx.fill();
+    }
+
+    // Live current EPFD vertical cursor
+    const liveX = xPx(liveSnapshot.epfdDownDb);
+    ctx.strokeStyle = P.gold;
+    ctx.lineWidth = 1.3;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(liveX, pad.t); ctx.lineTo(liveX, pad.t + ph); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Forbidden label inside shaded area
+    ctx.fillStyle = P.rose;
+    ctx.font = '700 10.5px "SF Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('ITU Art. 22 금지 영역 (FAIL)', Math.min(pad.l + pw - 165, xPx(-158)), pad.t + 18);
+
+    ctx.restore();
+
+    // Axes border
+    ctx.strokeStyle = P.axis;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+    // Axis titles
+    ctx.fillStyle = P.muted;
+    ctx.font = '600 10.5px "SF Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('EPFD↓ [dB(W / (m² · 40 kHz))]', pad.l + pw * 0.5, h - 8);
+    ctx.save();
+    ctx.translate(15, pad.t + ph * 0.5);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(isCcdf ? '초과 시간 확률 (% · Log)' : '누적 확률 CDF (%)', 0, 0);
+    ctx.restore();
+
+    // Compact legend with clean translucent pill at bottom-left inside plot
+    ctx.font = '700 10px "SF Mono", monospace';
+    ctx.textAlign = 'left';
+    let totalW = 10;
+    const legItems = keysToDraw.map(k => {
+      const st = styles[k];
+      const tag = (k === state.strategy ? '★' : '•') + st.label;
+      const tw = ctx.measureText(tag).width;
+      totalW += tw + 12;
+      return { col: st.col, tag, tw };
+    });
+    const boxX = pad.l + 6, boxY = pad.t + ph - 24;
+    ctx.fillStyle = P.light ? 'rgba(255,255,255,0.88)' : 'rgba(9,16,32,0.86)';
+    ctx.fillRect(boxX, boxY, Math.min(pw - 12, totalW), 18);
+    ctx.strokeStyle = P.grid;
+    ctx.strokeRect(boxX, boxY, Math.min(pw - 12, totalW), 18);
+    let lx = boxX + 7, ly = boxY + 12.5;
+    for (const it of legItems) {
+      ctx.fillStyle = it.col;
+      ctx.fillText(it.tag, lx, ly);
+      lx += it.tw + 11;
+    }
+  }
+
+  /* ---- 8E. CHART 2: TIME SERIES EPFD(t) & SEPARATION ANGLE alpha(t) ---- */
+  function renderTimeSeriesChart() {
+    const cv = document.getElementById('cvSeries');
+    const { ctx, w, h } = prepCanvas(cv);
+    const P = getPalette();
+
+    ctx.fillStyle = P.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 54, r: 52, t: 20, b: 36 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    const topH = ph * 0.56;
+    const gapH = 12;
+    const botY = pad.t + topH + gapH;
+    const botH = ph - topH - gapH;
+
+    const r = simResult;
+    const xPx = (t) => pad.l + (t / r.totalSec) * pw;
+
+    // Top sub-panel: EPFD_down(t) [-195 .. -125]
+    const eMin = -195, eMax = -125;
+    const yEpfd = (v) => pad.t + ((eMax - Math.max(eMin, Math.min(eMax, v))) / (eMax - eMin)) * topH;
+
+    // Grid top
+    ctx.strokeStyle = P.grid;
+    ctx.lineWidth = 1;
+    for (const ev of [-185, -170, -160, -140]) {
+      const y = yEpfd(ev);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = P.dim;
+      ctx.font = '600 9.5px "SF Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${ev}`, pad.l - 5, y + 3);
+    }
+
+    // ITU Ceiling line (-160 dB)
+    const yCeil = yEpfd(r.mask[r.mask.length - 1].limit);
+    ctx.save();
+    ctx.strokeStyle = P.rose;
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([5, 3]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yCeil); ctx.lineTo(pad.l + pw, yCeil); ctx.stroke();
+    ctx.restore();
+
+    // Baseline (No Mitigation) ghost trace if comparing so inline spikes are visually obvious!
+    if (state.compareAll && state.strategy !== 'none' && r.epfdNone) {
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i < r.steps; i++) {
+        const x = xPx(r.times[i]);
+        const y = yEpfd(r.epfdNone[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.38)';
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([3, 2.5]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Active EPFD(t) trace
+    ctx.beginPath();
+    for (let i = 0; i < r.steps; i++) {
+      const x = xPx(r.times[i]);
+      const y = yEpfd(r.epfdDown[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = P.amber;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Switchover ticks
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.38)';
+    ctx.lineWidth = 1;
+    for (const sw of r.switchEvents) {
+      const x = xPx(sw.t);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + topH); ctx.stroke();
+    }
+
+    // Bottom sub-panel: alpha_serving(t) & alpha_min(t) [0 .. 50 deg]
+    const aMax = 50;
+    const yAng = (a) => botY + ((aMax - Math.max(0, Math.min(aMax, a))) / aMax) * botH;
+
+    // Shade Exclusion Zone [0 .. alpha_ex]
+    const yEx = yAng(state.excl);
+    ctx.fillStyle = 'rgba(251, 113, 133, 0.14)';
+    ctx.fillRect(pad.l, yEx, pw, botY + botH - yEx);
+    ctx.strokeStyle = P.rose;
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yEx); ctx.lineTo(pad.l + pw, yEx); ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (const av of [0, 15, 30, 45]) {
+      const y = yAng(av);
+      ctx.strokeStyle = P.grid;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = P.dim;
+      ctx.textAlign = 'right';
+      ctx.fillText(`${av}°`, pad.l - 5, y + 3);
+    }
+
+    // Nearest visible satellite angle alphaMin(t) (thin rose)
+    ctx.beginPath();
+    for (let i = 0; i < r.steps; i++) {
+      const x = xPx(r.times[i]), y = yAng(r.alphaMin[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = 'rgba(251,113,133,0.55)';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    // Active Serving satellite angle alphaServ(t) (bright emerald)
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i < r.steps; i++) {
+      if (Number.isNaN(r.alphaServ[i])) { started = false; continue; }
+      const x = xPx(r.times[i]), y = yAng(r.alphaServ[i]);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = P.emerald;
+    ctx.lineWidth = 1.9;
+    ctx.stroke();
+
+    // Current time cursor across both panels
+    const cx = xPx(state.timeSec);
+    ctx.strokeStyle = P.gold;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, botY + botH); ctx.stroke();
+
+    // Borders & X-axis labels
+    ctx.strokeStyle = P.axis;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad.l, pad.t, pw, topH);
+    ctx.strokeRect(pad.l, botY, pw, botH);
+
+    ctx.fillStyle = P.dim;
+    ctx.font = '600 10px "SF Mono", monospace';
+    ctx.textAlign = 'center';
+    for (let k = 0; k <= 6; k++) {
+      const tm = (k / 6) * state.winMin;
+      ctx.fillText(`${Math.round(tm)}m`, xPx(tm * 60), botY + botH + 15);
+    }
+    ctx.fillStyle = P.muted;
+    ctx.fillText('시뮬레이션 경과 시간 (분 · 클릭하여 점프)', pad.l + pw * 0.5, h - 6);
+
+    // Right labels
+    ctx.textAlign = 'left';
+    ctx.font = '700 9.5px "SF Mono", monospace';
+    ctx.fillStyle = P.amber;   ctx.fillText('EPFD↓', pad.l + pw + 5, pad.t + 14);
+    ctx.fillStyle = P.rose;    ctx.fillText('한계선', pad.l + pw + 5, yCeil + 3);
+    ctx.fillStyle = P.emerald; ctx.fillText('활성α', pad.l + pw + 5, botY + 14);
+    ctx.fillStyle = P.rose;    ctx.fillText('α_ex', pad.l + pw + 5, yEx + 3);
+  }
+
+  /* ---- 8F. CHART 3: ITU-R S.1428-1 GSO ANTENNA PATTERN + LIVE SATS ---- */
+  function renderAntennaChart() {
+    const cv = document.getElementById('cvAnt');
+    const { ctx, w, h } = prepCanvas(cv);
+    const P = getPalette();
+
+    ctx.fillStyle = P.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 54, r: 18, t: 22, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const dishP = simResult.dishP;
+    // Log angle X-axis [0.1 deg .. 60 deg]
+    const lMin = Math.log10(0.1), lMax = Math.log10(60);
+    const xPx = (deg) => pad.l + ((Math.log10(Math.max(0.1, Math.min(60, deg))) - lMin) / (lMax - lMin)) * pw;
+
+    // Relative Gain Y-axis [-65 .. +2 dB]
+    const yMin = -65, yMax = 2;
+    const yPx = (db) => pad.t + ((yMax - Math.max(yMin, Math.min(yMax, db))) / (yMax - yMin)) * ph;
+
+    // Grid
+    ctx.strokeStyle = P.grid;
+    ctx.lineWidth = 1;
+    for (const deg of [0.1, 0.3, 1, 3, 10, 30, 60]) {
+      const x = xPx(deg);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = P.dim;
+      ctx.font = '600 10px "SF Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${deg}°`, x, pad.t + ph + 15);
+    }
+    for (let db = 0; db >= -60; db -= 15) {
+      const y = yPx(db);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = P.dim;
+      ctx.textAlign = 'right';
+      ctx.fillText(`${db} dB`, pad.l - 5, y + 3.5);
+    }
+
+    // Shade Exclusion Zone [0.1 .. alpha_ex]
+    if (state.excl > 0.1) {
+      const xEx = xPx(state.excl);
+      ctx.fillStyle = 'rgba(251, 113, 133, 0.13)';
+      ctx.fillRect(pad.l, pad.t, xEx - pad.l, ph);
+      ctx.strokeStyle = P.rose;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(xEx, pad.t); ctx.lineTo(xEx, pad.t + ph); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Reference comparison curves (0.6m vs 3.0m dashed ghost)
+    const refDishes = [0.6, 3.0].filter(d => Math.abs(d - state.dish) > 0.2);
+    for (const rd of refDishes) {
+      const rp = gsoDishParams(rd, simResult.band.fGHz);
+      ctx.beginPath();
+      for (let i = 0; i <= 180; i++) {
+        const deg = Math.pow(10, lMin + (i / 180) * (lMax - lMin));
+        const rel = ituS1428Gain(deg, rp) - rp.gMax;
+        const x = xPx(deg), y = yPx(rel);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = P.dim;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([3, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1.0;
+    }
+
+    // Active GSO Dish ITU-R S.1428-1 Relative Gain Envelope
+    ctx.beginPath();
+    for (let i = 0; i <= 220; i++) {
+      const deg = Math.pow(10, lMin + (i / 220) * (lMax - lMin));
+      const rel = ituS1428Gain(deg, dishP) - dishP.gMax;
+      const x = xPx(deg), y = yPx(rel);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = P.gold;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    // NGSO Transmit Beam ITU-R S.1528 Relative Pattern (cyan dashed)
+    const ngsoBw = state.alt > 3000 ? 5.2 : (state.alt > 900 ? 3.5 : 2.8);
+    ctx.beginPath();
+    for (let i = 0; i <= 160; i++) {
+      const deg = Math.pow(10, lMin + (i / 160) * (lMax - lMin));
+      const rel = ituS1528RelGain(deg, ngsoBw);
+      const x = xPx(deg), y = yPx(rel);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = P.cyan;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Plot every live visible NGSO satellite on the S.1428 curve!
+    const vis = liveSnapshot.vis || [];
+    for (const v of vis) {
+      const x = xPx(v.alphaGso);
+      const y = yPx(v.grRelDb);
+      const isServ = v.status === 'serving' || v.status === 'backoff';
+      const isBad = v.status === 'inline' || v.status === 'excluded';
+      ctx.beginPath();
+      ctx.arc(x, y, isServ || isBad ? 5.2 : 3.0, 0, Math.PI * 2);
+      ctx.fillStyle = v.status === 'serving' ? P.emerald : (v.status === 'backoff' ? P.amber : (isBad ? P.rose : P.cyan));
+      ctx.fill();
+      if (isServ || isBad) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+      }
+    }
+
+    ctx.strokeStyle = P.axis;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+    // Legend & axis labels
+    ctx.fillStyle = P.muted;
+    ctx.font = '600 10.5px "SF Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('피해 GSO 안테나 이축각 φ = α_GSO (° · Log)', pad.l + pw * 0.5, h - 8);
+    ctx.save();
+    ctx.translate(15, pad.t + ph * 0.5);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('상대 이득 G(φ) − G_max (dB)', 0, 0);
+    ctx.restore();
+
+    ctx.textAlign = 'right';
+    ctx.font = '700 10px "SF Mono", monospace';
+    ctx.fillStyle = P.gold; ctx.fillText(`━ GSO S.1428 (${state.dish}m)`, pad.l + pw - 8, pad.t + 16);
+    ctx.fillStyle = P.cyan; ctx.fillText(`┅ NGSO S.1528 (θ_3dB ${ngsoBw}°)`, pad.l + pw - 8, pad.t + 30);
+    ctx.fillStyle = P.rose; ctx.fillText(`▓ 회피각 α_ex=${state.excl}°`, pad.l + pw - 8, pad.t + 44);
+  }
+
+  /* ---- 8G. CHART 4A: EXCLUSION ANGLE SWEEP TRADEOFF ---- */
+  function renderTradeoffChart() {
+    const cv = document.getElementById('cvTrade');
+    const { ctx, w, h } = prepCanvas(cv);
+    const P = getPalette();
+
+    ctx.fillStyle = P.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    if (!sweepData) return;
+    const pad = { l: 54, r: 52, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const xPx = (ex) => pad.l + (ex / 25) * pw;
+    // Left Y: EPFD Margin [-30 .. +25 dB]
+    const mMin = -30, mMax = 25;
+    const yM = (m) => pad.t + ((mMax - Math.max(mMin, Math.min(mMax, m))) / (mMax - mMin)) * ph;
+    // Right Y: NGSO Availability [40 .. 102 %]
+    const aMin = 40, aMax = 102;
+    const yA = (a) => pad.t + ((aMax - Math.max(aMin, Math.min(aMax, a))) / (aMax - aMin)) * ph;
+
+    // Grid
+    ctx.strokeStyle = P.grid;
+    ctx.lineWidth = 1;
+    for (let ex = 0; ex <= 25; ex += 5) {
+      const x = xPx(ex);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = P.dim;
+      ctx.font = '600 10px "SF Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${ex}°`, x, pad.t + ph + 15);
+    }
+    for (const mv of [-20, -10, 0, 10, 20]) {
+      const y = yM(mv);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = mv === 0 ? P.rose : P.dim;
+      ctx.textAlign = 'right';
+      ctx.fillText(`${mv >= 0 ? '+' : ''}${mv}`, pad.l - 5, y + 3.5);
+    }
+    for (const av of [50, 70, 90, 100]) {
+      const y = yA(av);
+      ctx.fillStyle = P.cyan;
+      ctx.textAlign = 'left';
+      ctx.fillText(`${av}%`, pad.l + pw + 6, y + 3.5);
+    }
+
+    // Highlight PASS Sweet Spot (Margin >= 0 & Avail >= 95%)
+    for (let i = 0; i < sweepData.excls.length - 1; i++) {
+      if (sweepData.margin[i] >= 0 && sweepData.avail[i] >= 95) {
+        const x1 = xPx(sweepData.excls[i]), x2 = xPx(sweepData.excls[i + 1]);
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.11)';
+        ctx.fillRect(x1, pad.t, x2 - x1, ph);
+      }
+    }
+
+    // 0 dB PASS threshold line
+    const y0 = yM(0);
+    ctx.strokeStyle = P.rose;
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([5, 3]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(pad.l + pw, y0); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Margin curve (Emerald)
+    ctx.beginPath();
+    for (let i = 0; i < sweepData.excls.length; i++) {
+      const x = xPx(sweepData.excls[i]), y = yM(sweepData.margin[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = P.emerald;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    // Availability curve (Cyan)
+    ctx.beginPath();
+    for (let i = 0; i < sweepData.excls.length; i++) {
+      const x = xPx(sweepData.excls[i]), y = yA(sweepData.avail[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = P.cyan;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Points
+    for (let i = 0; i < sweepData.excls.length; i++) {
+      const x = xPx(sweepData.excls[i]);
+      ctx.beginPath(); ctx.arc(x, yM(sweepData.margin[i]), 3.5, 0, Math.PI * 2); ctx.fillStyle = P.emerald; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, yA(sweepData.avail[i]), 3.2, 0, Math.PI * 2); ctx.fillStyle = P.cyan; ctx.fill();
+    }
+
+    // Current alpha_ex vertical marker
+    const curX = xPx(Math.min(25, state.excl));
+    ctx.strokeStyle = P.gold;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(curX, pad.t); ctx.lineTo(curX, pad.t + ph); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = P.axis;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+    ctx.fillStyle = P.muted;
+    ctx.font = '600 10.5px "SF Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('GSO 아크 회피각 α_ex (°)', pad.l + pw * 0.5, h - 8);
+    ctx.save();
+    ctx.translate(14, pad.t + ph * 0.5);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = P.emerald;
+    ctx.fillText('ITU EPFD 마진 (dB)', 0, 0);
+    ctx.restore();
+
+    ctx.textAlign = 'left';
+    ctx.font = '700 10px "SF Mono", monospace';
+    ctx.fillStyle = P.emerald; ctx.fillText('● EPFD 마스크 마진 (좌축)', pad.l + 8, pad.t + 16);
+    ctx.fillStyle = P.cyan;    ctx.fillText('● NGSO 가용률 (우축)', pad.l + 172, pad.t + 16);
+  }
+
+  /* ---- 8H. CHART 4B: UPLINK EPFD_UP TIME SERIES vs ITU TABLE 22-2 ---- */
+  function renderUplinkChart() {
+    const cv = document.getElementById('cvTrade');
+    const { ctx, w, h } = prepCanvas(cv);
+    const P = getPalette();
+    ctx.fillStyle = P.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 56, r: 18, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    const r = simResult;
+
+    const xPx = (t) => pad.l + (t / r.totalSec) * pw;
+    const yMin = -205, yMax = -145;
+    const yPx = (v) => pad.t + ((yMax - Math.max(yMin, Math.min(yMax, v))) / (yMax - yMin)) * ph;
+
+    ctx.strokeStyle = P.grid;
+    ctx.lineWidth = 1;
+    for (let yv = -200; yv <= -150; yv += 10) {
+      const y = yPx(yv);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = P.dim;
+      ctx.font = '600 10px "SF Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${yv}`, pad.l - 5, y + 3.5);
+    }
+
+    // ITU Table 22-2 Ceiling (-160 / -162 dB)
+    const yLim = yPx(r.band.epfdUpLimit);
+    ctx.fillStyle = 'rgba(251, 113, 133, 0.14)';
+    ctx.fillRect(pad.l, pad.t, pw, yLim - pad.t);
+    ctx.strokeStyle = P.rose;
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([5, 3]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yLim); ctx.lineTo(pad.l + pw, yLim); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.beginPath();
+    for (let i = 0; i < r.steps; i++) {
+      const x = xPx(r.times[i]), y = yPx(r.epfdUp[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = P.violet;
+    ctx.lineWidth = 2.0;
+    ctx.stroke();
+
+    const cx = xPx(state.timeSec);
+    ctx.strokeStyle = P.gold;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, pad.t + ph); ctx.stroke();
+
+    ctx.strokeStyle = P.axis;
+    ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+    ctx.fillStyle = P.muted;
+    ctx.font = '600 10.5px "SF Mono", monospace';
+    ctx.textAlign = 'center';
+    for (let k = 0; k <= 6; k++) {
+      const tm = (k / 6) * state.winMin;
+      ctx.fillText(`${Math.round(tm)}m`, xPx(tm * 60), pad.t + ph + 15);
+    }
+    ctx.fillText('상향링크 EPFD↑(t) · NGSO 단말 → 피해 GSO 위성', pad.l + pw * 0.5, h - 8);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = P.rose;
+    ctx.fillText(`ITU Table 22-2 상한 (${r.band.epfdUpLimit.toFixed(0)} dBW/m²/40kHz)`, pad.l + 8, yLim - 6);
+  }
+
+  /* =========================================================================
+   * 9. INTERACTIVE EVENTS, PRESETS, ANIMATION & EXPORT
+   * ========================================================================= */
+  function bindRangePair(rangeId, numId, key, afterFn) {
+    const rEl = document.getElementById(rangeId);
+    const nEl = document.getElementById(numId);
+    const apply = (val) => {
+      const v = parseFloat(val);
+      if (Number.isNaN(v)) return;
+      const cl = Math.max(parseFloat(rEl.min), Math.min(parseFloat(rEl.max), v));
+      state[key] = cl;
+      rEl.value = String(cl);
+      nEl.value = String(cl);
+      afterFn();
+    };
+    rEl.addEventListener('input', () => apply(rEl.value));
+    nEl.addEventListener('change', () => apply(nEl.value));
+  }
+
+  function syncControlsFromState() {
+    const setPair = (rId, nId, v) => {
+      document.getElementById(rId).value = String(v);
+      document.getElementById(nId).value = String(v);
+    };
+    setPair('inpAltR', 'inpAltN', state.alt);
+    setPair('inpIncR', 'inpIncN', state.inc);
+    setPair('inpPlanesR', 'inpPlanesN', state.planes);
+    setPair('inpSatsR', 'inpSatsN', state.sats);
+    setPair('inpMinElR', 'inpMinElN', state.minEl);
+    setPair('inpEirpR', 'inpEirpN', state.eirp);
+    setPair('inpLatR', 'inpLatN', state.lat);
+    setPair('inpGsoOffR', 'inpGsoOffN', state.gsoOff);
+    setPair('inpExclR', 'inpExclN', state.excl);
+    setPair('inpNullDbR', 'inpNullDbN', state.nullDb);
+    setPair('inpNcoR', 'inpNcoN', state.nCo);
+    setPair('inpTsysR', 'inpTsysN', state.tSys);
+
+    document.getElementById('selSitePreset').value = state.site;
+    document.getElementById('selBand').value = state.band;
+    document.getElementById('selDish').value = String(state.dish);
+    document.getElementById('selStrategy').value = state.strategy;
+    document.getElementById('selWindow').value = String(state.winMin);
+    document.getElementById('selStep').value = String(state.dt);
+    document.getElementById('chkArcMode').checked = state.arcMode;
+    document.getElementById('chkCompareAll').checked = state.compareAll;
+
+    document.getElementById('btnWalkerDelta').classList.toggle('active', state.walkerType === 'delta');
+    document.getElementById('btnWalkerStar').classList.toggle('active', state.walkerType === 'star');
+  }
+
+  function focusCameraOnGs() {
+    // Rotate camera so GS longitude faces viewer
+    state.camYaw = (90 - state.lon) * DEG;
+    state.camPitch = Math.max(-0.9, Math.min(0.9, state.lat * DEG * 0.72 + 0.14));
+  }
+
+  function applyScenarioPreset(key) {
+    const p = SCENARIO_PRESETS[key];
+    if (!p) return;
+    Object.assign(state, p);
+    state.selectedSatId = -1;
+    syncControlsFromState();
+    focusCameraOnGs();
+    document.querySelectorAll('#scenarioPresets .preset-chip').forEach(b => {
+      b.classList.toggle('active', b.dataset.preset === key);
+    });
+    runFullSimulation();
+    // Jump directly to worst inline event on inlineFail so user immediately sees it!
+    if (key === 'inlineFail' && simResult) {
+      state.timeSec = simResult.worstTime;
+      updateLiveEpoch();
+    }
+  }
+
+  // Bind all parameter controls
+  bindRangePair('inpAltR', 'inpAltN', 'alt', runFullSimulation);
+  bindRangePair('inpIncR', 'inpIncN', 'inc', runFullSimulation);
+  bindRangePair('inpPlanesR', 'inpPlanesN', 'planes', runFullSimulation);
+  bindRangePair('inpSatsR', 'inpSatsN', 'sats', runFullSimulation);
+  bindRangePair('inpMinElR', 'inpMinElN', 'minEl', runFullSimulation);
+  bindRangePair('inpEirpR', 'inpEirpN', 'eirp', runFullSimulation);
+  bindRangePair('inpLatR', 'inpLatN', 'lat', () => { focusCameraOnGs(); runFullSimulation(); });
+  bindRangePair('inpGsoOffR', 'inpGsoOffN', 'gsoOff', runFullSimulation);
+  bindRangePair('inpExclR', 'inpExclN', 'excl', runFullSimulation);
+  bindRangePair('inpNullDbR', 'inpNullDbN', 'nullDb', runFullSimulation);
+  bindRangePair('inpNcoR', 'inpNcoN', 'nCo', runFullSimulation);
+  bindRangePair('inpTsysR', 'inpTsysN', 'tSys', runFullSimulation);
+
+  document.getElementById('btnWalkerDelta').addEventListener('click', () => {
+    state.walkerType = 'delta';
+    syncControlsFromState();
+    runFullSimulation();
+  });
+  document.getElementById('btnWalkerStar').addEventListener('click', () => {
+    state.walkerType = 'star';
+    syncControlsFromState();
+    runFullSimulation();
+  });
+  document.getElementById('selSitePreset').addEventListener('change', (e) => {
+    const sp = SITE_PRESETS[e.target.value];
+    if (!sp) return;
+    state.site = e.target.value;
+    state.lat = sp.lat;
+    state.lon = sp.lon;
+    syncControlsFromState();
+    focusCameraOnGs();
+    runFullSimulation();
+  });
+  document.getElementById('selBand').addEventListener('change', (e) => { state.band = e.target.value; runFullSimulation(); });
+  document.getElementById('selDish').addEventListener('change', (e) => { state.dish = parseFloat(e.target.value); runFullSimulation(); });
+  document.getElementById('selStrategy').addEventListener('change', (e) => { state.strategy = e.target.value; runFullSimulation(); });
+  document.getElementById('selWindow').addEventListener('change', (e) => { state.winMin = parseInt(e.target.value, 10); runFullSimulation(); });
+  document.getElementById('selStep').addEventListener('change', (e) => { state.dt = parseInt(e.target.value, 10); runFullSimulation(); });
+  document.getElementById('chkArcMode').addEventListener('change', (e) => { state.arcMode = e.target.checked; runFullSimulation(); });
+  document.getElementById('chkCompareAll').addEventListener('change', (e) => { state.compareAll = e.target.checked; runFullSimulation(); });
+
+  document.querySelectorAll('#scenarioPresets .preset-chip').forEach(btn => {
+    btn.addEventListener('click', () => applyScenarioPreset(btn.dataset.preset));
+  });
+
+  // Jump buttons
+  document.getElementById('btnJumpWorst').addEventListener('click', () => {
+    if (!simResult) return;
+    state.playing = false;
+    document.getElementById('btnPlay').textContent = '▶ 실시간 재생';
+    state.timeSec = simResult.worstTime;
+    updateLiveEpoch();
+  });
+
+  let switchCursor = 0;
+  document.getElementById('btnJumpSwitch').addEventListener('click', () => {
+    if (!simResult || simResult.switchEvents.length === 0) return;
+    state.playing = false;
+    document.getElementById('btnPlay').textContent = '▶ 실시간 재생';
+    switchCursor = (switchCursor + 1) % simResult.switchEvents.length;
+    state.timeSec = simResult.switchEvents[switchCursor].t;
+    updateLiveEpoch();
+  });
+
+  // Timeline scrubber & play loop
+  document.getElementById('inpTimeR').addEventListener('input', (e) => {
+    state.timeSec = parseFloat(e.target.value);
+    updateLiveEpoch();
+  });
+  document.getElementById('selSpeed').addEventListener('change', (e) => {
+    state.speed = parseFloat(e.target.value);
+  });
+  let lastFrameMs = 0;
+  function animLoop(nowMs) {
+    if (state.playing && simResult) {
+      if (lastFrameMs > 0) {
+        const dtReal = Math.min(0.1, (nowMs - lastFrameMs) / 1000);
+        state.timeSec = (state.timeSec + dtReal * state.speed) % simResult.totalSec;
+        updateLiveEpoch();
+      }
+      lastFrameMs = nowMs;
+      requestAnimationFrame(animLoop);
+    } else {
+      lastFrameMs = 0;
+    }
+  }
+  document.getElementById('btnPlay').addEventListener('click', () => {
+    state.playing = !state.playing;
+    document.getElementById('btnPlay').textContent = state.playing ? '⏸ 일시정지' : '▶ 실시간 재생';
+    if (state.playing) {
+      lastFrameMs = performance.now();
+      requestAnimationFrame(animLoop);
+    }
+  });
+
+  // 3D Panel toggles & drag/zoom
+  document.querySelectorAll('#scale3dPills .metric-pill').forEach(b => {
+    b.addEventListener('click', () => {
+      state.scale3d = b.dataset.scale;
+      document.querySelectorAll('#scale3dPills .metric-pill').forEach(x => x.classList.toggle('active', x === b));
+      render3DGlobe();
+    });
+  });
+  document.getElementById('chk3dOrbits').addEventListener('change', (e) => { state.show3dOrbits = e.target.checked; render3DGlobe(); });
+  document.getElementById('chk3dCone').addEventListener('change', (e) => { state.show3dCone = e.target.checked; render3DGlobe(); });
+  document.getElementById('chk3dRays').addEventListener('change', (e) => { state.show3dRays = e.target.checked; render3DGlobe(); });
+  document.getElementById('btnFocusGs').addEventListener('click', () => { focusCameraOnGs(); state.camZoom = 1.0; render3DGlobe(); });
+  document.getElementById('btnReset3d').addEventListener('click', () => { state.camYaw = -0.55; state.camPitch = 0.42; state.camZoom = 1.0; render3DGlobe(); });
+
+  // 3D canvas drag & hover
+  const cv3d = document.getElementById('cv3d');
+  const tip3d = document.getElementById('tip3d');
+  let drag3d = false, lastX = 0, lastY = 0;
+  cv3d.addEventListener('mousedown', (e) => { drag3d = true; lastX = e.clientX; lastY = e.clientY; });
+  window.addEventListener('mouseup', () => { drag3d = false; });
+  window.addEventListener('mousemove', (e) => {
+    if (!drag3d) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    state.camYaw += dx * 0.008;
+    state.camPitch = Math.max(-1.4, Math.min(1.4, state.camPitch + dy * 0.008));
+    render3DGlobe();
+  });
+  cv3d.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const fac = e.deltaY < 0 ? 1.1 : 0.91;
+    state.camZoom = Math.max(0.45, Math.min(3.2, state.camZoom * fac));
+    render3DGlobe();
+  }, { passive: false });
+
+  function handleSatHover(e, list, tipEl, hoverKey) {
+    const rect = e.target.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    let best = null, bestD = 14;
+    for (const s of list) {
+      const d = Math.hypot(s.x - mx, s.y - my);
+      if (d < bestD) { bestD = d; best = s; }
+    }
+    if (best) {
+      const v = best.vInfo;
+      state[hoverKey] = best.id;
+      tipEl.style.display = 'block';
+      tipEl.style.left = `${Math.min(rect.width - 210, mx + 14)}px`;
+      tipEl.style.top = `${Math.max(8, my - 14)}px`;
+      tipEl.innerHTML = `<b>SAT-${String(v.id).padStart(3, '0')}</b> (P${v.plane + 1}/S${v.slot + 1})<br/>`
+        + `El ${v.el.toFixed(1)}° · Az ${v.az.toFixed(1)}° · d ${Math.round(v.dist)} km<br/>`
+        + `α_GSO: <b>${v.alphaGso.toFixed(1)}°</b> · α_arc: <b>${v.alphaArc.toFixed(1)}°</b><br/>`
+        + `EPFD_i: ${v.epfdDb.toFixed(1)} dB (${v.contribPct.toFixed(1)}%)<br/>`
+        + `GSO 상대이득: ${v.grRelDb.toFixed(1)} dB · I/N: ${v.inDb.toFixed(1)} dB`;
+    } else {
+      state[hoverKey] = -1;
+      tipEl.style.display = 'none';
+    }
+  }
+  cv3d.addEventListener('mousemove', (e) => { if (!drag3d) handleSatHover(e, screenSats3d, tip3d, 'hoveredSat3d'); });
+  cv3d.addEventListener('mouseleave', () => { state.hoveredSat3d = -1; tip3d.style.display = 'none'; });
+  cv3d.addEventListener('click', () => {
+    if (state.hoveredSat3d >= 0) {
+      state.selectedSatId = state.hoveredSat3d;
+      updateUIReadouts();
+      renderAllCanvases();
+    }
+  });
+
+  // 2D Sky Dome / LatMap tabs & hover
+  const cv2d = document.getElementById('cv2d');
+  const tip2d = document.getElementById('tip2d');
+  document.querySelectorAll('#view2dTabs .metric-pill').forEach(b => {
+    b.addEventListener('click', () => {
+      state.v2dMode = b.dataset.v2d;
+      document.querySelectorAll('#view2dTabs .metric-pill').forEach(x => x.classList.toggle('active', x === b));
+      const isSky = state.v2dMode === 'skydome';
+      document.getElementById('toolbarSky').style.display = isSky ? 'flex' : 'none';
+      document.getElementById('toolbarLat').style.display = isSky ? 'none' : 'flex';
+      document.getElementById('panel2dTitle').textContent = isSky
+        ? '2D 지상국 하늘도 (Az/El) · GSO 아크 회피 띠'
+        : '위도(|φ_GS|) × 회피각(α_ex) 공존 트레이드오프 맵';
+      document.getElementById('hint2dRight').textContent = isSky
+        ? '천정(90°)=중앙 · 지평(0°)=외곽 · 호버 검사'
+        : '적도(0°)→고위도(60°) 전역 공존 난이도 비교';
+      renderAllCanvases();
+    });
+  });
+  document.querySelectorAll('#latMetricPills .metric-pill').forEach(b => {
+    b.addEventListener('click', () => {
+      state.latMetric = b.dataset.latm;
+      document.querySelectorAll('#latMetricPills .metric-pill').forEach(x => x.classList.toggle('active', x === b));
+      renderLatMap();
+    });
+  });
+  document.getElementById('chkSkyBand').addEventListener('change', (e) => { state.showSkyBand = e.target.checked; renderSkyDome(); });
+  document.getElementById('chkSkyContours').addEventListener('change', (e) => { state.showSkyContours = e.target.checked; renderSkyDome(); });
+  document.getElementById('chkSkyTrails').addEventListener('change', (e) => { state.showSkyTrails = e.target.checked; renderSkyDome(); });
+  cv2d.addEventListener('mousemove', (e) => {
+    if (state.v2dMode === 'skydome') handleSatHover(e, screenSats2d, tip2d, 'hoveredSat2d');
+    else tip2d.style.display = 'none';
+  });
+  cv2d.addEventListener('mouseleave', () => { state.hoveredSat2d = -1; tip2d.style.display = 'none'; });
+  cv2d.addEventListener('click', () => {
+    if (state.v2dMode === 'skydome' && state.hoveredSat2d >= 0) {
+      state.selectedSatId = state.hoveredSat2d;
+      updateUIReadouts();
+      renderAllCanvases();
+    }
+  });
+
+  // Chart toggles & time-series click-to-seek
+  document.querySelectorAll('#ccdfScalePills .metric-pill').forEach(b => {
+    b.addEventListener('click', () => {
+      state.ccdfMode = b.dataset.ccdf;
+      document.querySelectorAll('#ccdfScalePills .metric-pill').forEach(x => x.classList.toggle('active', x === b));
+      renderCcdfChart();
+    });
+  });
+  document.querySelectorAll('#chart4Tabs .metric-pill').forEach(b => {
+    b.addEventListener('click', () => {
+      state.chart4Mode = b.dataset.c4;
+      document.querySelectorAll('#chart4Tabs .metric-pill').forEach(x => x.classList.toggle('active', x === b));
+      document.getElementById('chart4Title').textContent = state.chart4Mode === 'sweep'
+        ? '회피각(α_ex) 스윕: EPFD 마진 vs NGSO 가용률 트레이드오프'
+        : '상향링크 EPFD↑(t) · NGSO 단말 → 피해 GSO 위성 (Table 22-2)';
+      renderAllCanvases();
+    });
+  });
+
+  document.getElementById('cvSeries').addEventListener('click', (e) => {
+    if (!simResult) return;
+    const rect = e.target.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const padL = 54, padR = 52;
+    const frac = Math.max(0, Math.min(1, (mx - padL) / (rect.width - padL - padR)));
+    state.timeSec = Math.round((frac * simResult.totalSec) / state.dt) * state.dt;
+    updateLiveEpoch();
+  });
+
+  // Table row click highlights satellite
+  document.getElementById('satTableBody').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-satid]');
+    if (!tr) return;
+    state.selectedSatId = parseInt(tr.dataset.satid, 10);
+    updateUIReadouts();
+    renderAllCanvases();
+  });
+
+  // Export CSV & PNG
+  document.getElementById('btnExportCsv').addEventListener('click', () => {
+    if (!simResult) return;
+    const r = simResult;
+    const lines = ['time_s,epfd_down_dBW_m2_40kHz,epfd_up_dBW_m2_40kHz,I_over_N_dB,alpha_serving_deg,alpha_min_deg,serving_sat_id,ngso_avail'];
+    for (let i = 0; i < r.steps; i++) {
+      lines.push([
+        r.times[i],
+        r.epfdDown[i].toFixed(3),
+        r.epfdUp[i].toFixed(3),
+        r.inSeries[i].toFixed(3),
+        Number.isNaN(r.alphaServ[i]) ? '' : r.alphaServ[i].toFixed(3),
+        r.alphaMin[i].toFixed(3),
+        r.primaryIds[i],
+        r.availFlags[i]
+      ].join(','));
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ngso-gso-epfd-${state.strategy}-${state.band}-${state.dish}m.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('btnExportPng').addEventListener('click', () => {
+    const cv = document.getElementById('cvCcdf');
+    const a = document.createElement('a');
+    a.href = cv.toDataURL('image/png');
+    a.download = `ngso-gso-epfd-ccdf-${state.strategy}.png`;
+    a.click();
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    state.playing = false;
+    document.getElementById('btnPlay').textContent = '▶ 실시간 재생';
+    applyScenarioPreset('starlinkPass');
+  });
+
+  // Theme toggle synchronized with satcom-sims-theme
+  const btnTheme = document.getElementById('btnTheme');
+  function applyTheme(t) {
+    state.theme = t;
+    document.documentElement.setAttribute('data-theme', t);
+    btnTheme.textContent = t === 'dark' ? '☀ 라이트 모드' : '🌙 다크 모드';
+    try { localStorage.setItem('satcom-sims-theme', t); } catch (_) {}
+    renderAllCanvases();
+  }
+  btnTheme.addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+
+  window.addEventListener('resize', renderAllCanvases);
+
+  // Boot
+  try {
+    const saved = localStorage.getItem('satcom-sims-theme');
+    if (saved === 'light' || saved === 'dark') state.theme = saved;
+  } catch (_) {}
+  document.documentElement.setAttribute('data-theme', state.theme);
+  btnTheme.textContent = state.theme === 'dark' ? '☀ 라이트 모드' : '🌙 다크 모드';
+
+  applyScenarioPreset('starlinkPass');
+})();
+</script>
+</body>
+</html>
