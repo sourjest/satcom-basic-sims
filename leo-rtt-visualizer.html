@@ -1,0 +1,3779 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LEO 위성 왕복 전파(RTT) 3D·2D 인터랙티브 시뮬레이터</title>
+<style>
+  :root {
+    --bg: #080d1a;
+    --bg-elev: #0f172a;
+    --card: #111c33;
+    --card-2: #16233d;
+    --border: #233354;
+    --border-strong: #334a78;
+    --text: #e6eefb;
+    --text-muted: #93a7c7;
+    --text-dim: #647aa0;
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.16);
+    --amber: #fb923c;
+    --amber-soft: rgba(251, 146, 60, 0.16);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.16);
+    --violet: #a78bfa;
+    --violet-soft: rgba(167, 139, 250, 0.16);
+    --rose: #fb7185;
+    --gold: #facc15;
+    --canvas-bg: #091020;
+    --grid-line: rgba(148, 163, 184, 0.14);
+    --axis-line: rgba(148, 163, 184, 0.42);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, ui-monospace, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
+  }
+
+  [data-theme="light"] {
+    --bg: #f1f5fb;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafd;
+    --border: #d7e1f0;
+    --border-strong: #b6c7e2;
+    --text: #0f172a;
+    --text-muted: #475a78;
+    --text-dim: #6f82a2;
+    --cyan: #0284c7;
+    --cyan-soft: rgba(2, 132, 199, 0.11);
+    --amber: #ea580c;
+    --amber-soft: rgba(234, 88, 12, 0.11);
+    --emerald: #059669;
+    --emerald-soft: rgba(5, 150, 105, 0.11);
+    --violet: #7c3aed;
+    --violet-soft: rgba(124, 58, 237, 0.11);
+    --rose: #e11d48;
+    --gold: #ca8a04;
+    --canvas-bg: #fbfdff;
+    --grid-line: rgba(15, 23, 42, 0.08);
+    --axis-line: rgba(15, 23, 42, 0.35);
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 1560px;
+    margin: 0 auto;
+    padding: 18px 20px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Header */
+  .app-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, var(--card) 0%, var(--card-2) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(167,139,250,0.22));
+    border: 1px solid var(--border-strong);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  }
+  .btn:hover {
+    border-color: var(--cyan);
+    background: var(--cyan-soft);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary {
+    background: var(--cyan-soft);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+  .btn.sm {
+    padding: 4px 9px;
+    font-size: 11.5px;
+    border-radius: 7px;
+  }
+
+  /* Control Panel */
+  .controls-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1.25fr 0.95fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1020px) {
+    .controls-grid { grid-template-columns: 1fr; }
+  }
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .control-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .control-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .control-value-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 2px 8px;
+  }
+  .control-value-box input[type="number"] {
+    width: 68px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: right;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .control-value-box span {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-dim);
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--border);
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--cyan);
+    border: 2px solid var(--bg-elev);
+    box-shadow: 0 0 0 3px var(--cyan-soft);
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.14); }
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .preset-chip {
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 99px;
+    cursor: pointer;
+    font-family: var(--mono);
+    transition: all 0.14s;
+  }
+  .preset-chip:hover {
+    border-color: var(--cyan);
+    color: var(--text);
+  }
+  .preset-chip.active {
+    background: var(--cyan-soft);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  /* Segmented Control */
+  .segmented {
+    display: inline-flex;
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+    width: fit-content;
+  }
+  .segmented.full { width: 100%; }
+  .segmented button {
+    flex: 1;
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s;
+  }
+  .segmented button.active {
+    background: var(--card-2);
+    color: var(--text);
+    border-color: var(--border-strong);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  }
+  .segmented button.active.rise {
+    background: var(--cyan-soft);
+    color: var(--cyan);
+    border-color: var(--cyan);
+  }
+  .segmented button.active.desc {
+    background: var(--amber-soft);
+    color: var(--amber);
+    border-color: var(--amber);
+  }
+
+  /* Advanced controls collapsible bar */
+  .adv-bar {
+    border-top: 1px solid var(--border);
+    padding-top: 11px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 12px;
+  }
+  .adv-items {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+  }
+  .adv-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+  }
+  .adv-item input[type="range"] { width: 110px; }
+  .adv-val {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--text);
+    min-width: 52px;
+    font-variant-numeric: tabular-nums;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+  }
+  .status-pill.warn {
+    background: rgba(251, 113, 133, 0.15);
+    color: var(--rose);
+    border-color: rgba(251, 113, 133, 0.4);
+  }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 1280px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.15s, transform 0.15s;
+    cursor: pointer;
+  }
+  .kpi-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; right: 0;
+    height: 3px;
+    background: var(--accent, var(--cyan));
+    opacity: 0.85;
+  }
+  .kpi-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .kpi-main {
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .kpi-unit {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-left: 3px;
+  }
+  .kpi-sub {
+    margin-top: 5px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 3D Section Grid */
+  .viz-3d-grid {
+    display: grid;
+    grid-template-columns: 1.08fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 1160px) {
+    .viz-3d-grid { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .panel-title-wrap h2 {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-title-wrap p {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .panel-toolbar {
+    padding: 10px 16px;
+    background: var(--card-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .metric-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .metric-pill {
+    border: 1px solid var(--border);
+    background: var(--canvas-bg);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .metric-pill:hover {
+    border-color: var(--cyan);
+    color: var(--text);
+  }
+  .metric-pill.active {
+    background: var(--cyan-soft);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .canvas-stage {
+    position: relative;
+    width: 100%;
+    height: 460px;
+    background: var(--canvas-bg);
+    user-select: none;
+    touch-action: none;
+  }
+  .canvas-stage canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  .canvas-stage canvas:active { cursor: grabbing; }
+
+  .canvas-hud {
+    position: absolute;
+    left: 12px;
+    top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    pointer-events: none;
+    max-width: calc(100% - 140px);
+  }
+  .canvas-hud.hidden { display: none; }
+  .panel-status-strip {
+    padding: 7px 16px;
+    background: var(--canvas-bg);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .hud-badge {
+    background: rgba(8, 13, 26, 0.78);
+    backdrop-filter: blur(8px);
+    color: #dbe7fb;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-theme="light"] .hud-badge {
+    background: rgba(255, 255, 255, 0.88);
+    color: #1e293b;
+    border-color: rgba(15, 23, 42, 0.15);
+  }
+
+  .canvas-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(8, 13, 26, 0.94);
+    color: #f1f5f9;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-size: 11.5px;
+    font-family: var(--mono);
+    line-height: 1.55;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    z-index: 20;
+    display: none;
+    white-space: nowrap;
+  }
+  [data-theme="light"] .canvas-tooltip {
+    background: rgba(255, 255, 255, 0.96);
+    color: #0f172a;
+    border-color: #cbd5e1;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+  }
+
+  /* Playback & Geometry Footer Controls */
+  .geom-footer {
+    padding: 10px 16px;
+    background: var(--card-2);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+  }
+  .scrub-wrap {
+    flex: 1;
+    min-width: 170px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .exag-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+  }
+  .exag-wrap select {
+    background: var(--canvas-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+
+  /* Section 2: 2D Elevation Charts */
+  .section-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .section-bar h2 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+  }
+  .section-meta {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .section-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .toggle-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .charts-2d-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 960px) {
+    .charts-2d-grid { grid-template-columns: 1fr; }
+  }
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .chart-card-head {
+    padding: 11px 15px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .chart-card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .dot-badge {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .chart-readout {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .chart-2d-stage {
+    position: relative;
+    width: 100%;
+    height: 270px;
+    background: var(--canvas-bg);
+  }
+  .chart-2d-stage canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+  .chart-select {
+    background: var(--canvas-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11.5px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Reference Table & Formulas */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 0.95fr;
+    gap: 16px;
+  }
+  @media (max-width: 1100px) { .bottom-grid { grid-template-columns: 1fr; } }
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 390px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    padding: 8px 10px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th {
+    position: sticky;
+    top: 0;
+    background: var(--card-2);
+    color: var(--text-muted);
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    z-index: 2;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  tbody tr { cursor: pointer; transition: background 0.12s; }
+  tbody tr:hover { background: var(--cyan-soft); }
+  tbody tr.active-row {
+    background: var(--violet-soft);
+    font-weight: 700;
+  }
+  .dir-tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .dir-tag.rise { background: var(--cyan-soft); color: var(--cyan); }
+  .dir-tag.desc { background: var(--amber-soft); color: var(--amber); }
+
+  .formula-body {
+    padding: 15px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .eq-box {
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text);
+    overflow-x: auto;
+    line-height: 1.65;
+    white-space: pre-wrap;
+  }
+  .eq-note {
+    font-size: 11.5px;
+    color: var(--text-dim);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="18" r="6" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="2.5 2"/>
+          <path d="M4 11C7.5 4.8 16.5 4.8 20 11" stroke="#34d399" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="7.2" cy="7.5" r="2.2" fill="#38bdf8"/>
+          <circle cx="16.8" cy="7.5" r="2.2" fill="#fb923c"/>
+          <path d="M7.5 8.5L12 15.5L16.5 8.5" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="15.8" r="1.8" fill="#facc15"/>
+        </svg>
+      </div>
+      <div>
+        <h1>LEO 위성 왕복 전파(RTT) · 시공간 교차 시뮬레이터</h1>
+        <p>Downlink (위성→지상) · Uplink (지상→위성) 신호 경로와 이동 위성의 교차점(Rendezvous) 정밀 해석 및 3D·2D 시각화</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="btnExportCsv" title="현재 고도 전체 앙각 데이터를 CSV로 저장">⬇ CSV 저장</button>
+      <button class="btn" id="btnReset" title="기본값(600 km, 30° 상승)으로 초기화">↺ 초기화</button>
+      <button class="btn primary" id="btnTheme" title="다크/라이트 테마 전환">☀ 라이트 모드</button>
+    </div>
+  </header>
+
+  <!-- CONTROLS -->
+  <section class="controls-card" aria-label="시뮬레이션 파라미터 입력">
+    <div class="controls-grid">
+      <!-- Altitude -->
+      <div class="control-group">
+        <div class="control-label-row">
+          <label class="control-label" for="rangeAlt">LEO 위성 고도 (h)</label>
+          <div class="control-value-box">
+            <input type="number" id="numAlt" min="200" max="2000" step="10" value="600" />
+            <span>km</span>
+          </div>
+        </div>
+        <input type="range" id="rangeAlt" min="200" max="2000" step="10" value="600" />
+        <div class="preset-row" id="altPresets">
+          <button class="preset-chip" data-alt="340">340 km (VLEO)</button>
+          <button class="preset-chip" data-alt="550">550 km (Starlink)</button>
+          <button class="preset-chip active" data-alt="600">600 km (3GPP NTN)</button>
+          <button class="preset-chip" data-alt="1200">1200 km (OneWeb)</button>
+          <button class="preset-chip" data-alt="2000">2000 km (상단 LEO)</button>
+        </div>
+      </div>
+
+      <!-- Elevation -->
+      <div class="control-group">
+        <div class="control-label-row">
+          <label class="control-label" for="rangeEl">초기 앙각 (θ₀, DL 송신 시점)</label>
+          <div class="control-value-box">
+            <input type="number" id="numEl" min="0" max="90" step="0.5" value="30" />
+            <span>°</span>
+          </div>
+        </div>
+        <input type="range" id="rangeEl" min="0" max="90" step="0.5" value="30" />
+        <div class="preset-row" id="elPresets">
+          <button class="preset-chip" data-el="0">0° (지평)</button>
+          <button class="preset-chip" data-el="10">10° (3GPP 최소)</button>
+          <button class="preset-chip active" data-el="30">30°</button>
+          <button class="preset-chip" data-el="60">60°</button>
+          <button class="preset-chip" data-el="90">90° (천정)</button>
+        </div>
+      </div>
+
+      <!-- Pass Direction -->
+      <div class="control-group">
+        <div class="control-label-row">
+          <span class="control-label">위성 진행 방향 (Pass Direction)</span>
+          <span style="font-size:11px;color:var(--text-dim)" id="dirHint">천정 접근 중 (거리 감소)</span>
+        </div>
+        <div class="segmented full" id="dirToggle">
+          <button type="button" data-dir="rising" class="active rise">↗ 상승 (Rising)</button>
+          <button type="button" data-dir="descending">↘ 하강 (Descending)</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-dim);line-height:1.4">
+          상승 시 위성이 지상국에 접근해 <strong style="color:var(--cyan)">t_UL &lt; t_DL</strong>, 하강 시 멀어져 <strong style="color:var(--amber)">t_UL &gt; t_DL</strong>이 됩니다.
+        </div>
+      </div>
+    </div>
+
+    <!-- Advanced Row -->
+    <div class="adv-bar">
+      <div class="adv-items">
+        <label class="adv-item" title="위성 궤도면이 지상국 천정에서 벗어난 경우의 최대 통과 앙각 (기본 90° = 천정 직상 통과)">
+          <span>최대 통과 앙각 θ_max</span>
+          <input type="range" id="rangeMaxEl" min="15" max="90" step="5" value="90" />
+          <span class="adv-val" id="valMaxEl">90°</span>
+        </label>
+        <label class="adv-item" title="지상 단말(UE)의 DL 수신 후 UL 송신까지의 내부 처리 지연 (기본 0 ms = 순수 전파 RTT)">
+          <span>지상 처리 지연 T_proc</span>
+          <input type="range" id="rangeTproc" min="0" max="20" step="0.5" value="0" />
+          <span class="adv-val" id="valTproc">0.0 ms</span>
+        </label>
+      </div>
+      <div class="status-pill" id="physicsStatus">● 가시선 정상 · 순수 전파 교차해 수렴</div>
+    </div>
+  </section>
+
+  <!-- KPI TELEMETRY CARDS -->
+  <section class="kpi-grid" aria-label="현재 조건 계산 결과">
+    <div class="kpi-card" style="--accent: var(--violet)" data-jump-metric="rtt">
+      <div class="kpi-title"><span>왕복 시간 (RTT)</span><span>t_RTT</span></div>
+      <div class="kpi-main"><span id="kpiRtt">—</span><span class="kpi-unit">ms</span></div>
+      <div class="kpi-sub" id="kpiRttSub">—</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--amber)" data-jump-metric="dt">
+      <div class="kpi-title"><span>UL − DL 시간차</span><span>t_UL − t_DL</span></div>
+      <div class="kpi-main"><span id="kpiDt">—</span><span class="kpi-unit" id="kpiDtUnit">ns</span></div>
+      <div class="kpi-sub" id="kpiDtSub">—</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--cyan)" data-jump-metric="dEl">
+      <div class="kpi-title"><span>앙각 변화량</span><span>Δθ</span></div>
+      <div class="kpi-main"><span id="kpiDel">—</span><span class="kpi-unit">mdeg</span></div>
+      <div class="kpi-sub" id="kpiDelSub">—</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--emerald)" data-jump-metric="elRate">
+      <div class="kpi-title"><span>평균 앙각 변화율</span><span>Δθ / RTT</span></div>
+      <div class="kpi-main"><span id="kpiRate">—</span><span class="kpi-unit">°/s</span></div>
+      <div class="kpi-sub" id="kpiRateSub">—</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--gold)" data-jump-metric="satDist">
+      <div class="kpi-title"><span>위성 이동 거리</span><span>Δs</span></div>
+      <div class="kpi-main"><span id="kpiDist">—</span><span class="kpi-unit">m</span></div>
+      <div class="kpi-sub" id="kpiDistSub">—</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--rose)" data-jump-metric="rtt">
+      <div class="kpi-title"><span>경사 거리 · 시선 속도</span><span>d₀ / v_r</span></div>
+      <div class="kpi-main"><span id="kpiSlant">—</span><span class="kpi-unit">km</span></div>
+      <div class="kpi-sub" id="kpiSlantSub">—</div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: DUAL 3D GRAPHS -->
+  <section class="viz-3d-grid" aria-label="3D 시각화 패널">
+    <!-- 3D Graph A: 3D Parameter Surface -->
+    <article class="panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <h2>① 3D 파라미터 곡면 그래프 (고도 × 앙각 × 지표)</h2>
+          <p>드래그로 회전 · 휠로 확대 · 곡면 클릭으로 (고도, 앙각) 즉시 이동 · 금색 선은 현재 선택 고도 단면</p>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="btn sm" data-surf-view="iso">등각</button>
+          <button class="btn sm" data-surf-view="front">앙각 정면</button>
+          <button class="btn sm" data-surf-view="side">고도 측면</button>
+          <button class="btn sm" data-surf-view="top">상단</button>
+          <button class="btn sm" id="btnPngSurf" title="3D 곡면 PNG 저장">PNG</button>
+        </div>
+      </div>
+      <div class="panel-toolbar">
+        <div class="metric-pills" id="surfMetricPills">
+          <button class="metric-pill active" data-metric="rtt">RTT (ms)</button>
+          <button class="metric-pill" data-metric="dEl">앙각변화량 Δθ</button>
+          <button class="metric-pill" data-metric="elRate">평균앙각변화율</button>
+          <button class="metric-pill" data-metric="satDist">위성 이동거리</button>
+          <button class="metric-pill" data-metric="dt">UL − DL 시간차</button>
+        </div>
+      </div>
+      <div class="canvas-stage" id="surfStage">
+        <canvas id="canvasSurface"></canvas>
+        <div class="canvas-tooltip" id="surfTooltip"></div>
+      </div>
+      <div class="panel-status-strip">
+        <span id="surfHudMetric">Z: RTT (ms)</span>
+        <span id="surfHudPoint">h=600 km · θ₀=30.0° 상승</span>
+      </div>
+    </article>
+
+    <!-- 3D Graph B: 3D Orbital Geometry & Signal-Orbit Rendezvous -->
+    <article class="panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <h2>② 3D 신호 경로 · 위성 궤도 교차점(Rendezvous)</h2>
+          <p>DL(S₀→UE) · UL(UE→S₂) 전파 경로와 이동 위성(S₀→S₂)의 실시간 교차 시뮬레이션</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="segmented" id="geomViewTabs">
+            <button type="button" data-gview="3d" class="active">3D 궤도 공간</button>
+            <button type="button" data-gview="spacetime">시공간 교차도 (1:1)</button>
+          </div>
+          <button class="btn sm" id="btnPngGeom" title="시각화 PNG 저장">PNG</button>
+        </div>
+      </div>
+      <div class="canvas-stage" id="geomStage">
+        <canvas id="canvasGeom"></canvas>
+        <div class="canvas-tooltip" id="geomTooltip"></div>
+      </div>
+      <div class="panel-status-strip">
+        <span id="geomHudPhase">t = 0.000 ms (DL 송신)</span>
+        <span id="geomHudScale">궤도 이동 시각 배율: 30,000× (수치는 1× 실제값)</span>
+      </div>
+      <div class="geom-footer">
+        <button class="btn sm primary" id="btnPlayPause">⏸ 일시정지</button>
+        <div class="scrub-wrap">
+          <span style="font-family:var(--mono);font-size:11px;color:var(--text-muted)">t/RTT</span>
+          <input type="range" id="rangeAnim" min="0" max="1" step="0.002" value="0.7" />
+          <span id="valAnimPct" style="font-family:var(--mono);font-size:11.5px;min-width:38px;text-align:right">70%</span>
+        </div>
+        <div class="exag-wrap">
+          <label for="selExag">시각 배율</label>
+          <select id="selExag">
+            <option value="1">1× (실제 비율)</option>
+            <option value="5000">5,000×</option>
+            <option value="15000">15,000×</option>
+            <option value="30000" selected>30,000× (권장)</option>
+            <option value="60000">60,000×</option>
+          </select>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- SECTION 2: 2D INTERACTIVE CHARTS AT SELECTED ALTITUDE -->
+  <section class="section-bar" aria-label="특정 고도 2D 앙각 분석 설정">
+    <div>
+      <h2>특정 고도(h = <span id="lblActiveAlt">600</span> km)에서의 앙각별 인터랙티브 분석</h2>
+      <div class="section-meta" id="lblOrbitMeta">궤도 반경 r = 6,971 km · 궤도 속도 v = 7.562 km/s · 궤도 주기 T = 96.54분 · 지평 경사거리 2,829.3 km</div>
+    </div>
+    <div class="section-controls">
+      <div class="segmented" id="xAxisModeToggle">
+        <button type="button" data-xmode="continuous" class="active">연속 통과축 (상승 0°→90°→하강 0°)</button>
+        <button type="button" data-xmode="overlay">겹쳐 보기 (0°~90° 상승 vs 하강)</button>
+      </div>
+      <label class="toggle-check">
+        <input type="checkbox" id="chkMask10" checked />
+        <span>3GPP 10° 최소앙각 표시</span>
+      </label>
+    </div>
+  </section>
+
+  <section class="charts-2d-grid" aria-label="앙각별 2D 인터랙티브 차트">
+    <article class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title"><span class="dot-badge" style="background:var(--violet)"></span>왕복 전파 시간 RTT (ms)</div>
+        <div class="chart-readout"><span id="roRtt">—</span><button class="btn sm" data-png-2d="rtt">PNG</button></div>
+      </div>
+      <div class="chart-2d-stage"><canvas id="chart2dRtt" data-chart="rtt"></canvas><div class="canvas-tooltip" id="tipRtt"></div></div>
+    </article>
+
+    <article class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title"><span class="dot-badge" style="background:var(--amber)"></span>Uplink − Downlink 시간차 (t_UL − t_DL)</div>
+        <div class="chart-readout"><span id="roDt">—</span><button class="btn sm" data-png-2d="dt">PNG</button></div>
+      </div>
+      <div class="chart-2d-stage"><canvas id="chart2dDt" data-chart="dt"></canvas><div class="canvas-tooltip" id="tipDt"></div></div>
+    </article>
+
+    <article class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title"><span class="dot-badge" style="background:var(--cyan)"></span>RTT 동안의 앙각 변화량 Δθ (mdeg)</div>
+        <div class="chart-readout"><span id="roDel">—</span><button class="btn sm" data-png-2d="dEl">PNG</button></div>
+      </div>
+      <div class="chart-2d-stage"><canvas id="chart2dDel" data-chart="dEl"></canvas><div class="canvas-tooltip" id="tipDel"></div></div>
+    </article>
+
+    <article class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title"><span class="dot-badge" style="background:var(--emerald)"></span>평균 앙각 변화율 Δθ / RTT (°/s)</div>
+        <div class="chart-readout"><span id="roRate">—</span><button class="btn sm" data-png-2d="elRate">PNG</button></div>
+      </div>
+      <div class="chart-2d-stage"><canvas id="chart2dRate" data-chart="elRate"></canvas><div class="canvas-tooltip" id="tipRate"></div></div>
+    </article>
+
+    <article class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title"><span class="dot-badge" style="background:var(--gold)"></span>RTT 동안 위성 이동 거리 Δs (m)</div>
+        <div class="chart-readout"><span id="roDist">—</span><button class="btn sm" data-png-2d="satDist">PNG</button></div>
+      </div>
+      <div class="chart-2d-stage"><canvas id="chart2dDist" data-chart="satDist"></canvas><div class="canvas-tooltip" id="tipDist"></div></div>
+    </article>
+
+    <article class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title">
+          <span class="dot-badge" style="background:var(--rose)"></span>다중 고도 비교
+          <select class="chart-select" id="selCompareMetric" aria-label="다중 고도 비교 변수 선택">
+            <option value="rtt">RTT (ms)</option>
+            <option value="dt">UL − DL 시간차 (ns)</option>
+            <option value="dEl" selected>앙각 변화량 Δθ (mdeg)</option>
+            <option value="elRate">평균 앙각 변화율 (°/s)</option>
+            <option value="satDist">위성 이동 거리 Δs (m)</option>
+          </select>
+        </div>
+        <div class="chart-readout"><span id="roComp">—</span><button class="btn sm" data-png-2d="compare">PNG</button></div>
+      </div>
+      <div class="chart-2d-stage"><canvas id="chart2dCompare" data-chart="compare"></canvas><div class="canvas-tooltip" id="tipCompare"></div></div>
+    </article>
+  </section>
+
+  <!-- SECTION 3: SUMMARY TABLE & PHYSICS FORMULATION -->
+  <section class="bottom-grid" aria-label="수치 요약 및 물리 모델">
+    <article class="panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <h2>주요 앙각별 수치 요약표 (h = <span id="lblTableAlt">600</span> km)</h2>
+          <p>행을 클릭하면 해당 앙각·방향으로 시뮬레이터가 즉시 이동합니다.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>방향 · 앙각</th>
+              <th>RTT (ms)</th>
+              <th>t_DL (ms)</th>
+              <th>t_UL (ms)</th>
+              <th>UL−DL (ns)</th>
+              <th>Δθ (mdeg)</th>
+              <th>평균변화율 (°/s)</th>
+              <th>이동거리 (m)</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <h2>궤도·전파 교차(Rendezvous) 수학적 모델</h2>
+          <p>원형 LEO 궤도 · 3GPP NTN 표준 상수 · 부동소수점 상쇄 오차 제거 수식</p>
+        </div>
+      </div>
+      <div class="formula-body">
+        <div class="eq-box">R_E = 6,371.0 km,  μ = 398,600.4418 km³/s²,  c = 299,792.458 km/s
+r = R_E + h,  v = √(μ / r),  ω = v / r = √(μ / r³)</div>
+        <div class="eq-box">① 위성 위치 (지상국 중심 좌표, 횡방향 궤도 경사각 β):
+   p_s(φ) = (r·sin φ,  r·cos φ·sin β,  r·cos φ·cos β − R_E)
+   d(φ)   = √[ h² + 2rR_E(2 sin²(φ/2) cos β + 2 sin²(β/2)) ]
+   φ₀ = ∓ arccos(cos γ₀ / cos β),  γ₀ = arccos((R_E/r) cos θ₀) − θ₀</div>
+        <div class="eq-box">② Downlink → Uplink 교차 방정식 (Newton-Raphson 정밀 해):
+   t_DL = d(φ₀) / c,   t₁ = t_DL + T_proc
+   F(t_UL) = c·t_UL − d(φ₀ + ω·(t₁ + t_UL)) = 0
+   t_RTT = t₁ + t_UL,   φ₂ = φ₀ + ω·t_RTT</div>
+        <div class="eq-box">③ 상쇄 오차 없는 정밀 차이량:
+   t_UL − t_DL = [4rR_E cos β · sin((φ₂+φ₀)/2) · sin((φ₂−φ₀)/2)] / [c(d₂+d₀)]
+   Δθ = θ(φ₂) − θ(φ₀),   평균 앙각 변화율 = Δθ / t_RTT,   Δs = v · t_RTT</div>
+        <div class="eq-note">
+          • <strong>상승(Rising, φ₀ &lt; 0)</strong>: 위성이 지상국에 접근하므로 d₂ &lt; d₀ → t_UL − t_DL &lt; 0, Δθ &gt; 0.<br/>
+          • <strong>하강(Descending, φ₀ &gt; 0)</strong>: 위성이 멀어지므로 d₂ &gt; d₀ → t_UL − t_DL &gt; 0, Δθ &lt; 0.<br/>
+          • <strong>천정 통과(θ_max = 90°)</strong>: 천정에서 |Δθ| ≈ 2v/c (~2.6~3.0 mdeg)로 고도 의존성이 거의 상쇄되며, 천정을 지나는 순간 앙각 변화 방향이 +에서 −로 반전됩니다.
+        </div>
+      </div>
+    </article>
+  </section>
+
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+   * 1. PHYSICAL CONSTANTS & EXACT ORBITAL RENDEZVOUS SOLVER
+   * ============================================================ */
+  const RE = 6371.0;            // Earth mean radius (km) - 3GPP TR 38.811/821
+  const MU = 398600.4418;       // Earth gravitational parameter (km^3/s^2)
+  const C  = 299792.458;        // Speed of light (km/s)
+  const DEG = Math.PI / 180;
+  const RAD = 180 / Math.PI;
+
+  function orbitParams(h) {
+    const r = RE + h;
+    const v = Math.sqrt(MU / r);        // km/s
+    const omega = v / r;                // rad/s
+    const periodMin = (2 * Math.PI / omega) / 60;
+    const horizonSlant = Math.sqrt(r * r - RE * RE);
+    const horizonGamma = Math.acos(RE / r);
+    return { h, r, v, omega, periodMin, horizonSlant, horizonGamma };
+  }
+
+  function clamp(val, lo, hi) {
+    return val < lo ? lo : (val > hi ? hi : val);
+  }
+
+  /**
+   * Solve exact Downlink (Sat -> UE) + T_proc + Uplink (UE -> moving Sat) rendezvous.
+   * @param {number} h         Altitude (km)
+   * @param {number} elDeg     Initial elevation angle theta_0 at t=0 (deg)
+   * @param {boolean} rising   true = rising (approaching TCA), false = descending
+   * @param {number} maxElDeg  Maximum pass elevation (deg, default 90 = zenith pass)
+   * @param {number} tProcMs   UE turnaround processing delay (ms, default 0)
+   */
+  function solveRendezvous(h, elDeg, rising, maxElDeg = 90, tProcMs = 0) {
+    const r = RE + h;
+    const v = Math.sqrt(MU / r);
+    const omega = v / r;
+
+    const maxElRad = clamp(maxElDeg, 1, 90) * DEG;
+    const beta = Math.max(0, Math.acos(clamp((RE / r) * Math.cos(maxElRad), -1, 1)) - maxElRad);
+    const cosB = Math.cos(beta);
+    const sinB = Math.sin(beta);
+    const sinHalfB2 = Math.sin(0.5 * beta) ** 2;
+
+    const elClamped = clamp(elDeg, 0, maxElDeg);
+    const el0Rad = elClamped * DEG;
+    const gamma0 = Math.max(0, Math.acos(clamp((RE / r) * Math.cos(el0Rad), -1, 1)) - el0Rad);
+    const cosPhi0 = cosB > 1e-12 ? clamp(Math.cos(gamma0) / cosB, -1, 1) : 1;
+    const absPhi0 = Math.acos(cosPhi0);
+    const phi0 = rising ? -absPhi0 : absPhi0;
+
+    function slant(phi) {
+      const s = Math.sin(0.5 * phi);
+      const oneMinus = 2 * s * s * cosB + 2 * sinHalfB2;
+      return Math.sqrt(h * h + 2 * r * RE * oneMinus);
+    }
+
+    function satPosLocal(phi) {
+      return {
+        x: r * Math.sin(phi),
+        y: r * Math.cos(phi) * sinB,
+        z: r * Math.cos(phi) * cosB - RE
+      };
+    }
+
+    function elevComponents(phi) {
+      const dz = r * Math.cos(phi) * cosB - RE;
+      const dh = r * Math.hypot(Math.sin(phi), Math.cos(phi) * sinB);
+      return { el: Math.atan2(dz, dh), dz, dh };
+    }
+
+    const d0 = slant(phi0);
+    const tDl = d0 / C;                // s
+    const tProc = tProcMs * 1e-3;      // s
+    const t1 = tDl + tProc;
+
+    // Newton-Raphson solver for c * t_UL - d(phi0 + omega*(t1 + t_UL)) = 0
+    let tUl = slant(phi0 + omega * t1) / C;
+    for (let i = 0; i < 10; i++) {
+      const phiTry = phi0 + omega * (t1 + tUl);
+      const dTry = slant(phiTry);
+      const f = C * tUl - dTry;
+      const ddDt = (r * RE * omega * Math.sin(phiTry) * cosB) / dTry;
+      const step = f / (C - ddDt);
+      tUl -= step;
+      if (Math.abs(step) < 1e-16) break;
+    }
+
+    const tRtt = t1 + tUl;             // s
+    const phi1 = phi0 + omega * tDl;
+    const phi2 = phi0 + omega * tRtt;
+    const d2 = slant(phi2);
+
+    // Cancellation-free exact difference d2 - d0 and t_UL - t_DL
+    const halfSum = 0.5 * (phi2 + phi0);
+    const halfDiff = 0.5 * (phi2 - phi0);
+    const deltaD = (4 * r * RE * cosB * Math.sin(halfSum) * Math.sin(halfDiff)) / (d2 + d0); // km
+    const dtUlDl = deltaD / C;         // s
+
+    // Cancellation-free exact elevation angle change delta_theta = theta(phi2) - theta(phi0)
+    const c0 = elevComponents(phi0);
+    const c2 = elevComponents(phi2);
+    const dDz = -2 * r * cosB * Math.sin(halfSum) * Math.sin(halfDiff);
+    const dhDen = c2.dh + c0.dh;
+    const dDh = dhDen > 1e-15
+      ? (r * r * cosB * cosB * Math.sin(phi2 + phi0) * Math.sin(phi2 - phi0)) / dhDen
+      : 0;
+    const deltaElRad = Math.atan2(c0.dh * dDz - c0.dz * dDh, c0.dh * c2.dh + c0.dz * c2.dz);
+
+    const avgElRateDps = (deltaElRad * RAD) / tRtt;
+    const satDistM = v * tRtt * 1000;
+
+    // Instantaneous range rate (km/s) & elevation rate (deg/s) at t=0
+    const vr0 = (r * RE * omega * Math.sin(phi0) * cosB) / d0;
+    const instElRateDps = (() => {
+      if (beta < 1e-12) {
+        const sign = rising ? (phi0 === 0 ? -1 : 1) : -1;
+        return sign * omega * (r * (r - RE * Math.cos(phi0)) / (d0 * d0)) * RAD;
+      }
+      // General off-zenith derivative via tiny central diff or exact
+      const eps = 1e-7;
+      const eP = elevComponents(phi0 + eps).el;
+      const eM = elevComponents(phi0 - eps).el;
+      return ((eP - eM) / (2 * eps)) * omega * RAD;
+    })();
+
+    const crossedZenith = (phi0 < 0 && phi2 > 0);
+    const belowHorizon = (c2.el < 0);
+
+    return {
+      h, r, v, omega, beta, maxElDeg, tProcMs,
+      el0Deg: elClamped,
+      el2Deg: c2.el * RAD,
+      rising,
+      phi0, phi1, phi2,
+      d0, d2,
+      deltaDM: deltaD * 1000,
+      tDlMs: tDl * 1e3,
+      tUlMs: tUl * 1e3,
+      rttMs: tRtt * 1e3,
+      dtNs: dtUlDl * 1e9,
+      dtUs: dtUlDl * 1e6,
+      dElDeg: deltaElRad * RAD,
+      dElMdeg: deltaElRad * RAD * 1e3,
+      dElArcsec: deltaElRad * RAD * 3600,
+      avgElRateDps,
+      instElRateDps,
+      satDistM,
+      vr0,
+      p0: satPosLocal(phi0),
+      p1: satPosLocal(phi1),
+      p2: satPosLocal(phi2),
+      crossedZenith,
+      belowHorizon
+    };
+  }
+
+  /* ============================================================
+   * 2. METRIC REGISTRY & APPLICATION STATE
+   * ============================================================ */
+  const METRICS = {
+    rtt: {
+      key: 'rtt',
+      label: 'RTT',
+      fullLabel: '왕복 전파 시간 RTT',
+      unit: 'ms',
+      signed: false,
+      zenithJump: false,
+      colorVar: '--violet',
+      get: r => r.rttMs,
+      fmt: v => v.toFixed(4)
+    },
+    dEl: {
+      key: 'dEl',
+      label: '앙각변화량 Δθ',
+      fullLabel: 'RTT 동안 앙각 변화량 Δθ',
+      unit: 'mdeg',
+      signed: true,
+      zenithJump: true,
+      colorVar: '--cyan',
+      get: r => r.dElMdeg,
+      fmt: v => (v >= 0 ? '+' : '') + v.toFixed(3)
+    },
+    elRate: {
+      key: 'elRate',
+      label: '평균앙각변화율',
+      fullLabel: '평균 앙각 변화율 Δθ/RTT',
+      unit: '°/s',
+      signed: true,
+      zenithJump: true,
+      colorVar: '--emerald',
+      get: r => r.avgElRateDps,
+      fmt: v => (v >= 0 ? '+' : '') + v.toFixed(4)
+    },
+    satDist: {
+      key: 'satDist',
+      label: '위성 이동거리 Δs',
+      fullLabel: 'RTT 동안 위성 이동 거리 Δs',
+      unit: 'm',
+      signed: false,
+      zenithJump: false,
+      colorVar: '--gold',
+      get: r => r.satDistM,
+      fmt: v => v.toFixed(2)
+    },
+    dt: {
+      key: 'dt',
+      label: 'UL − DL 시간차',
+      fullLabel: 'Uplink − Downlink 시간차',
+      unit: 'ns',
+      signed: true,
+      zenithJump: false,
+      colorVar: '--amber',
+      get: r => r.dtNs,
+      fmt: v => (v >= 0 ? '+' : '') + v.toFixed(2)
+    }
+  };
+
+  const state = {
+    h: 600,
+    el: 30,
+    rising: true,
+    maxEl: 90,
+    tProc: 0,
+    surfMetric: 'rtt',
+    geomView: '3d',        // '3d' | 'spacetime'
+    xMode: 'continuous',   // 'continuous' | 'overlay'
+    showMask10: true,
+    compareMetric: 'dEl',
+    exag: 30000,
+    animPlaying: true,
+    animT: 0.35,
+    theme: 'dark',
+    // Synchronized 2D hover state: { el, rising, u } or null
+    hover2d: null,
+    // 3D Surface camera
+    surfCam: { yaw: -0.66, pitch: 0.46, zoom: 0.98 },
+    surfHover: null,
+    // 3D Geometry camera
+    geomCam: { yaw: -0.36, pitch: 0.28, zoom: 1.0 }
+  };
+
+  // Cached datasets
+  let surfCache = null;
+  let sweepCache = null;
+  let multiAltCache = null;
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function uToElDir(u, maxEl) {
+    if (u <= maxEl) return { el: u, rising: true };
+    return { el: Math.max(0, 2 * maxEl - u), rising: false };
+  }
+
+  function elDirToU(el, rising, maxEl) {
+    return rising ? el : (2 * maxEl - el);
+  }
+
+  /* ============================================================
+   * 3. COLORMAPS & NICE AXIS TICKS
+   * ============================================================ */
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function lerpColor(stops, t) {
+    const tc = clamp(t, 0, 1);
+    const n = stops.length - 1;
+    const idx = Math.min(n - 1, Math.floor(tc * n));
+    const f = tc * n - idx;
+    const c0 = stops[idx], c1 = stops[idx + 1];
+    return [
+      Math.round(lerp(c0[0], c1[0], f)),
+      Math.round(lerp(c0[1], c1[1], f)),
+      Math.round(lerp(c0[2], c1[2], f))
+    ];
+  }
+
+  // Perceptual sequential colormap (Deep Indigo -> Teal -> Emerald -> Amber -> Bright Gold)
+  const SEQ_STOPS = [
+    [34, 30, 108],
+    [32, 92, 168],
+    [18, 158, 176],
+    [52, 204, 146],
+    [192, 224, 78],
+    [252, 166, 46]
+  ];
+
+  // Diverging colormap centered at 0 (Deep Cyan/Blue -> Neutral Slate -> Coral/Amber)
+  const DIV_STOPS_DARK = [
+    [14, 116, 214],
+    [56, 189, 248],
+    [148, 222, 250],
+    [100, 116, 139],
+    [253, 186, 116],
+    [251, 146, 60],
+    [225, 68, 56]
+  ];
+  const DIV_STOPS_LIGHT = [
+    [12, 96, 192],
+    [28, 155, 225],
+    [136, 206, 244],
+    [226, 232, 240],
+    [253, 196, 132],
+    [234, 112, 36],
+    [198, 42, 42]
+  ];
+
+  function metricColor(val, zMin, zMax, signed) {
+    if (signed) {
+      const m = Math.max(Math.abs(zMin), Math.abs(zMax), 1e-9);
+      const t = 0.5 + 0.5 * (val / m);
+      return lerpColor(state.theme === 'dark' ? DIV_STOPS_DARK : DIV_STOPS_LIGHT, t);
+    }
+    const span = Math.max(zMax - zMin, 1e-9);
+    return lerpColor(SEQ_STOPS, (val - zMin) / span);
+  }
+
+  function niceTicks(minVal, maxVal, targetCount = 5) {
+    let lo = minVal, hi = maxVal;
+    if (!Number.isFinite(lo) || !Number.isFinite(hi)) return { min: 0, max: 1, ticks: [0, 0.5, 1] };
+    if (Math.abs(hi - lo) < 1e-12) {
+      const pad = Math.abs(lo) > 0 ? Math.abs(lo) * 0.2 : 1;
+      lo -= pad; hi += pad;
+    }
+    const rawStep = (hi - lo) / Math.max(2, targetCount);
+    const mag = 10 ** Math.floor(Math.log10(rawStep));
+    const norm = rawStep / mag;
+    let step;
+    if (norm <= 1.2) step = 1 * mag;
+    else if (norm <= 2.2) step = 2 * mag;
+    else if (norm <= 2.8) step = 2.5 * mag;
+    else if (norm <= 5.5) step = 5 * mag;
+    else step = 10 * mag;
+
+    const niceMin = Math.floor(lo / step) * step;
+    const niceMax = Math.ceil(hi / step) * step;
+    const ticks = [];
+    for (let v = niceMin; v <= niceMax + step * 0.25; v += step) {
+      ticks.push(Math.abs(v) < step * 1e-9 ? 0 : Number(v.toPrecision(10)));
+    }
+    return { min: niceMin, max: niceMax, step, ticks };
+  }
+
+  function formatTick(v) {
+    const av = Math.abs(v);
+    if (av === 0) return '0';
+    if (av >= 1000) return v.toFixed(0);
+    if (av >= 10) return Number(v.toFixed(1)).toString();
+    if (av >= 0.1) return Number(v.toFixed(2)).toString();
+    return Number(v.toFixed(3)).toString();
+  }
+
+  /* ============================================================
+   * 4. DATA GENERATION (3D SURFACE + 2D SWEEP + MULTI-ALT)
+   * ============================================================ */
+  function buildSurfaceData() {
+    const metric = METRICS[state.surfMetric];
+    const maxEl = state.maxEl;
+    const hasZenithSplit = metric.zenithJump && maxEl >= 89.99;
+
+    const hMin = 200, hMax = 2000;
+    const nH = 26;
+    const hVals = [];
+    for (let j = 0; j < nH; j++) hVals.push(hMin + (hMax - hMin) * (j / (nH - 1)));
+
+    // Build pass coordinate u in [0, 2*maxEl]
+    // If zenithJump & maxEl == 90, keep clean left-limit (89.95) and right-limit (90.05) with a split seam!
+    const nHalf = 22;
+    const uVals = [];
+    for (let i = 0; i < nHalf; i++) {
+      const frac = i / (nHalf - 1);
+      const u = hasZenithSplit ? frac * (maxEl - 0.08) : frac * maxEl;
+      uVals.push({ u, el: u, rising: true, side: 0 });
+    }
+    const startDesc = hasZenithSplit ? 0 : 1;
+    for (let i = startDesc; i < nHalf; i++) {
+      const frac = i / (nHalf - 1);
+      const el = hasZenithSplit ? (maxEl - 0.08) * (1 - frac) : maxEl * (1 - frac);
+      const u = 2 * maxEl - el;
+      uVals.push({ u, el, rising: false, side: 1 });
+    }
+
+    const nU = uVals.length;
+    const grid = [];
+    let zMin = Infinity, zMax = -Infinity;
+
+    for (let j = 0; j < nH; j++) {
+      const row = [];
+      for (let i = 0; i < nU; i++) {
+        const pt = uVals[i];
+        const res = solveRendezvous(hVals[j], pt.el, pt.rising, maxEl, state.tProc);
+        const z = metric.get(res);
+        if (z < zMin) zMin = z;
+        if (z > zMax) zMax = z;
+        row.push({ h: hVals[j], u: pt.u, el: pt.el, rising: pt.rising, side: pt.side, z, res });
+      }
+      grid.push(row);
+    }
+
+    if (metric.signed) {
+      const absMax = Math.max(Math.abs(zMin), Math.abs(zMax), 1e-6);
+      zMin = -absMax;
+      zMax = absMax;
+    } else {
+      // Nice baseline slightly below zMin if helpful
+      zMin = Math.max(0, zMin * 0.96);
+    }
+
+    surfCache = {
+      metric, maxEl, hMin, hMax, hVals, uVals, nH, nU, grid,
+      zMin, zMax, hasZenithSplit, seamIdx: nHalf - 1
+    };
+  }
+
+  function buildSweepData() {
+    const h = state.h;
+    const maxEl = state.maxEl;
+    const nHalf = 180;
+    const risingPts = [];
+    const descPts = [];
+
+    for (let i = 0; i <= nHalf; i++) {
+      const frac = i / nHalf;
+      const elRise = (maxEl >= 89.99 && i === nHalf) ? maxEl - 0.04 : frac * maxEl;
+      const rR = solveRendezvous(h, elRise, true, maxEl, state.tProc);
+      risingPts.push({ u: frac * maxEl, el: elRise, rising: true, res: rR });
+
+      const elDesc = (maxEl >= 89.99 && i === 0) ? maxEl - 0.04 : maxEl * (1 - frac);
+      const rD = solveRendezvous(h, elDesc, false, maxEl, state.tProc);
+      descPts.push({ u: maxEl + frac * maxEl, el: elDesc, rising: false, res: rD });
+    }
+    sweepCache = { h, maxEl, risingPts, descPts };
+  }
+
+  function buildMultiAltData() {
+    const alts = [340, 550, 600, 1200, 2000];
+    if (!alts.includes(state.h)) alts.push(state.h);
+    alts.sort((a, b) => a - b);
+
+    const maxEl = state.maxEl;
+    const nHalf = 90;
+    const series = alts.map(alt => {
+      const risingPts = [];
+      const descPts = [];
+      for (let i = 0; i <= nHalf; i++) {
+        const frac = i / nHalf;
+        const elRise = (maxEl >= 89.99 && i === nHalf) ? maxEl - 0.04 : frac * maxEl;
+        const rR = solveRendezvous(alt, elRise, true, maxEl, state.tProc);
+        risingPts.push({ u: frac * maxEl, el: elRise, rising: true, res: rR });
+
+        const elDesc = (maxEl >= 89.99 && i === 0) ? maxEl - 0.04 : maxEl * (1 - frac);
+        const rD = solveRendezvous(alt, elDesc, false, maxEl, state.tProc);
+        descPts.push({ u: maxEl + frac * maxEl, el: elDesc, rising: false, res: rD });
+      }
+      return { h: alt, isCurrent: alt === state.h, risingPts, descPts };
+    });
+    multiAltCache = { maxEl, series };
+  }
+
+  /* ============================================================
+   * 5. HIGH-DPI CANVAS HELPER
+   * ============================================================ */
+  function setupCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const w = Math.max(10, Math.round(rect.width));
+    const h = Math.max(10, Math.round(rect.height));
+    const pw = Math.round(w * dpr);
+    const ph = Math.round(h * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw;
+      canvas.height = ph;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h, dpr };
+  }
+
+  function exportCanvasPng(canvas, filename) {
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  /* ============================================================
+   * 6. 3D CAMERA PROJECTION ENGINE
+   * ============================================================ */
+  function makeCamera(yaw, pitch, zoom, w, h, baseScale, cxRatio = 0.47, cyRatio = 0.50) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+    // Camera looks from spherical (yaw, pitch) toward origin (0,0,0), Z is UP
+    const eyeDir = [cp * sy, -cp * cy, sp];
+    const right  = [cy, sy, 0];
+    const up     = [-sp * sy, sp * cy, cp];
+
+    const camDist = 5.4;
+    const scale = baseScale * zoom * Math.min(w, h) * 0.42;
+    const cx = w * cxRatio;
+    const cyPx = h * cyRatio;
+
+    function project(x, y, z) {
+      const rx = x * right[0] + y * right[1] + z * right[2];
+      const ry = x * up[0]    + y * up[1]    + z * up[2];
+      const rz = x * eyeDir[0] + y * eyeDir[1] + z * eyeDir[2]; // + toward camera
+      const depth = camDist - rz;
+      const persp = camDist / Math.max(0.6, depth);
+      return {
+        x: cx + rx * scale * persp,
+        y: cyPx - ry * scale * persp,
+        depth,
+        persp,
+        rz
+      };
+    }
+
+    return { eyeDir, right, up, project, cx, cyPx, scale };
+  }
+
+  /* ============================================================
+   * 7. RENDERER A: 3D PARAMETER SURFACE GRAPH
+   * ============================================================ */
+  let surfProjectedPts = [];
+
+  function draw3DSurface() {
+    if (!surfCache) buildSurfaceData();
+    const canvas = document.getElementById('canvasSurface');
+    const { ctx, w, h } = setupCanvas(canvas);
+    const S = surfCache;
+    const dark = state.theme === 'dark';
+
+    ctx.fillStyle = cssVar('--canvas-bg');
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle radial background vignette
+    const bgGrad = ctx.createRadialGradient(w * 0.45, h * 0.45, 20, w * 0.45, h * 0.5, Math.max(w, h) * 0.65);
+    bgGrad.addColorStop(0, dark ? 'rgba(30, 58, 110, 0.16)' : 'rgba(56, 189, 248, 0.06)');
+    bgGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    const cam = makeCamera(state.surfCam.yaw, state.surfCam.pitch, state.surfCam.zoom, w, h, 0.85, 0.42, 0.48);
+
+    // Coordinate mapping into [-1, 1] x [-0.85, 0.85] x [-0.72, 0.72]
+    const bx = 1.05, by = 0.85, bz = 0.72;
+    const zTicksObj = niceTicks(S.zMin, S.zMax, 5);
+    const zLo = zTicksObj.min, zHi = zTicksObj.max;
+
+    const toBox = (u, alt, z) => [
+      ((u / (2 * S.maxEl)) * 2 - 1) * bx,
+      (((alt - S.hMin) / (S.hMax - S.hMin)) * 2 - 1) * by,
+      (((z - zLo) / Math.max(zHi - zLo, 1e-9)) * 2 - 1) * bz
+    ];
+
+    // Determine back faces based on camera eye direction
+    const backX = cam.eyeDir[0] >= 0 ? -bx : bx;
+    const backY = cam.eyeDir[1] >= 0 ? -by : by;
+    const backZ = cam.eyeDir[2] >= 0 ? -bz : bz;
+
+    const frontX = -backX;
+    const frontY = -backY;
+
+    // Helper to draw 3D line
+    function line3(a, b, stroke, width = 1, dash = null) {
+      const p1 = cam.project(a[0], a[1], a[2]);
+      const p2 = cam.project(b[0], b[1], b[2]);
+      ctx.save();
+      if (dash) ctx.setLineDash(dash);
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function poly3(pts, fill, stroke = null, lw = 1) {
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const p = cam.project(pts[i][0], pts[i][1], pts[i][2]);
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+    }
+
+    // 1) Draw translucent back walls of 3D bounding box
+    const wallFill = dark ? 'rgba(20, 33, 58, 0.36)' : 'rgba(226, 236, 248, 0.45)';
+    const gridCol = dark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.10)';
+    const edgeCol = dark ? 'rgba(148, 163, 184, 0.40)' : 'rgba(15, 23, 42, 0.30)';
+
+    // Floor (z = backZ)
+    poly3([[-bx,-by,backZ],[bx,-by,backZ],[bx,by,backZ],[-bx,by,backZ]], wallFill, edgeCol, 1);
+    // Back Y wall
+    poly3([[-bx,backY,-bz],[bx,backY,-bz],[bx,backY,bz],[-bx,backY,bz]], wallFill, edgeCol, 1);
+    // Back X wall
+    poly3([[backX,-by,-bz],[backX,by,-bz],[backX,by,bz],[backX,-by,bz]], wallFill, edgeCol, 1);
+
+    // 2) Grid lines on back walls
+    const uTickCount = 6;
+    for (let i = 0; i <= uTickCount; i++) {
+      const x = -bx + (2 * bx) * (i / uTickCount);
+      line3([x, -by, backZ], [x, by, backZ], gridCol, 1);
+      line3([x, backY, -bz], [x, backY, bz], gridCol, 1);
+    }
+    const hTicks = [200, 600, 1000, 1400, 1800, 2000];
+    for (const hv of hTicks) {
+      const y = (((hv - S.hMin) / (S.hMax - S.hMin)) * 2 - 1) * by;
+      line3([-bx, y, backZ], [bx, y, backZ], gridCol, 1);
+      line3([backX, y, -bz], [backX, y, bz], gridCol, 1);
+    }
+    for (const zv of zTicksObj.ticks) {
+      if (zv < zLo - 1e-9 || zv > zHi + 1e-9) continue;
+      const z = (((zv - zLo) / Math.max(zHi - zLo, 1e-9)) * 2 - 1) * bz;
+      const isZero = S.metric.signed && Math.abs(zv) < 1e-9;
+      const col = isZero ? (dark ? 'rgba(255,255,255,0.30)' : 'rgba(15,23,42,0.28)') : gridCol;
+      line3([-bx, backY, z], [bx, backY, z], col, isZero ? 1.2 : 1, isZero ? [4, 4] : null);
+      line3([backX, -by, z], [backX, by, z], col, isZero ? 1.2 : 1, isZero ? [4, 4] : null);
+    }
+
+    // Zenith center reference line on floor (x = 0)
+    line3([0, -by, backZ], [0, by, backZ], dark ? 'rgba(167,139,250,0.45)' : 'rgba(124,58,237,0.35)', 1.2, [4, 4]);
+
+    // 3) Project all surface vertices and assemble depth-sorted quads
+    const projGrid = [];
+    surfProjectedPts = [];
+    for (let j = 0; j < S.nH; j++) {
+      const pRow = [];
+      for (let i = 0; i < S.nU; i++) {
+        const cell = S.grid[j][i];
+        const b = toBox(cell.u, cell.h, cell.z);
+        const p = cam.project(b[0], b[1], b[2]);
+        pRow.push({ b, p, cell });
+        surfProjectedPts.push({ px: p.x, py: p.y, depth: p.depth, cell });
+      }
+      projGrid.push(pRow);
+    }
+
+    const quads = [];
+    const lightDir = [0.35, -0.45, 0.82];
+    const lNorm = Math.hypot(...lightDir);
+    lightDir[0] /= lNorm; lightDir[1] /= lNorm; lightDir[2] /= lNorm;
+
+    for (let j = 0; j < S.nH - 1; j++) {
+      for (let i = 0; i < S.nU - 1; i++) {
+        // Do NOT bridge across the zenith sign-flip seam
+        if (S.hasZenithSplit && i === S.seamIdx) continue;
+
+        const v00 = projGrid[j][i];
+        const v10 = projGrid[j][i + 1];
+        const v11 = projGrid[j + 1][i + 1];
+        const v01 = projGrid[j + 1][i];
+
+        const depth = 0.25 * (v00.p.depth + v10.p.depth + v11.p.depth + v01.p.depth);
+        const avgZ = 0.25 * (v00.cell.z + v10.cell.z + v11.cell.z + v01.cell.z);
+
+        // Compute quad normal for subtle shading
+        const e1 = [v10.b[0] - v00.b[0], v10.b[1] - v00.b[1], v10.b[2] - v00.b[2]];
+        const e2 = [v01.b[0] - v00.b[0], v01.b[1] - v00.b[1], v01.b[2] - v00.b[2]];
+        let nx = e1[1] * e2[2] - e1[2] * e2[1];
+        let ny = e1[2] * e2[0] - e1[0] * e2[2];
+        let nz = e1[0] * e2[1] - e1[1] * e2[0];
+        const nLen = Math.hypot(nx, ny, nz) || 1;
+        nx /= nLen; ny /= nLen; nz /= nLen;
+        if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+        const ndl = Math.abs(nx * lightDir[0] + ny * lightDir[1] + nz * lightDir[2]);
+        const shade = 0.78 + 0.28 * ndl;
+
+        quads.push({ v00, v10, v11, v01, depth, avgZ, shade });
+      }
+    }
+
+    // Painter's algorithm: farthest first
+    quads.sort((a, b) => b.depth - a.depth);
+
+    for (const q of quads) {
+      const rgb = metricColor(q.avgZ, S.zMin, S.zMax, S.metric.signed);
+      const r = clamp(Math.round(rgb[0] * q.shade), 0, 255);
+      const g = clamp(Math.round(rgb[1] * q.shade), 0, 255);
+      const b = clamp(Math.round(rgb[2] * q.shade), 0, 255);
+
+      ctx.beginPath();
+      ctx.moveTo(q.v00.p.x, q.v00.p.y);
+      ctx.lineTo(q.v10.p.x, q.v10.p.y);
+      ctx.lineTo(q.v11.p.x, q.v11.p.y);
+      ctx.lineTo(q.v01.p.x, q.v01.p.y);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${r},${g},${b},0.90)`;
+      ctx.fill();
+      ctx.strokeStyle = dark ? 'rgba(8,13,26,0.28)' : 'rgba(255,255,255,0.34)';
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+    }
+
+    // 4) Draw glowing Altitude Slice Curve along current h = state.h
+    const slicePts = [];
+    const sliceN = 64;
+    for (let i = 0; i <= sliceN; i++) {
+      const frac = i / sliceN;
+      const u = frac * (2 * S.maxEl);
+      const isSplit = S.hasZenithSplit && Math.abs(u - S.maxEl) < 1.2;
+      if (isSplit) {
+        slicePts.push(null);
+        continue;
+      }
+      const { el, rising } = uToElDir(u, S.maxEl);
+      const res = solveRendezvous(state.h, el, rising, S.maxEl, state.tProc);
+      const z = S.metric.get(res);
+      const bPt = toBox(u, state.h, z);
+      // Slight lift toward z+ to prevent z-fighting visually
+      slicePts.push(cam.project(bPt[0], bPt[1], bPt[2] + 0.012));
+    }
+
+    const drawSliceStroke = (strokeStyle, lineWidth) => {
+      ctx.save();
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      let started = false;
+      for (const p of slicePts) {
+        if (!p) { started = false; continue; }
+        if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawSliceStroke(dark ? 'rgba(8,13,26,0.85)' : 'rgba(15,23,42,0.55)', 4.5);
+    drawSliceStroke(dark ? '#facc15' : '#ca8a04', 2.4);
+
+    // 5) Draw Operating Point Marker (state.h, state.el, state.rising) + drop line
+    const curRes = solveRendezvous(state.h, state.el, state.rising, S.maxEl, state.tProc);
+    const curZ = S.metric.get(curRes);
+    const curU = elDirToU(state.el, state.rising, S.maxEl);
+    const curB = toBox(curU, state.h, curZ);
+    const curFloor = [curB[0], curB[1], backZ];
+    line3(curFloor, curB, dark ? 'rgba(250,204,21,0.8)' : 'rgba(202,138,4,0.85)', 1.6, [3, 3]);
+
+    const pFloor = cam.project(...curFloor);
+    ctx.fillStyle = dark ? 'rgba(250,204,21,0.65)' : 'rgba(202,138,4,0.75)';
+    ctx.beginPath();
+    ctx.arc(pFloor.x, pFloor.y, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    const pCur = cam.project(curB[0], curB[1], curB[2] + 0.014);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pCur.x, pCur.y, 9, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(pCur.x, pCur.y, 5.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#facc15';
+    ctx.strokeStyle = dark ? '#080d1a' : '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Hovered vertex highlight
+    if (state.surfHover) {
+      const hv = state.surfHover;
+      const hb = toBox(hv.u, hv.h, hv.z);
+      const hp = cam.project(hb[0], hb[1], hb[2] + 0.015);
+      ctx.beginPath();
+      ctx.arc(hp.x, hp.y, 4.8, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.6;
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 6) Axis Tick Labels & Titles along front outer edges
+    const textMain = dark ? '#cbd5e1' : '#334155';
+    const textSub  = dark ? '#94a3b8' : '#64748b';
+    ctx.font = '600 10.5px "SF Mono", Menlo, monospace';
+    ctx.fillStyle = textSub;
+
+    // X-axis ticks along front Y edge on floor (y = frontY, z = backZ)
+    const xMarks = [
+      { u: 0, label: '0°↑' },
+      { u: S.maxEl * 0.333, label: `${Math.round(S.maxEl / 3)}°↑` },
+      { u: S.maxEl * 0.667, label: `${Math.round(S.maxEl * 2 / 3)}°↑` },
+      { u: S.maxEl, label: `${S.maxEl}°` },
+      { u: S.maxEl * 1.333, label: `${Math.round(S.maxEl * 2 / 3)}°↓` },
+      { u: S.maxEl * 1.667, label: `${Math.round(S.maxEl / 3)}°↓` },
+      { u: 2 * S.maxEl, label: '0°↓' }
+    ];
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const yOff = frontY > 0 ? 0.14 : -0.14;
+    for (const m of xMarks) {
+      const x = ((m.u / (2 * S.maxEl)) * 2 - 1) * bx;
+      const p = cam.project(x, frontY + yOff, backZ);
+      ctx.fillText(m.label, p.x, p.y);
+    }
+    const pxTitle = cam.project(0, frontY + yOff * 2.4, backZ);
+    ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = textMain;
+    ctx.fillText('통과 앙각 (↗상승 → 천정 → ↘하강)', pxTitle.x, pxTitle.y + 16);
+
+    // Y-axis ticks (Altitude h) along front X edge on floor (x = frontX, z = backZ)
+    ctx.font = '600 10.5px "SF Mono", Menlo, monospace';
+    ctx.fillStyle = textSub;
+    const xOff = frontX > 0 ? 0.17 : -0.17;
+    for (const hv of [200, 600, 1200, 2000]) {
+      const y = (((hv - S.hMin) / (S.hMax - S.hMin)) * 2 - 1) * by;
+      const p = cam.project(frontX + xOff, y, backZ);
+      ctx.fillText(`${hv}`, p.x, p.y);
+    }
+    const pyTitle = cam.project(frontX + xOff * 2.35, 0, backZ);
+    ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = textMain;
+    ctx.fillText('고도 h (km)', pyTitle.x, pyTitle.y);
+
+    // Z-axis ticks along outer vertical corner (x = backX, y = frontY)
+    ctx.font = '600 10.5px "SF Mono", Menlo, monospace';
+    ctx.fillStyle = textSub;
+    const zCornerX = backX;
+    const zCornerY = frontY;
+    const pBot = cam.project(zCornerX, zCornerY, -bz);
+    const pTop = cam.project(zCornerX, zCornerY, bz);
+    const zSideSign = (pBot.x < cam.cx) ? -1 : 1;
+    ctx.textAlign = zSideSign < 0 ? 'right' : 'left';
+    for (const zv of zTicksObj.ticks) {
+      if (zv < zLo - 1e-9 || zv > zHi + 1e-9) continue;
+      const z = (((zv - zLo) / Math.max(zHi - zLo, 1e-9)) * 2 - 1) * bz;
+      const p = cam.project(zCornerX, zCornerY, z);
+      ctx.fillText(formatTick(zv), p.x + zSideSign * 8, p.y);
+    }
+
+    // 7) Colorbar Legend (right side) with Z metric title cleanly anchored above colorbar
+    const cbW = 12, cbH = Math.min(210, h * 0.50);
+    const cbX = w - 62, cbY = 44;
+    ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = textMain;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(`${S.metric.label} (${S.metric.unit})`, w - 12, cbY - 12);
+
+    const steps = 40;
+    for (let k = 0; k < steps; k++) {
+      const f = k / (steps - 1);
+      const val = lerp(S.zMax, S.zMin, f);
+      const rgb = metricColor(val, S.zMin, S.zMax, S.metric.signed);
+      ctx.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+      ctx.fillRect(cbX, cbY + (cbH / steps) * k, cbW, cbH / steps + 1);
+    }
+    ctx.strokeStyle = edgeCol;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(cbX, cbY, cbW, cbH);
+
+    ctx.font = '600 10px "SF Mono", Menlo, monospace';
+    ctx.fillStyle = textSub;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(formatTick(S.zMax), cbX + cbW + 6, cbY + 2);
+    if (S.metric.signed) {
+      ctx.fillText('0', cbX + cbW + 6, cbY + cbH * 0.5);
+    } else {
+      ctx.fillText(formatTick((S.zMax + S.zMin) * 0.5), cbX + cbW + 6, cbY + cbH * 0.5);
+    }
+    ctx.fillText(formatTick(S.zMin), cbX + cbW + 6, cbY + cbH - 2);
+
+    // Update HUD badges
+    document.getElementById('surfHudMetric').textContent =
+      `Z: ${S.metric.fullLabel} (${S.metric.unit}) = ${S.metric.fmt(curZ)} ${S.metric.unit}`;
+    document.getElementById('surfHudPoint').textContent =
+      `h=${state.h} km · θ₀=${state.el.toFixed(1)}° ${state.rising ? '↗상승' : '↘하강'}`;
+  }
+
+  /* ============================================================
+   * 8. RENDERER B: 3D SIGNAL-ORBIT RENDEZVOUS + SPACETIME VIEW
+   * ============================================================ */
+  function drawGeometryPanel() {
+    if (state.geomView === 'spacetime') {
+      drawSpacetimeDiagram();
+    } else {
+      draw3DOrbitalScene();
+    }
+  }
+
+  function draw3DOrbitalScene() {
+    const canvas = document.getElementById('canvasGeom');
+    const { ctx, w, h } = setupCanvas(canvas);
+    const dark = state.theme === 'dark';
+
+    const res = solveRendezvous(state.h, state.el, state.rising, state.maxEl, state.tProc);
+    const { r, beta, phi0, phi2 } = res;
+    const cosB = Math.cos(beta), sinB = Math.sin(beta);
+
+    // Background space gradient
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    if (dark) {
+      bg.addColorStop(0, '#050a18');
+      bg.addColorStop(1, '#0b152b');
+    } else {
+      bg.addColorStop(0, '#eef5ff');
+      bg.addColorStop(1, '#ffffff');
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle deterministic starfield in dark mode
+    if (dark) {
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.28)';
+      for (let k = 0; k < 55; k++) {
+        const sx = ((k * 197.3) % 1) * w;
+        const sy = ((k * 311.7) % 1) * h * 0.72;
+        const sr = (k % 3 === 0) ? 1.2 : 0.75;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Horizon central angle gamma_max for orbital arc
+    const gammaHor = Math.acos(RE / r);
+    const cosPhiHor = cosB > 1e-9 ? clamp(Math.cos(gammaHor) / cosB, -1, 1) : 1;
+    const phiHor = Math.acos(cosPhiHor);
+
+    // Local UE-centered coordinate helper (km)
+    const satLocal = phi => [
+      r * Math.sin(phi),
+      r * Math.cos(phi) * sinB,
+      r * Math.cos(phi) * cosB - RE
+    ];
+
+    // Adaptive zoom framing around active triangle (UE, S0, S2) so DL/UL/Sat paths are large & crystal clear!
+    const realDphi = phi2 - phi0; // > 0
+    const maxVisDphi = Math.max(0.32, phiHor * 0.52);
+    const visDphi = state.exag === 1 ? realDphi : Math.min(realDphi * state.exag, maxVisDphi);
+    const effectiveExag = realDphi > 0 ? visDphi / realDphi : 1;
+
+    const dlFrac = res.tDlMs / res.rttMs;
+    const t1Frac = (res.tDlMs + state.tProc) / res.rttMs;
+    const phi1Vis = phi0 + visDphi * dlFrac;
+    const phi2Vis = phi0 + visDphi;
+
+    const pos0 = satLocal(phi0);
+    const pos1 = satLocal(phi1Vis);
+    const pos2 = satLocal(phi2Vis);
+
+    const activeSpan = Math.max(
+      Math.hypot(pos0[0], pos0[1], pos0[2]),
+      Math.hypot(pos2[0], pos2[1], pos2[2]),
+      state.h * 1.45
+    );
+    const spanKm = Math.max(activeSpan * 0.92, state.h * 1.35, 780);
+    const zCenterKm = Math.max(pos0[2], pos2[2], state.h) * 0.42;
+    const toScene = p => [p[0] / spanKm, p[1] / spanKm, (p[2] - zCenterKm) / spanKm];
+
+    const cam = makeCamera(state.geomCam.yaw, state.geomCam.pitch, state.geomCam.zoom, w, h, 1.36, 0.49, 0.58);
+    const projKm = p => {
+      const s = toScene(p);
+      return cam.project(s[0], s[1], s[2]);
+    };
+
+    // 1) Draw Curved 3D Earth Cap & Latitude/Longitude Wireframe
+    const capAngle = Math.min(Math.max(gammaHor * 0.92, (spanKm / RE) * 1.15), 0.52);
+    const earthRings = 5;
+    const earthSegs = 36;
+
+    // Filled shaded Earth dome polygon fan (back-to-front rings)
+    const earthQuads = [];
+    for (let ir = 0; ir < earthRings; ir++) {
+      const a0 = capAngle * (ir / earthRings);
+      const a1 = capAngle * ((ir + 1) / earthRings);
+      for (let is = 0; is < earthSegs; is++) {
+        const t0 = (2 * Math.PI * is) / earthSegs;
+        const t1 = (2 * Math.PI * (is + 1)) / earthSegs;
+        const pt = (a, t) => [
+          RE * Math.sin(a) * Math.cos(t),
+          RE * Math.sin(a) * Math.sin(t),
+          -RE * (1 - Math.cos(a))
+        ];
+        const q0 = projKm(pt(a0, t0));
+        const q1 = projKm(pt(a1, t0));
+        const q2 = projKm(pt(a1, t1));
+        const q3 = projKm(pt(a0, t1));
+        const depth = 0.25 * (q0.depth + q1.depth + q2.depth + q3.depth);
+        const shade = 1 - 0.45 * (ir / earthRings);
+        earthQuads.push({ q0, q1, q2, q3, depth, shade });
+      }
+    }
+    earthQuads.sort((a, b) => b.depth - a.depth);
+    for (const q of earthQuads) {
+      ctx.beginPath();
+      ctx.moveTo(q.q0.x, q.q0.y);
+      ctx.lineTo(q.q1.x, q.q1.y);
+      ctx.lineTo(q.q2.x, q.q2.y);
+      ctx.lineTo(q.q3.x, q.q3.y);
+      ctx.closePath();
+      ctx.fillStyle = dark
+        ? `rgba(${Math.round(22 * q.shade)}, ${Math.round(52 * q.shade)}, ${Math.round(92 * q.shade)}, 0.52)`
+        : `rgba(${Math.round(145 + 45 * q.shade)}, ${Math.round(195 + 30 * q.shade)}, ${Math.round(235 + 15 * q.shade)}, 0.48)`;
+      ctx.fill();
+      ctx.strokeStyle = dark ? 'rgba(56, 189, 248, 0.14)' : 'rgba(2, 132, 199, 0.16)';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    }
+
+    // Local horizon tangent disk at UE (z = 0)
+    const horR = spanKm * 0.34;
+    ctx.beginPath();
+    for (let k = 0; k <= 48; k++) {
+      const ang = (2 * Math.PI * k) / 48;
+      const p = projKm([horR * Math.cos(ang), horR * Math.sin(ang), 0]);
+      if (k === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = dark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(15, 23, 42, 0.05)';
+    ctx.fill();
+    ctx.strokeStyle = dark ? 'rgba(148, 163, 184, 0.35)' : 'rgba(15, 23, 42, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Local Zenith vertical axis at UE
+    const pUE = projKm([0, 0, 0]);
+    const pZen = projKm([0, 0, state.h * 1.12]);
+    ctx.strokeStyle = dark ? 'rgba(167, 139, 250, 0.32)' : 'rgba(124, 58, 237, 0.28)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    ctx.moveTo(pUE.x, pUE.y);
+    ctx.lineTo(pZen.x, pZen.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 2) Full Visible Orbital Arc (Horizon to Horizon)
+    ctx.beginPath();
+    const arcSteps = 96;
+    for (let k = 0; k <= arcSteps; k++) {
+      const ph = -phiHor + (2 * phiHor) * (k / arcSteps);
+      const p = projKm(satLocal(ph));
+      if (k === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.strokeStyle = dark ? 'rgba(148, 163, 184, 0.36)' : 'rgba(71, 85, 105, 0.32)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Direction arrow on orbit (near TCA)
+    const pArr0 = projKm(satLocal(-0.04));
+    const pArr1 = projKm(satLocal(0.04));
+    drawArrowHead(ctx, pArr0.x, pArr0.y, pArr1.x, pArr1.y, dark ? 'rgba(148,163,184,0.55)' : 'rgba(71,85,105,0.5)', 7);
+
+    // 3) Project S0, S1, S2
+    const pS0 = projKm(pos0);
+    const pS1 = projKm(pos1);
+    const pS2 = projKm(pos2);
+
+    // 4) Shaded signal-sweep triangle (S0 - UE - S2)
+    ctx.beginPath();
+    ctx.moveTo(pUE.x, pUE.y);
+    ctx.lineTo(pS0.x, pS0.y);
+    for (let k = 1; k <= 16; k++) {
+      const ph = phi0 + visDphi * (k / 16);
+      const pm = projKm(satLocal(ph));
+      ctx.lineTo(pm.x, pm.y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = dark ? 'rgba(167, 139, 250, 0.11)' : 'rgba(124, 58, 237, 0.08)';
+    ctx.fill();
+
+    // 5) Elevation angle arc at UE (from local horizon toward S0)
+    const elArcR = Math.min(res.d0 * 0.28, spanKm * 0.30);
+    const horizLen = Math.hypot(pos0[0], pos0[1]);
+    if (horizLen > 1e-3 && res.el0Deg > 1) {
+      const ux = pos0[0] / horizLen, uy = pos0[1] / horizLen;
+      ctx.beginPath();
+      const pH = projKm([ux * elArcR, uy * elArcR, 0]);
+      ctx.moveTo(pUE.x, pUE.y);
+      ctx.lineTo(pH.x, pH.y);
+      ctx.strokeStyle = dark ? 'rgba(56, 189, 248, 0.45)' : 'rgba(2, 132, 199, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.beginPath();
+      for (let k = 0; k <= 18; k++) {
+        const a = (res.el0Deg * DEG) * (k / 18);
+        const pa = projKm([ux * elArcR * Math.cos(a), uy * elArcR * Math.cos(a), elArcR * Math.sin(a)]);
+        if (k === 0) ctx.moveTo(pa.x, pa.y);
+        else ctx.lineTo(pa.x, pa.y);
+      }
+      ctx.strokeStyle = cssVar('--cyan');
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      const midA = res.el0Deg * DEG * 0.5;
+      const pElTxt = projKm([ux * elArcR * 1.24 * Math.cos(midA), uy * elArcR * 1.24 * Math.cos(midA), elArcR * 1.24 * Math.sin(midA)]);
+      ctx.font = '700 10.5px "SF Mono", Menlo, monospace';
+      ctx.fillStyle = cssVar('--cyan');
+      ctx.textAlign = 'center';
+      ctx.fillText(`θ₀=${res.el0Deg.toFixed(1)}°`, pElTxt.x, pElTxt.y);
+    }
+
+    // 6) Downlink Ray (S0 -> UE)
+    ctx.save();
+    ctx.strokeStyle = cssVar('--cyan');
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(pS0.x, pS0.y);
+    ctx.lineTo(pUE.x, pUE.y);
+    ctx.stroke();
+    const dlMid = { x: lerp(pS0.x, pUE.x, 0.52), y: lerp(pS0.y, pUE.y, 0.52) };
+    drawArrowHead(ctx, pS0.x, pS0.y, dlMid.x, dlMid.y, cssVar('--cyan'), 8);
+    ctx.restore();
+
+    // 7) Uplink Ray (UE -> S2)
+    ctx.save();
+    ctx.strokeStyle = cssVar('--amber');
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(pUE.x, pUE.y);
+    ctx.lineTo(pS2.x, pS2.y);
+    ctx.stroke();
+    const ulMid = { x: lerp(pUE.x, pS2.x, 0.55), y: lerp(pUE.y, pS2.y, 0.55) };
+    drawArrowHead(ctx, pUE.x, pUE.y, ulMid.x, ulMid.y, cssVar('--amber'), 8);
+    ctx.restore();
+
+    // 8) Satellite Motion Arc S0 -> S2 (Emerald)
+    ctx.save();
+    ctx.strokeStyle = cssVar('--emerald');
+    ctx.lineWidth = 3.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let k = 0; k <= 24; k++) {
+      const ph = phi0 + visDphi * (k / 24);
+      const pm = projKm(satLocal(ph));
+      if (k === 0) ctx.moveTo(pm.x, pm.y);
+      else ctx.lineTo(pm.x, pm.y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 9) Animated Satellite & EM Signal Pulse at tau = state.animT
+    const tau = clamp(state.animT, 0, 1);
+    const phiNow = phi0 + visDphi * tau;
+    const posNow = satLocal(phiNow);
+    const pSatNow = projKm(posNow);
+
+    // Signal pulse position
+    let pSig = null, sigColor = cssVar('--cyan'), phaseTxt = '';
+    if (tau <= dlFrac) {
+      const f = dlFrac > 0 ? tau / dlFrac : 1;
+      const sp = [lerp(pos0[0], 0, f), lerp(pos0[1], 0, f), lerp(pos0[2], 0, f)];
+      pSig = projKm(sp);
+      sigColor = cssVar('--cyan');
+      phaseTxt = `t = ${(tau * res.rttMs).toFixed(3)} ms · ⬇ Downlink 전파 중`;
+    } else if (tau <= t1Frac) {
+      pSig = pUE;
+      sigColor = cssVar('--violet');
+      phaseTxt = `t = ${(tau * res.rttMs).toFixed(3)} ms · ⚙ 지상국 처리 지연 (T_proc)`;
+    } else {
+      const f = (1 - t1Frac) > 1e-9 ? (tau - t1Frac) / (1 - t1Frac) : 1;
+      const sp = [lerp(0, pos2[0], f), lerp(0, pos2[1], f), lerp(0, pos2[2], f)];
+      pSig = projKm(sp);
+      sigColor = cssVar('--amber');
+      phaseTxt = tau > 0.985
+        ? `t = ${res.rttMs.toFixed(4)} ms · ★ 교차점 도달 (RTT 완성!)`
+        : `t = ${(tau * res.rttMs).toFixed(3)} ms · ⬆ Uplink 전파 중`;
+    }
+
+    // Draw Signal Photon + Glow Ring
+    if (pSig) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(pSig.x, pSig.y, 11, 0, Math.PI * 2);
+      ctx.fillStyle = sigColor + '33';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(pSig.x, pSig.y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = sigColor;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Rendezvous Flash Ring when tau near 1
+    if (tau > 0.94) {
+      const burst = (tau - 0.94) / 0.06;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(pS2.x, pS2.y, 8 + burst * 18, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(167, 139, 250, ${(1 - burst * 0.65).toFixed(2)})`;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Static key points: UE, S0, S1, S2
+    drawPin(ctx, pUE.x, pUE.y, '#facc15', 5.5, dark);
+    drawPin(ctx, pS0.x, pS0.y, cssVar('--cyan'), 4.5, dark);
+    if (state.exag > 1) {
+      drawPin(ctx, pS1.x, pS1.y, cssVar('--emerald'), 3.3, dark);
+    }
+    drawPin(ctx, pS2.x, pS2.y, cssVar('--amber'), 5.2, dark);
+
+    // Moving Satellite icon (solar panels + core)
+    ctx.save();
+    ctx.translate(pSatNow.x, pSatNow.y);
+    ctx.fillStyle = cssVar('--emerald');
+    ctx.strokeStyle = dark ? '#080d1a' : '#ffffff';
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(-10, -2.5, 6, 5);
+    ctx.fillRect(4, -2.5, 6, 5);
+    ctx.beginPath();
+    ctx.arc(0, 0, 4.4, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // 10) Crisp Non-Overlapping Labels (pushed outward from UE -> S0/S2 rays)
+    const lblBg = dark ? 'rgba(8, 13, 26, 0.84)' : 'rgba(255, 255, 255, 0.92)';
+    drawTag(ctx, pUE.x, pUE.y + 22, 'UE 지상국', '#facc15', lblBg, dark);
+
+    const outOffset = (p, extraY = -20) => {
+      const vx = p.x - pUE.x, vy = p.y - pUE.y;
+      const len = Math.hypot(vx, vy) || 1;
+      return { x: p.x + (vx / len) * 26, y: p.y + (vy / len) * 18 + extraY };
+    };
+    const lS0 = outOffset(pS0, -14);
+    const lS2 = outOffset(pS2, -14);
+    const sDistPx = Math.hypot(pS2.x - pS0.x, pS2.y - pS0.y);
+
+    let arcTagPt = null;
+    if (sDistPx > 32) {
+      // Spread S0 and S2 labels cleanly left/right
+      const dxSign = (pS0.x <= pS2.x) ? -1 : 1;
+      drawTag(ctx, clamp(pS0.x + dxSign * 44, 66, w - 66), clamp(lS0.y, 26, h - 24), `S₀ (t=0, DL 송신)`, cssVar('--cyan'), lblBg, dark);
+      drawTag(ctx, clamp(pS2.x - dxSign * 44, 66, w - 66), clamp(lS2.y, 26, h - 24), `S₂ (t=RTT 교차)`, cssVar('--amber'), lblBg, dark);
+      const pArcMid = projKm(satLocal(phi0 + visDphi * 0.5));
+      arcTagPt = { x: clamp(pArcMid.x, 70, w - 70), y: clamp(pArcMid.y - 34, 22, h - 24) };
+      drawTag(ctx, arcTagPt.x, arcTagPt.y, `위성 이동 Δs = ${res.satDistM.toFixed(1)} m`, cssVar('--emerald'), lblBg, dark);
+    } else {
+      drawTag(ctx, clamp(lS0.x, 70, w - 70), clamp(lS0.y, 26, h - 24), `S₀ ≈ S₂ (실제 1×: Δs=${res.satDistM.toFixed(1)}m)`, cssVar('--cyan'), lblBg, dark);
+    }
+    const zenY = clamp(pZen.y - 12, 20, h - 20);
+    const zenClear =
+      Math.hypot(pZen.x - pS0.x, zenY - lS0.y) > 58 &&
+      Math.hypot(pZen.x - pS2.x, zenY - lS2.y) > 58 &&
+      (!arcTagPt || Math.abs(pZen.x - arcTagPt.x) > 85 || Math.abs(zenY - arcTagPt.y) > 26);
+    if (zenClear) {
+      drawTag(ctx, pZen.x, zenY, '천정 (90°)', dark ? '#a78bfa' : '#7c3aed', lblBg, dark);
+    } else {
+      // Place subtle zenith indicator midway along dashed vertical line
+      const pZenMid = projKm([0, 0, state.h * 0.56]);
+      ctx.font = '600 10px -apple-system, sans-serif';
+      ctx.fillStyle = dark ? 'rgba(167,139,250,0.72)' : 'rgba(124,58,237,0.72)';
+      ctx.textAlign = 'left';
+      ctx.fillText('천정축 90°', pZenMid.x + 6, pZenMid.y);
+    }
+
+    // Top-right mini telemetry box on canvas
+    const boxW = 202, boxH = 84;
+    const bx0 = w - boxW - 12, by0 = 12;
+    ctx.fillStyle = lblBg;
+    ctx.strokeStyle = dark ? 'rgba(148,163,184,0.24)' : 'rgba(15,23,42,0.14)';
+    ctx.lineWidth = 1;
+    roundRect(ctx, bx0, by0, boxW, boxH, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.font = '600 10.5px "SF Mono", Menlo, monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    const lines = [
+      { col: cssVar('--cyan'),    t: `DL: ${res.tDlMs.toFixed(4)} ms (${res.d0.toFixed(1)} km)` },
+      { col: cssVar('--amber'),   t: `UL: ${res.tUlMs.toFixed(4)} ms (${res.d2.toFixed(1)} km)` },
+      { col: cssVar('--violet'),  t: `UL−DL: ${formatDtCompact(res.dtNs)}` },
+      { col: cssVar('--emerald'), t: `Δθ: ${res.dElMdeg >= 0 ? '+' : ''}${res.dElMdeg.toFixed(3)} mdeg` }
+    ];
+    lines.forEach((ln, idx) => {
+      ctx.fillStyle = ln.col;
+      ctx.fillText(ln.t, bx0 + 10, by0 + 10 + idx * 17);
+    });
+
+    // Update HUD
+    document.getElementById('geomHudPhase').textContent = phaseTxt;
+    document.getElementById('geomHudScale').textContent =
+      state.exag === 1
+        ? '궤도 이동 시각 배율: 1× (실제 비율 — 확대 시공간 교차도 탭 참고)'
+        : `궤도 이동 시각 배율: ${Math.round(effectiveExag).toLocaleString()}× (모든 수치는 1× 실제값)`;
+  }
+
+  /**
+   * 1:1 True-Scale Spacetime Diagram (Full Light Cone + Zoomed Exact Rendezvous Inset!)
+   */
+  function drawSpacetimeDiagram() {
+    const canvas = document.getElementById('canvasGeom');
+    const { ctx, w, h } = setupCanvas(canvas);
+    const dark = state.theme === 'dark';
+    const res = solveRendezvous(state.h, state.el, state.rising, state.maxEl, state.tProc);
+
+    ctx.fillStyle = cssVar('--canvas-bg');
+    ctx.fillRect(0, 0, w, h);
+
+    const textMain = dark ? '#e2e8f0' : '#0f172a';
+    const textMuted = dark ? '#94a3b8' : '#64748b';
+    const gridCol = dark ? 'rgba(148,163,184,0.14)' : 'rgba(15,23,42,0.09)';
+    const axisCol = dark ? 'rgba(148,163,184,0.45)' : 'rgba(15,23,42,0.38)';
+
+    // Split canvas: Left 52% = Full RTT (t vs d), Right 48% = True 1:1 Zoomed Rendezvous Intersection
+    const splitX = Math.round(w * 0.51);
+    const padL = 56, padR = 18, padT = 36, padB = 46;
+
+    // --- LEFT PANEL: Full Light-Cone Trajectory ---
+    const lx0 = padL, lx1 = splitX - 18, ly0 = padT, ly1 = h - padB;
+    const lw = lx1 - lx0, lh = ly1 - ly0;
+    const tMax = res.rttMs * 1.12;
+    const dMax = Math.max(res.d0, res.d2) * 1.14;
+
+    const mapLX = t => lx0 + (t / tMax) * lw;
+    const mapLY = d => ly1 - (d / dMax) * lh;
+
+    ctx.font = '700 12px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = textMain;
+    ctx.textAlign = 'left';
+    ctx.fillText('전체 왕복 경로 (시간 vs 경사거리)', lx0, 20);
+
+    // Grid
+    const dTicks = niceTicks(0, dMax, 4);
+    const tTicks = niceTicks(0, tMax, 4);
+    ctx.font = '600 10px "SF Mono", Menlo, monospace';
+    for (const dv of dTicks.ticks) {
+      if (dv > dMax) continue;
+      const y = mapLY(dv);
+      ctx.strokeStyle = gridCol; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(lx0, y); ctx.lineTo(lx1, y); ctx.stroke();
+      ctx.fillStyle = textMuted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(formatTick(dv), lx0 - 7, y);
+    }
+    for (const tv of tTicks.ticks) {
+      if (tv > tMax) continue;
+      const x = mapLX(tv);
+      ctx.strokeStyle = gridCol; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, ly0); ctx.lineTo(x, ly1); ctx.stroke();
+      ctx.fillStyle = textMuted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(formatTick(tv), x, ly1 + 7);
+    }
+    ctx.strokeStyle = axisCol; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(lx0, ly0); ctx.lineTo(lx0, ly1); ctx.lineTo(lx1, ly1); ctx.stroke();
+
+    // Axis labels
+    ctx.fillStyle = textMuted; ctx.font = '600 10.5px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('시간 t (ms)', (lx0 + lx1) * 0.5, h - 14);
+    ctx.save();
+    ctx.translate(15, (ly0 + ly1) * 0.5);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('경사 거리 d (km)', 0, 0);
+    ctx.restore();
+
+    // Satellite distance worldline d_sat(t)
+    ctx.strokeStyle = cssVar('--emerald');
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(mapLX(0), mapLY(res.d0));
+    ctx.lineTo(mapLX(res.rttMs), mapLY(res.d2));
+    ctx.lineTo(mapLX(tMax), mapLY(res.d2 + res.vr0 * (tMax - res.rttMs) * 1e-3));
+    ctx.stroke();
+
+    // Downlink light ray (0, d0) -> (t_DL, 0)
+    ctx.strokeStyle = cssVar('--cyan');
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(mapLX(0), mapLY(res.d0));
+    ctx.lineTo(mapLX(res.tDlMs), mapLY(0));
+    ctx.stroke();
+
+    // Processing segment if T_proc > 0
+    const t1Ms = res.tDlMs + state.tProc;
+    if (state.tProc > 0) {
+      ctx.strokeStyle = cssVar('--violet');
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(mapLX(res.tDlMs), mapLY(0));
+      ctx.lineTo(mapLX(t1Ms), mapLY(0));
+      ctx.stroke();
+    }
+
+    // Uplink light ray (t1, 0) -> (RTT, d2)
+    ctx.strokeStyle = cssVar('--amber');
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(mapLX(t1Ms), mapLY(0));
+    ctx.lineTo(mapLX(res.rttMs), mapLY(res.d2));
+    ctx.stroke();
+
+    // Animated time cursor
+    const tNow = state.animT * res.rttMs;
+    const xNow = mapLX(tNow);
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.28)' : 'rgba(15,23,42,0.22)';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(xNow, ly0); ctx.lineTo(xNow, ly1); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Pins on Left
+    drawPin(ctx, mapLX(0), mapLY(res.d0), cssVar('--cyan'), 4.5, dark);
+    drawPin(ctx, mapLX(res.tDlMs), mapLY(0), '#facc15', 4.5, dark);
+    drawPin(ctx, mapLX(res.rttMs), mapLY(res.d2), cssVar('--violet'), 5.5, dark);
+
+    // Zoom highlight box around Rendezvous point
+    const rxC = mapLX(res.rttMs), ryC = mapLY(res.d2);
+    ctx.strokeStyle = cssVar('--violet');
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(rxC - 11, ryC - 11, 22, 22);
+
+    // --- RIGHT PANEL: True 1:1 Zoomed Rendezvous Intersection ---
+    const rx0 = splitX + 54, rx1 = w - padR, ry0 = padT, ry1 = h - padB;
+    const rw = rx1 - rx0, rh = ry1 - ry0;
+
+    // Divider line
+    ctx.strokeStyle = cssVar('--border');
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(splitX, 16); ctx.lineTo(splitX, h - 16); ctx.stroke();
+
+    ctx.font = '700 12px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = textMain;
+    ctx.textAlign = 'left';
+    ctx.fillText('교차점 1:1 확대 (정지 위성 대비 시간·거리 편차)', rx0, 20);
+
+    // Coordinates relative to stationary-satellite benchmark:
+    // deltaT_ns = (t - (2*t_DL + T_proc)) * 1e9  --> at rendezvous, deltaT_ns === res.dtNs !
+    // deltaD_m  = (d - d0) * 1000                --> at rendezvous, deltaD_m  === res.deltaDM !
+    const spanNs = Math.max(Math.abs(res.dtNs) * 1.65, 40);
+    const spanM = Math.max(Math.abs(res.deltaDM) * 1.65, 12);
+
+    const mapRX = ns => rx0 + ((ns + spanNs) / (2 * spanNs)) * rw;
+    const mapRY = m  => ry1 - ((m + spanM) / (2 * spanM)) * rh;
+
+    // Grid in zoomed panel
+    const rtTicks = niceTicks(-spanNs, spanNs, 4);
+    const rdTicks = niceTicks(-spanM, spanM, 4);
+    ctx.font = '600 10px "SF Mono", Menlo, monospace';
+    for (const mv of rdTicks.ticks) {
+      if (mv < -spanM || mv > spanM) continue;
+      const y = mapRY(mv);
+      const isZ = Math.abs(mv) < 1e-9;
+      ctx.strokeStyle = isZ ? axisCol : gridCol;
+      ctx.lineWidth = isZ ? 1.1 : 1;
+      if (isZ) ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(rx0, y); ctx.lineTo(rx1, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = textMuted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText((mv > 0 ? '+' : '') + formatTick(mv), rx0 - 7, y);
+    }
+    for (const nsv of rtTicks.ticks) {
+      if (nsv < -spanNs || nsv > spanNs) continue;
+      const x = mapRX(nsv);
+      const isZ = Math.abs(nsv) < 1e-9;
+      ctx.strokeStyle = isZ ? axisCol : gridCol;
+      ctx.lineWidth = isZ ? 1.1 : 1;
+      if (isZ) ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(x, ry0); ctx.lineTo(x, ry1); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = textMuted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText((nsv > 0 ? '+' : '') + formatTick(nsv), x, ry1 + 7);
+    }
+    ctx.strokeStyle = axisCol; ctx.lineWidth = 1.2;
+    ctx.strokeRect(rx0, ry0, rw, rh);
+
+    ctx.fillStyle = textMuted; ctx.font = '600 10.5px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('t − (2·t_DL + T_proc) (ns)', (rx0 + rx1) * 0.5, h - 14);
+    ctx.save();
+    ctx.translate(splitX + 14, (ry0 + ry1) * 0.5);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('경사 거리 변화 d(t) − d₀ (m)', 0, 0);
+    ctx.restore();
+
+    // Clip to right plot area
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(rx0, ry0, rw, rh);
+    ctx.clip();
+
+    // 1) Uplink Light Ray in zoomed coordinates: d_UL(t) - d0 = c * (deltaT_ns * 1e-9) * 1000 = 0.299792458 * deltaT_ns (m)
+    const cMperNs = C * 1e-6; // 0.299792458 m/ns
+    ctx.strokeStyle = cssVar('--amber');
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(mapRX(-spanNs), mapRY(-spanNs * cMperNs));
+    ctx.lineTo(mapRX(spanNs), mapRY(spanNs * cMperNs));
+    ctx.stroke();
+
+    // 2) Moving Satellite Worldline near t = RTT: d_sat(t) - d0 ≈ deltaDM + vr2 * (deltaT_ns - res.dtNs)*1e-6
+    const vrMperNs = res.vr0 * 1e-6; // ~ 7e-6 m/ns (virtually horizontal vs light speed!)
+    ctx.strokeStyle = cssVar('--emerald');
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(mapRX(-spanNs), mapRY(res.deltaDM + vrMperNs * (-spanNs - res.dtNs)));
+    ctx.lineTo(mapRX(spanNs), mapRY(res.deltaDM + vrMperNs * (spanNs - res.dtNs)));
+    ctx.stroke();
+
+    // Highlight displacement arrows from (0,0) stationary benchmark to (dtNs, deltaDM)
+    const pOrig = { x: mapRX(0), y: mapRY(0) };
+    const pHit  = { x: mapRX(res.dtNs), y: mapRY(res.deltaDM) };
+    ctx.strokeStyle = cssVar('--violet');
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(pOrig.x, pOrig.y);
+    ctx.lineTo(pHit.x, pOrig.y);
+    ctx.lineTo(pHit.x, pHit.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    drawPin(ctx, pOrig.x, pOrig.y, textMuted, 3.8, dark);
+    drawPin(ctx, pHit.x, pHit.y, cssVar('--violet'), 6, dark);
+    ctx.restore();
+
+    // Callout label in zoomed panel
+    const lblBg = dark ? 'rgba(8,13,26,0.85)' : 'rgba(255,255,255,0.92)';
+    const tagY = Math.max(ry0 + 20, Math.min(ry1 - 24, mapRY(res.deltaDM) - 22));
+    const tagX = clamp(mapRX(res.dtNs), rx0 + 78, rx1 - 78);
+    drawTag(ctx, tagX, tagY, `교차점 (${formatDtCompact(res.dtNs)}, ${res.deltaDM >= 0 ? '+' : ''}${res.deltaDM.toFixed(1)} m)`, cssVar('--violet'), lblBg, dark);
+
+    // Legend inside zoomed panel
+    ctx.font = '600 10px -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = cssVar('--amber');
+    ctx.fillText('━ Uplink 광선 (기울기 c)', rx0 + 8, ry0 + 13);
+    ctx.fillStyle = cssVar('--emerald');
+    ctx.fillText('━ 위성 경사거리 d(t)', rx0 + 8, ry0 + 27);
+
+    document.getElementById('geomHudPhase').textContent =
+      `실제 교차점: RTT=${res.rttMs.toFixed(4)} ms · UL−DL=${formatDtCompact(res.dtNs)}`;
+    document.getElementById('geomHudScale').textContent =
+      '우측 확대도는 과장 없는 1:1 실제 물리 스케일 (정지 위성 2·t_DL 대비 편차)';
+  }
+
+  /* ============================================================
+   * 9. RENDERER C: SYNCHRONIZED 2D ELEVATION CHARTS
+   * ============================================================ */
+  const CHARTS_2D = [
+    { id: 'chart2dRtt',     tipId: 'tipRtt',     roId: 'roRtt',  metricKey: 'rtt' },
+    { id: 'chart2dDt',      tipId: 'tipDt',      roId: 'roDt',   metricKey: 'dt' },
+    { id: 'chart2dDel',     tipId: 'tipDel',     roId: 'roDel',  metricKey: 'dEl' },
+    { id: 'chart2dRate',    tipId: 'tipRate',    roId: 'roRate', metricKey: 'elRate' },
+    { id: 'chart2dDist',    tipId: 'tipDist',    roId: 'roDist', metricKey: 'satDist' },
+    { id: 'chart2dCompare', tipId: 'tipCompare', roId: 'roComp', metricKey: 'compare' }
+  ];
+
+  const chart2dGeometry = {}; // store plot bounds for mouse mapping
+
+  function drawAll2DCharts() {
+    if (!sweepCache || sweepCache.h !== state.h || sweepCache.maxEl !== state.maxEl) buildSweepData();
+    if (!multiAltCache || multiAltCache.maxEl !== state.maxEl) buildMultiAltData();
+
+    for (const cfg of CHARTS_2D) {
+      if (cfg.metricKey === 'compare') drawCompare2DChart(cfg);
+      else drawSingle2DChart(cfg);
+    }
+  }
+
+  function drawSingle2DChart(cfg) {
+    const canvas = document.getElementById(cfg.id);
+    const { ctx, w, h } = setupCanvas(canvas);
+    const metric = METRICS[cfg.metricKey];
+    const dark = state.theme === 'dark';
+    const SW = sweepCache;
+    const maxEl = SW.maxEl;
+    const isCont = state.xMode === 'continuous';
+
+    ctx.fillStyle = cssVar('--canvas-bg');
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 56, padR = 18, padT = 22, padB = 38;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    chart2dGeometry[cfg.id] = { padL, padR, padT, padB, pw, ph, w, h, maxEl, isCont };
+
+    // Determine Y domain
+    let yMin = Infinity, yMax = -Infinity;
+    for (const p of SW.risingPts) {
+      const v = metric.get(p.res);
+      if (v < yMin) yMin = v;
+      if (v > yMax) yMax = v;
+    }
+    for (const p of SW.descPts) {
+      const v = metric.get(p.res);
+      if (v < yMin) yMin = v;
+      if (v > yMax) yMax = v;
+    }
+    if (metric.signed) {
+      const m = Math.max(Math.abs(yMin), Math.abs(yMax), 1e-6);
+      yMin = -m * 1.08;
+      yMax =  m * 1.08;
+    } else {
+      const span = Math.max(yMax - yMin, 1e-6);
+      yMin = Math.max(0, yMin - span * 0.08);
+      yMax = yMax + span * 0.1;
+    }
+
+    const yTickInfo = niceTicks(yMin, yMax, 5);
+    const yLo = yTickInfo.min, yHi = yTickInfo.max;
+
+    const mapX = xVal => isCont
+      ? padL + (xVal / (2 * maxEl)) * pw
+      : padL + (xVal / maxEl) * pw;
+    const mapY = yVal => padT + (1 - (yVal - yLo) / Math.max(yHi - yLo, 1e-9)) * ph;
+
+    // Background hemisphere shading in continuous mode
+    if (isCont) {
+      const xMid = mapX(maxEl);
+      ctx.fillStyle = dark ? 'rgba(56,189,248,0.035)' : 'rgba(2,132,199,0.03)';
+      ctx.fillRect(padL, padT, xMid - padL, ph);
+      ctx.fillStyle = dark ? 'rgba(251,146,60,0.035)' : 'rgba(234,88,12,0.03)';
+      ctx.fillRect(xMid, padT, padL + pw - xMid, ph);
+
+      ctx.font = '700 10px -apple-system, sans-serif';
+      ctx.fillStyle = dark ? 'rgba(56,189,248,0.58)' : 'rgba(2,132,199,0.68)';
+      ctx.textAlign = 'left';
+      ctx.fillText('↗ 상승 (Rising)', padL + 7, padT + 13);
+      ctx.fillStyle = dark ? 'rgba(251,146,60,0.58)' : 'rgba(234,88,12,0.68)';
+      ctx.textAlign = 'right';
+      ctx.fillText('↘ 하강 (Descending)', padL + pw - 7, padT + 13);
+    }
+
+    // Y Grid & Labels
+    const gridCol = cssVar('--grid-line');
+    const axisCol = cssVar('--axis-line');
+    const textMuted = cssVar('--text-muted');
+    ctx.font = '600 10.5px "SF Mono", Menlo, monospace';
+
+    for (const yv of yTickInfo.ticks) {
+      const y = mapY(yv);
+      if (y < padT - 2 || y > padT + ph + 2) continue;
+      const isZero = metric.signed && Math.abs(yv) < 1e-9;
+      ctx.strokeStyle = isZero ? axisCol : gridCol;
+      ctx.lineWidth = isZero ? 1.2 : 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+      ctx.fillStyle = textMuted;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(formatTick(yv), padL - 7, y);
+    }
+
+    // X Grid & Labels
+    const xTicks = isCont
+      ? [
+          { x: 0, lbl: '0°↑' },
+          { x: maxEl * 0.3333, lbl: `${Math.round(maxEl / 3)}°` },
+          { x: maxEl * 0.6667, lbl: `${Math.round(maxEl * 2 / 3)}°` },
+          { x: maxEl, lbl: `${maxEl}°` },
+          { x: maxEl * 1.3333, lbl: `${Math.round(maxEl * 2 / 3)}°` },
+          { x: maxEl * 1.6667, lbl: `${Math.round(maxEl / 3)}°` },
+          { x: 2 * maxEl, lbl: '0°↓' }
+        ]
+      : [0, 15, 30, 45, 60, 75, 90].filter(v => v <= maxEl).map(v => ({ x: v, lbl: `${v}°` }));
+
+    for (const tk of xTicks) {
+      const x = mapX(tk.x);
+      const isZen = isCont && Math.abs(tk.x - maxEl) < 1e-6;
+      ctx.strokeStyle = isZen ? (dark ? 'rgba(167,139,250,0.45)' : 'rgba(124,58,237,0.35)') : gridCol;
+      ctx.lineWidth = isZen ? 1.2 : 1;
+      if (isZen) ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = textMuted;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(tk.lbl, x, padT + ph + 7);
+    }
+
+    // 3GPP 10 deg minimum elevation mask
+    if (state.showMask10 && maxEl >= 10) {
+      const maskXs = isCont ? [mapX(10), mapX(2 * maxEl - 10)] : [mapX(10)];
+      ctx.save();
+      ctx.strokeStyle = dark ? 'rgba(250,204,21,0.38)' : 'rgba(202,138,4,0.42)';
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([3, 3]);
+      for (const mx of maskXs) {
+        ctx.beginPath(); ctx.moveTo(mx, padT); ctx.lineTo(mx, padT + ph); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Draw Axes Box
+    ctx.strokeStyle = axisCol;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + ph);
+    ctx.lineTo(padL + pw, padT + ph);
+    ctx.stroke();
+
+    // Unit label (top-left of axis)
+    ctx.font = '600 10px "SF Mono", Menlo, monospace';
+    ctx.fillStyle = textMuted;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(`(${metric.unit})`, 6, padT - 4);
+
+    // Draw Rising & Descending Curves
+    const riseCol = cssVar('--cyan');
+    const descCol = cssVar('--amber');
+
+    function plotCurve(pts, color, dashed, fillZero) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padL, padT, pw, ph);
+      ctx.clip();
+
+      if (fillZero) {
+        const y0 = mapY(0);
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const px = mapX(isCont ? p.u : p.el);
+          const py = mapY(metric.get(p.res));
+          if (idx === 0) ctx.moveTo(px, y0);
+          ctx.lineTo(px, py);
+        });
+        const lastX = mapX(isCont ? pts[pts.length - 1].u : pts[pts.length - 1].el);
+        ctx.lineTo(lastX, y0);
+        ctx.closePath();
+        ctx.fillStyle = color + (dark ? '22' : '1c');
+        ctx.fill();
+      }
+
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        const px = mapX(isCont ? p.u : p.el);
+        const py = mapY(metric.get(p.res));
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.3;
+      if (dashed) ctx.setLineDash([6, 4]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const doFill = metric.signed && isCont;
+    plotCurve(SW.risingPts, riseCol, false, doFill);
+    plotCurve(SW.descPts, descCol, !isCont, doFill);
+
+    // Zenith sign-flip dashed connector in continuous mode for dEl / elRate
+    if (isCont && metric.zenithJump && maxEl >= 89.99) {
+      const yR = mapY(metric.get(SW.risingPts[SW.risingPts.length - 1].res));
+      const yD = mapY(metric.get(SW.descPts[0].res));
+      const xZ = mapX(maxEl);
+      ctx.save();
+      ctx.strokeStyle = dark ? 'rgba(167,139,250,0.6)' : 'rgba(124,58,237,0.5)';
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(xZ, yR); ctx.lineTo(xZ, yD); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Overlay legend (when in overlay mode)
+    if (!isCont) {
+      ctx.font = '600 10.5px -apple-system, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = riseCol;
+      ctx.fillText('━━ 상승(Rising)', padL + pw - 96, padT + 6);
+      ctx.fillStyle = descCol;
+      ctx.fillText('┅┅ 하강(Desc)', padL + pw - 6, padT + 6);
+    }
+
+    // Current selected operating point marker
+    const curRes = solveRendezvous(state.h, state.el, state.rising, maxEl, state.tProc);
+    const curVal = metric.get(curRes);
+    const curXVal = isCont ? elDirToU(state.el, state.rising, maxEl) : state.el;
+    const cx = mapX(curXVal), cy = mapY(curVal);
+
+    ctx.save();
+    ctx.strokeStyle = dark ? 'rgba(250,204,21,0.55)' : 'rgba(202,138,4,0.65)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke();
+    ctx.restore();
+    drawPin(ctx, cx, cy, '#facc15', 5, dark);
+
+    // Synchronized Hover Crosshair
+    let readoutVal = curVal;
+    let readoutTag = `${state.el.toFixed(1)}° ${state.rising ? '↑' : '↓'}`;
+    if (state.hover2d) {
+      const hv = state.hover2d;
+      const hxVal = isCont ? hv.u : hv.el;
+      const hx = mapX(hxVal);
+      ctx.save();
+      ctx.strokeStyle = dark ? 'rgba(226,232,240,0.45)' : 'rgba(15,23,42,0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + ph); ctx.stroke();
+      ctx.restore();
+
+      if (isCont) {
+        const hRes = solveRendezvous(state.h, hv.el, hv.rising, maxEl, state.tProc);
+        const hVal = metric.get(hRes);
+        drawPin(ctx, hx, mapY(hVal), hv.rising ? riseCol : descCol, 4.5, dark);
+        readoutVal = hVal;
+        readoutTag = `${hv.el.toFixed(1)}° ${hv.rising ? '↑' : '↓'}`;
+      } else {
+        const hResR = solveRendezvous(state.h, hv.el, true, maxEl, state.tProc);
+        const hResD = solveRendezvous(state.h, hv.el, false, maxEl, state.tProc);
+        drawPin(ctx, hx, mapY(metric.get(hResR)), riseCol, 4.3, dark);
+        drawPin(ctx, hx, mapY(metric.get(hResD)), descCol, 4.3, dark);
+        readoutVal = metric.get(state.rising ? hResR : hResD);
+        readoutTag = `${hv.el.toFixed(1)}°`;
+      }
+    }
+
+    document.getElementById(cfg.roId).textContent =
+      `${readoutTag} → ${metric.fmt(readoutVal)} ${metric.unit}`;
+  }
+
+  function drawCompare2DChart(cfg) {
+    const canvas = document.getElementById(cfg.id);
+    const { ctx, w, h } = setupCanvas(canvas);
+    const metric = METRICS[state.compareMetric];
+    const dark = state.theme === 'dark';
+    const MC = multiAltCache;
+    const maxEl = MC.maxEl;
+    const isCont = state.xMode === 'continuous';
+
+    ctx.fillStyle = cssVar('--canvas-bg');
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 56, padR = 18, padT = 26, padB = 38;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    chart2dGeometry[cfg.id] = { padL, padR, padT, padB, pw, ph, w, h, maxEl, isCont };
+
+    let yMin = Infinity, yMax = -Infinity;
+    for (const s of MC.series) {
+      for (const p of s.risingPts) {
+        const v = metric.get(p.res);
+        if (v < yMin) yMin = v;
+        if (v > yMax) yMax = v;
+      }
+      if (isCont) {
+        for (const p of s.descPts) {
+          const v = metric.get(p.res);
+          if (v < yMin) yMin = v;
+          if (v > yMax) yMax = v;
+        }
+      }
+    }
+    if (metric.signed) {
+      const m = Math.max(Math.abs(yMin), Math.abs(yMax), 1e-6);
+      yMin = isCont ? -m * 1.08 : 0;
+      yMax = m * 1.08;
+      if (!isCont && !state.rising) { yMin = -m * 1.08; yMax = 0; }
+    } else {
+      const span = Math.max(yMax - yMin, 1e-6);
+      yMin = Math.max(0, yMin - span * 0.08);
+      yMax = yMax + span * 0.12;
+    }
+
+    const yTickInfo = niceTicks(yMin, yMax, 5);
+    const yLo = yTickInfo.min, yHi = yTickInfo.max;
+
+    const mapX = xVal => isCont ? padL + (xVal / (2 * maxEl)) * pw : padL + (xVal / maxEl) * pw;
+    const mapY = yVal => padT + (1 - (yVal - yLo) / Math.max(yHi - yLo, 1e-9)) * ph;
+
+    const gridCol = cssVar('--grid-line');
+    const axisCol = cssVar('--axis-line');
+    const textMuted = cssVar('--text-muted');
+    ctx.font = '600 10.5px "SF Mono", Menlo, monospace';
+
+    for (const yv of yTickInfo.ticks) {
+      const y = mapY(yv);
+      if (y < padT - 2 || y > padT + ph + 2) continue;
+      ctx.strokeStyle = (Math.abs(yv) < 1e-9 && metric.signed) ? axisCol : gridCol;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+      ctx.fillStyle = textMuted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(formatTick(yv), padL - 7, y);
+    }
+
+    const xTicks = isCont
+      ? [
+          { x: 0, lbl: '0°↑' },
+          { x: maxEl * 0.5, lbl: `${Math.round(maxEl / 2)}°` },
+          { x: maxEl, lbl: `${maxEl}°` },
+          { x: maxEl * 1.5, lbl: `${Math.round(maxEl / 2)}°` },
+          { x: 2 * maxEl, lbl: '0°↓' }
+        ]
+      : [0, 15, 30, 45, 60, 75, 90].filter(v => v <= maxEl).map(v => ({ x: v, lbl: `${v}°` }));
+
+    for (const tk of xTicks) {
+      const x = mapX(tk.x);
+      ctx.strokeStyle = gridCol; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+      ctx.fillStyle = textMuted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(tk.lbl, x, padT + ph + 7);
+    }
+
+    ctx.strokeStyle = axisCol; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+
+    ctx.font = '600 10px "SF Mono", Menlo, monospace';
+    ctx.fillStyle = textMuted;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(`(${metric.unit})`, 6, padT - 4);
+
+    const palette = ['#38bdf8', '#34d399', '#a78bfa', '#fb923c', '#fb7185', '#facc15'];
+
+    // Draw series
+    ctx.save();
+    ctx.beginPath(); ctx.rect(padL, padT, pw, ph); ctx.clip();
+    MC.series.forEach((s, idx) => {
+      const col = s.isCurrent ? (dark ? '#facc15' : '#ca8a04') : palette[idx % palette.length];
+      const lw = s.isCurrent ? 2.8 : 1.5;
+      const drawSeg = pts => {
+        ctx.beginPath();
+        pts.forEach((p, k) => {
+          const px = mapX(isCont ? p.u : p.el);
+          const py = mapY(metric.get(p.res));
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = s.isCurrent ? 1.0 : 0.72;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+      };
+      if (isCont) {
+        drawSeg(s.risingPts);
+        drawSeg(s.descPts);
+      } else {
+        drawSeg(state.rising ? s.risingPts : s.descPts);
+      }
+    });
+    ctx.restore();
+    ctx.globalAlpha = 1;
+
+    // Compact horizontal legend at top
+    ctx.font = '600 10px "SF Mono", Menlo, monospace';
+    ctx.textBaseline = 'top';
+    let lx = padL + 4;
+    MC.series.forEach((s, idx) => {
+      const col = s.isCurrent ? (dark ? '#facc15' : '#ca8a04') : palette[idx % palette.length];
+      const tag = `${s.h}km${s.isCurrent ? '★' : ''}`;
+      ctx.fillStyle = col;
+      ctx.fillRect(lx, 7, 10, 3);
+      ctx.textAlign = 'left';
+      ctx.fillText(tag, lx + 13, 3);
+      lx += ctx.measureText(tag).width + 22;
+    });
+
+    // Current active operating point marker on Compare chart
+    const crCur = solveRendezvous(state.h, state.el, state.rising, maxEl, state.tProc);
+    const curCmpX = mapX(isCont ? elDirToU(state.el, state.rising, maxEl) : state.el);
+    const curCmpY = mapY(metric.get(crCur));
+    drawPin(ctx, curCmpX, curCmpY, '#facc15', 4.8, dark);
+
+    // Hover crosshair
+    if (state.hover2d) {
+      const hv = state.hover2d;
+      const hx = mapX(isCont ? hv.u : hv.el);
+      ctx.strokeStyle = dark ? 'rgba(226,232,240,0.42)' : 'rgba(15,23,42,0.32)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + ph); ctx.stroke();
+      const hr = solveRendezvous(state.h, hv.el, isCont ? hv.rising : state.rising, maxEl, state.tProc);
+      document.getElementById(cfg.roId).textContent = `${state.h}km: ${metric.fmt(metric.get(hr))} ${metric.unit}`;
+    } else {
+      document.getElementById(cfg.roId).textContent = `${state.h}km: ${metric.fmt(metric.get(crCur))} ${metric.unit}`;
+    }
+  }
+
+  /* ============================================================
+   * 10. DRAWING HELPERS
+   * ============================================================ */
+  function drawPin(ctx, x, y, color, radius, dark) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = dark ? '#080d1a' : '#ffffff';
+    ctx.lineWidth = 1.8;
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawArrowHead(ctx, x0, y0, x1, y1, color, size) {
+    const ang = Math.atan2(y1 - y0, x1 - x0);
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - size * Math.cos(ang - 0.42), y1 - size * Math.sin(ang - 0.42));
+    ctx.lineTo(x1 - size * Math.cos(ang + 0.42), y1 - size * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawTag(ctx, x, y, text, color, bg, dark) {
+    ctx.save();
+    ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, sans-serif';
+    const tw = ctx.measureText(text).width;
+    const padX = 6, boxH = 19;
+    const bx = x - tw * 0.5 - padX;
+    const by = y - boxH * 0.5;
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = color + '88';
+    ctx.lineWidth = 1;
+    roundRect(ctx, bx, by, tw + padX * 2, boxH, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + 0.5);
+    ctx.restore();
+  }
+
+  function formatDtCompact(dtNs) {
+    const sign = dtNs >= 0 ? '+' : '';
+    if (Math.abs(dtNs) >= 1000) return `${sign}${(dtNs / 1000).toFixed(3)} μs`;
+    return `${sign}${dtNs.toFixed(2)} ns`;
+  }
+
+  /* ============================================================
+   * 11. UI UPDATES (KPIs, TABLE, METADATA, CSV EXPORT)
+   * ============================================================ */
+  function updateTelemetryUI() {
+    const res = solveRendezvous(state.h, state.el, state.rising, state.maxEl, state.tProc);
+    const orb = orbitParams(state.h);
+
+    // KPIs
+    document.getElementById('kpiRtt').textContent = res.rttMs.toFixed(4);
+    document.getElementById('kpiRttSub').textContent =
+      `DL ${res.tDlMs.toFixed(4)} ms · UL ${res.tUlMs.toFixed(4)} ms`;
+
+    if (Math.abs(res.dtNs) >= 1000) {
+      document.getElementById('kpiDt').textContent = (res.dtUs >= 0 ? '+' : '') + res.dtUs.toFixed(3);
+      document.getElementById('kpiDtUnit').textContent = 'μs';
+    } else {
+      document.getElementById('kpiDt').textContent = (res.dtNs >= 0 ? '+' : '') + res.dtNs.toFixed(2);
+      document.getElementById('kpiDtUnit').textContent = 'ns';
+    }
+    const dtDir = res.dtNs < -0.005 ? 'UL 단축' : (res.dtNs > 0.005 ? 'UL 연장' : '대칭');
+    document.getElementById('kpiDtSub').textContent =
+      `Δd = ${res.deltaDM >= 0 ? '+' : ''}${res.deltaDM.toFixed(2)} m (${dtDir})`;
+
+    document.getElementById('kpiDel').textContent = (res.dElMdeg >= 0 ? '+' : '') + res.dElMdeg.toFixed(3);
+    document.getElementById('kpiDelSub').textContent =
+      `θ₂ = ${res.el2Deg.toFixed(4)}° (${res.dElArcsec >= 0 ? '+' : ''}${res.dElArcsec.toFixed(2)}″)`;
+
+    document.getElementById('kpiRate').textContent = (res.avgElRateDps >= 0 ? '+' : '') + res.avgElRateDps.toFixed(4);
+    document.getElementById('kpiRateSub').textContent =
+      `순간율 ${res.instElRateDps >= 0 ? '+' : ''}${res.instElRateDps.toFixed(4)} °/s`;
+
+    document.getElementById('kpiDist').textContent = res.satDistM.toFixed(2);
+    document.getElementById('kpiDistSub').textContent =
+      `궤도 속도 v = ${res.v.toFixed(3)} km/s`;
+
+    document.getElementById('kpiSlant').textContent = res.d0.toFixed(2);
+    document.getElementById('kpiSlantSub').textContent =
+      `시선 속도 v_r = ${res.vr0 >= 0 ? '+' : ''}${res.vr0.toFixed(3)} km/s`;
+
+    // Status pill
+    const pill = document.getElementById('physicsStatus');
+    if (res.belowHorizon) {
+      pill.className = 'status-pill warn';
+      pill.textContent = `⚠ UL 교차 시점 앙각 θ₂=${res.el2Deg.toFixed(4)}° (지평선 이하 차폐)`;
+    } else if (res.crossedZenith || (state.maxEl >= 89.99 && state.el >= 89.99)) {
+      pill.className = 'status-pill';
+      pill.textContent = '● 천정 통과 구간 (위성이 천정을 넘어 하강 구간 진입)';
+    } else {
+      pill.className = 'status-pill';
+      pill.textContent = `● 가시선 정상 · ${state.rising ? '상승(접근)' : '하강(이탈)'} 교차해 수렴`;
+    }
+
+    document.getElementById('dirHint').textContent =
+      state.rising ? '천정 접근 중 (경사거리 감소)' : '천정 이탈 중 (경사거리 증가)';
+
+    // Section 2 & Table headers
+    document.getElementById('lblActiveAlt').textContent = state.h;
+    document.getElementById('lblTableAlt').textContent = state.h;
+    document.getElementById('lblOrbitMeta').textContent =
+      `궤도 반경 r = ${orb.r.toLocaleString()} km · 궤도 속도 v = ${orb.v.toFixed(3)} km/s · 궤도 주기 T = ${orb.periodMin.toFixed(2)}분 · 지평 경사거리 ${orb.horizonSlant.toFixed(1)} km`;
+
+    // Sync inputs
+    document.getElementById('rangeAlt').value = state.h;
+    document.getElementById('numAlt').value = state.h;
+    document.getElementById('rangeEl').max = state.maxEl;
+    document.getElementById('numEl').max = state.maxEl;
+    document.getElementById('rangeEl').value = state.el;
+    document.getElementById('numEl').value = Number(state.el.toFixed(1));
+    document.getElementById('valMaxEl').textContent = `${state.maxEl}°`;
+    document.getElementById('valTproc').textContent = `${state.tProc.toFixed(1)} ms`;
+
+    // Sync presets
+    document.querySelectorAll('#altPresets .preset-chip').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.alt) === state.h);
+    });
+    document.querySelectorAll('#elPresets .preset-chip').forEach(b => {
+      const v = Number(b.dataset.el);
+      b.disabled = v > state.maxEl;
+      b.style.opacity = v > state.maxEl ? '0.4' : '1';
+      b.classList.toggle('active', Math.abs(v - state.el) < 0.05);
+    });
+    document.querySelectorAll('#dirToggle button').forEach(b => {
+      const isRiseBtn = b.dataset.dir === 'rising';
+      const active = (isRiseBtn === state.rising);
+      b.classList.toggle('active', active);
+      b.classList.toggle('rise', active && isRiseBtn);
+      b.classList.toggle('desc', active && !isRiseBtn);
+    });
+  }
+
+  function updateSummaryTable() {
+    const tbody = document.getElementById('summaryTableBody');
+    const els = [0, 5, 10, 20, 30, 45, 60, 75, 90].filter(e => e <= state.maxEl);
+    if (!els.includes(state.maxEl)) els.push(state.maxEl);
+
+    const rows = [];
+    for (const el of els) rows.push({ el, rising: true });
+    for (let i = els.length - 1; i >= 0; i--) {
+      if (els[i] === state.maxEl) continue; // avoid duplicate TCA row
+      rows.push({ el: els[i], rising: false });
+    }
+
+    tbody.innerHTML = rows.map(row => {
+      const r = solveRendezvous(state.h, row.el, row.rising, state.maxEl, state.tProc);
+      const isAct = Math.abs(row.el - state.el) < 0.25 && (row.rising === state.rising || row.el === state.maxEl);
+      const tag = row.el === state.maxEl
+        ? `<span class="dir-tag rise">최고 ${row.el}°</span>`
+        : `<span class="dir-tag ${row.rising ? 'rise' : 'desc'}">${row.rising ? '↗ 상승' : '↘ 하강'} ${row.el}°</span>`;
+      return `<tr class="${isAct ? 'active-row' : ''}" data-el="${row.el}" data-rising="${row.rising ? '1' : '0'}">
+        <td>${tag}</td>
+        <td>${r.rttMs.toFixed(4)}</td>
+        <td>${r.tDlMs.toFixed(4)}</td>
+        <td>${r.tUlMs.toFixed(4)}</td>
+        <td style="color:${r.dtNs < 0 ? 'var(--cyan)' : 'var(--amber)'}">${r.dtNs >= 0 ? '+' : ''}${r.dtNs.toFixed(2)}</td>
+        <td>${r.dElMdeg >= 0 ? '+' : ''}${r.dElMdeg.toFixed(3)}</td>
+        <td>${r.avgElRateDps >= 0 ? '+' : ''}${r.avgElRateDps.toFixed(4)}</td>
+        <td>${r.satDistM.toFixed(2)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function exportCsv() {
+    const lines = [
+      'altitude_km,direction,elevation_deg,max_pass_el_deg,t_proc_ms,rtt_ms,t_dl_ms,t_ul_ms,ul_minus_dl_ns,delta_el_mdeg,avg_el_rate_deg_per_s,sat_travel_m,slant_dl_km,slant_ul_km'
+    ];
+    for (const rising of [true, false]) {
+      const dirStr = rising ? 'rising' : 'descending';
+      for (let el = 0; el <= state.maxEl; el += 1) {
+        const r = solveRendezvous(state.h, el, rising, state.maxEl, state.tProc);
+        lines.push([
+          state.h, dirStr, el, state.maxEl, state.tProc,
+          r.rttMs.toFixed(6), r.tDlMs.toFixed(6), r.tUlMs.toFixed(6),
+          r.dtNs.toFixed(4), r.dElMdeg.toFixed(6), r.avgElRateDps.toFixed(6),
+          r.satDistM.toFixed(4), r.d0.toFixed(6), r.d2.toFixed(6)
+        ].join(','));
+      }
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `leo_rtt_h${state.h}km_maxEl${state.maxEl}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function renderAll({ rebuildSurface = false, rebuildSweep = false } = {}) {
+    if (rebuildSurface) surfCache = null;
+    if (rebuildSweep) { sweepCache = null; multiAltCache = null; }
+    updateTelemetryUI();
+    updateSummaryTable();
+    draw3DSurface();
+    drawGeometryPanel();
+    drawAll2DCharts();
+  }
+
+  /* ============================================================
+   * 12. INTERACTION HANDLERS (3D ORBIT, HOVER, 2D SYNC, CONTROLS)
+   * ============================================================ */
+  function attachOrbitHandlers(canvas, camObj, onRedraw, { onHover, onLeave, onClick } = {}) {
+    let dragging = false, moved = 0, lastX = 0, lastY = 0;
+
+    canvas.addEventListener('pointerdown', e => {
+      dragging = true;
+      moved = 0;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      if (dragging) {
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        moved += Math.hypot(dx, dy);
+        lastX = e.clientX;
+        lastY = e.clientY;
+        camObj.yaw += dx * 0.008;
+        camObj.pitch = clamp(camObj.pitch + dy * 0.007, -0.35, 1.48);
+        onRedraw();
+      } else if (onHover) {
+        onHover(mx, my);
+      }
+    });
+
+    canvas.addEventListener('pointerup', e => {
+      if (dragging && moved < 5 && onClick) {
+        const rect = canvas.getBoundingClientRect();
+        onClick(e.clientX - rect.left, e.clientY - rect.top);
+      }
+      dragging = false;
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      dragging = false;
+      if (onLeave) onLeave();
+    });
+
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      const factor = e.deltaY > 0 ? 0.92 : 1.09;
+      camObj.zoom = clamp(camObj.zoom * factor, 0.55, 2.2);
+      onRedraw();
+    }, { passive: false });
+  }
+
+  function findNearestSurfPt(mx, my) {
+    let best = null, bestD2 = 24 * 24;
+    for (const pt of surfProjectedPts) {
+      const dx = pt.px - mx, dy = pt.py - my;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        best = pt;
+      }
+    }
+    return best;
+  }
+
+  // 3D Surface interactions
+  const surfCanvas = document.getElementById('canvasSurface');
+  const surfTooltip = document.getElementById('surfTooltip');
+  attachOrbitHandlers(surfCanvas, state.surfCam, draw3DSurface, {
+    onHover(mx, my) {
+      const hit = findNearestSurfPt(mx, my);
+      if (hit) {
+        state.surfHover = hit.cell;
+        const m = METRICS[state.surfMetric];
+        const c = hit.cell;
+        surfTooltip.innerHTML =
+          `고도 h: <strong>${Math.round(c.h)} km</strong><br/>` +
+          `앙각 θ₀: <strong>${c.el.toFixed(1)}° (${c.rising ? '↗ 상승' : '↘ 하강'})</strong><br/>` +
+          `${m.label}: <strong style="color:var(--gold)">${m.fmt(c.z)} ${m.unit}</strong><br/>` +
+          `<span style="opacity:.7">클릭하여 이 조건으로 이동</span>`;
+        surfTooltip.style.display = 'block';
+        const rect = surfCanvas.getBoundingClientRect();
+        surfTooltip.style.left = Math.min(rect.width - 190, mx + 14) + 'px';
+        surfTooltip.style.top  = Math.max(10, my - 18) + 'px';
+        draw3DSurface();
+      } else if (state.surfHover) {
+        state.surfHover = null;
+        surfTooltip.style.display = 'none';
+        draw3DSurface();
+      }
+    },
+    onLeave() {
+      if (state.surfHover) {
+        state.surfHover = null;
+        surfTooltip.style.display = 'none';
+        draw3DSurface();
+      }
+    },
+    onClick(mx, my) {
+      const hit = findNearestSurfPt(mx, my);
+      if (hit) {
+        state.h = clamp(Math.round(hit.cell.h / 10) * 10, 200, 2000);
+        state.el = clamp(Math.round(hit.cell.el * 2) / 2, 0, state.maxEl);
+        state.rising = hit.cell.rising;
+        renderAll({ rebuildSweep: true });
+      }
+    }
+  });
+
+  // 3D Geometry orbit interactions
+  attachOrbitHandlers(document.getElementById('canvasGeom'), state.geomCam, () => {
+    if (state.geomView === '3d') draw3DOrbitalScene();
+  });
+
+  // Synchronized 2D Chart Hover & Click
+  for (const cfg of CHARTS_2D) {
+    const canvas = document.getElementById(cfg.id);
+    const tip = document.getElementById(cfg.tipId);
+
+    canvas.addEventListener('pointermove', e => {
+      const g = chart2dGeometry[cfg.id];
+      if (!g) return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      if (mx < g.padL || mx > g.padL + g.pw || my < g.padT || my > g.padT + g.ph) {
+        tip.style.display = 'none';
+        return;
+      }
+      const frac = clamp((mx - g.padL) / g.pw, 0, 1);
+      let el, rising, u;
+      if (g.isCont) {
+        u = frac * 2 * g.maxEl;
+        const ed = uToElDir(u, g.maxEl);
+        el = ed.el; rising = ed.rising;
+      } else {
+        el = frac * g.maxEl;
+        rising = state.rising;
+        u = elDirToU(el, rising, g.maxEl);
+      }
+      state.hover2d = { el, rising, u };
+      drawAll2DCharts();
+
+      // Show tooltip on hovered chart
+      const rR = solveRendezvous(state.h, el, true, g.maxEl, state.tProc);
+      const rD = solveRendezvous(state.h, el, false, g.maxEl, state.tProc);
+      const rCur = rising ? rR : rD;
+      const mKey = cfg.metricKey === 'compare' ? state.compareMetric : cfg.metricKey;
+      const m = METRICS[mKey];
+
+      if (g.isCont) {
+        tip.innerHTML =
+          `<strong>θ₀ = ${el.toFixed(1)}° (${rising ? '↗ 상승' : '↘ 하강'})</strong><br/>` +
+          `${m.label}: <strong>${m.fmt(m.get(rCur))} ${m.unit}</strong><br/>` +
+          `RTT: ${rCur.rttMs.toFixed(4)} ms · UL−DL: ${formatDtCompact(rCur.dtNs)}`;
+      } else {
+        tip.innerHTML =
+          `<strong>θ₀ = ${el.toFixed(1)}° (h=${state.h} km)</strong><br/>` +
+          `<span style="color:var(--cyan)">↗ 상승</span>: ${m.fmt(m.get(rR))} ${m.unit}<br/>` +
+          `<span style="color:var(--amber)">↘ 하강</span>: ${m.fmt(m.get(rD))} ${m.unit}`;
+      }
+      tip.style.display = 'block';
+      tip.style.left = Math.min(rect.width - 210, mx + 12) + 'px';
+      tip.style.top = Math.max(8, my - 16) + 'px';
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      state.hover2d = null;
+      tip.style.display = 'none';
+      drawAll2DCharts();
+    });
+
+    canvas.addEventListener('click', e => {
+      const g = chart2dGeometry[cfg.id];
+      if (!g) return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      if (mx < g.padL || mx > g.padL + g.pw) return;
+      const frac = clamp((mx - g.padL) / g.pw, 0, 1);
+      if (g.isCont) {
+        const ed = uToElDir(frac * 2 * g.maxEl, g.maxEl);
+        state.el = Math.round(ed.el * 2) / 2;
+        state.rising = ed.rising;
+      } else {
+        state.el = Math.round(frac * g.maxEl * 2) / 2;
+      }
+      renderAll();
+    });
+  }
+
+  /* ============================================================
+   * 13. CONTROL EVENT LISTENERS
+   * ============================================================ */
+  function setAltitude(val) {
+    const h = clamp(Math.round(Number(val) / 10) * 10 || 600, 200, 2000);
+    if (h === state.h) return;
+    state.h = h;
+    renderAll({ rebuildSweep: true });
+  }
+  function setElevation(val) {
+    const el = clamp(Number(val), 0, state.maxEl);
+    if (!Number.isFinite(el)) return;
+    state.el = el;
+    renderAll();
+  }
+
+  document.getElementById('rangeAlt').addEventListener('input', e => setAltitude(e.target.value));
+  document.getElementById('numAlt').addEventListener('change', e => setAltitude(e.target.value));
+  document.getElementById('rangeEl').addEventListener('input', e => setElevation(e.target.value));
+  document.getElementById('numEl').addEventListener('change', e => setElevation(e.target.value));
+
+  document.getElementById('altPresets').addEventListener('click', e => {
+    const btn = e.target.closest('.preset-chip');
+    if (btn) setAltitude(btn.dataset.alt);
+  });
+  document.getElementById('elPresets').addEventListener('click', e => {
+    const btn = e.target.closest('.preset-chip');
+    if (btn && !btn.disabled) setElevation(btn.dataset.el);
+  });
+
+  document.getElementById('dirToggle').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    state.rising = (btn.dataset.dir === 'rising');
+    renderAll();
+  });
+
+  document.getElementById('rangeMaxEl').addEventListener('input', e => {
+    state.maxEl = Number(e.target.value);
+    if (state.el > state.maxEl) state.el = state.maxEl;
+    renderAll({ rebuildSurface: true, rebuildSweep: true });
+  });
+
+  document.getElementById('rangeTproc').addEventListener('input', e => {
+    state.tProc = Number(e.target.value);
+    renderAll({ rebuildSurface: true, rebuildSweep: true });
+  });
+
+  // 3D surface metric pills
+  document.getElementById('surfMetricPills').addEventListener('click', e => {
+    const btn = e.target.closest('.metric-pill');
+    if (!btn) return;
+    state.surfMetric = btn.dataset.metric;
+    document.querySelectorAll('#surfMetricPills .metric-pill').forEach(b => {
+      b.classList.toggle('active', b === btn);
+    });
+    renderAll({ rebuildSurface: true });
+  });
+
+  // Clicking a KPI card focuses that metric on the 3D surface!
+  document.querySelectorAll('.kpi-card[data-jump-metric]').forEach(card => {
+    card.addEventListener('click', () => {
+      const m = card.dataset.jumpMetric;
+      if (!METRICS[m]) return;
+      state.surfMetric = m;
+      document.querySelectorAll('#surfMetricPills .metric-pill').forEach(b => {
+        b.classList.toggle('active', b.dataset.metric === m);
+      });
+      renderAll({ rebuildSurface: true });
+    });
+  });
+
+  // 3D surface camera presets
+  const SURF_PRESETS = {
+    iso:   { yaw: -0.66, pitch: 0.46, zoom: 0.98 },
+    front: { yaw:  0.0,  pitch: 0.16, zoom: 1.02 },
+    side:  { yaw: -1.55, pitch: 0.18, zoom: 1.02 },
+    top:   { yaw:  0.0,  pitch: 1.44, zoom: 0.96 }
+  };
+  document.querySelectorAll('[data-surf-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      Object.assign(state.surfCam, SURF_PRESETS[btn.dataset.surfView]);
+      draw3DSurface();
+    });
+  });
+
+  // Geometry view tabs (3D vs Spacetime)
+  document.getElementById('geomViewTabs').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    state.geomView = btn.dataset.gview;
+    document.querySelectorAll('#geomViewTabs button').forEach(b => b.classList.toggle('active', b === btn));
+    drawGeometryPanel();
+  });
+
+  // Animation playback & scrubber
+  const btnPlay = document.getElementById('btnPlayPause');
+  const rangeAnim = document.getElementById('rangeAnim');
+  const valAnimPct = document.getElementById('valAnimPct');
+
+  btnPlay.addEventListener('click', () => {
+    state.animPlaying = !state.animPlaying;
+    btnPlay.textContent = state.animPlaying ? '⏸ 일시정지' : '▶ 재생';
+    if (state.animPlaying) lastAnimTs = performance.now();
+  });
+
+  rangeAnim.addEventListener('input', e => {
+    state.animPlaying = false;
+    btnPlay.textContent = '▶ 재생';
+    state.animT = Number(e.target.value);
+    valAnimPct.textContent = `${Math.round(state.animT * 100)}%`;
+    drawGeometryPanel();
+  });
+
+  document.getElementById('selExag').addEventListener('change', e => {
+    state.exag = Number(e.target.value);
+    drawGeometryPanel();
+  });
+
+  // 2D X-axis mode toggle & mask
+  document.getElementById('xAxisModeToggle').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    state.xMode = btn.dataset.xmode;
+    document.querySelectorAll('#xAxisModeToggle button').forEach(b => b.classList.toggle('active', b === btn));
+    drawAll2DCharts();
+  });
+  document.getElementById('chkMask10').addEventListener('change', e => {
+    state.showMask10 = e.target.checked;
+    drawAll2DCharts();
+  });
+  document.getElementById('selCompareMetric').addEventListener('change', e => {
+    state.compareMetric = e.target.value;
+    drawAll2DCharts();
+  });
+
+  // Summary table row click
+  document.getElementById('summaryTableBody').addEventListener('click', e => {
+    const tr = e.target.closest('tr');
+    if (!tr) return;
+    state.el = Number(tr.dataset.el);
+    state.rising = tr.dataset.rising === '1';
+    renderAll();
+  });
+
+  // Header Actions
+  document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+  document.getElementById('btnReset').addEventListener('click', () => {
+    state.h = 600; state.el = 30; state.rising = true;
+    state.maxEl = 90; state.tProc = 0; state.exag = 30000;
+    document.getElementById('rangeMaxEl').value = 90;
+    document.getElementById('rangeTproc').value = 0;
+    document.getElementById('selExag').value = '30000';
+    Object.assign(state.surfCam, SURF_PRESETS.iso);
+    state.geomCam = { yaw: -0.36, pitch: 0.28, zoom: 1.0 };
+    renderAll({ rebuildSurface: true, rebuildSweep: true });
+  });
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.getElementById('btnTheme').textContent = state.theme === 'dark' ? '☀ 라이트 모드' : '☾ 다크 모드';
+    renderAll();
+  });
+
+  // PNG Exports
+  document.getElementById('btnPngSurf').addEventListener('click', () => {
+    exportCanvasPng(document.getElementById('canvasSurface'), `leo_3d_surface_${state.surfMetric}.png`);
+  });
+  document.getElementById('btnPngGeom').addEventListener('click', () => {
+    exportCanvasPng(document.getElementById('canvasGeom'), `leo_rendezvous_${state.geomView}_h${state.h}_el${state.el}.png`);
+  });
+  document.querySelectorAll('[data-png-2d]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.png2d;
+      const cfg = CHARTS_2D.find(c => c.metricKey === key);
+      if (cfg) exportCanvasPng(document.getElementById(cfg.id), `leo_2d_${key}_h${state.h}km.png`);
+    });
+  });
+
+  /* ============================================================
+   * 14. ANIMATION LOOP & RESIZE OBSERVER
+   * ============================================================ */
+  let lastAnimTs = performance.now();
+  function animTick(ts) {
+    const dtSec = Math.min(0.1, (ts - lastAnimTs) / 1000);
+    lastAnimTs = ts;
+    if (state.animPlaying) {
+      state.animT += dtSec * 0.28; // ~3.5s per RTT visual cycle
+      if (state.animT > 1.08) state.animT = 0;
+      const clampedT = Math.min(1, state.animT);
+      rangeAnim.value = clampedT.toFixed(3);
+      valAnimPct.textContent = `${Math.round(clampedT * 100)}%`;
+      drawGeometryPanel();
+    }
+    requestAnimationFrame(animTick);
+  }
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      draw3DSurface();
+      drawGeometryPanel();
+      drawAll2DCharts();
+    }, 60);
+  });
+
+  // Boot!
+  renderAll({ rebuildSurface: true, rebuildSweep: true });
+  requestAnimationFrame(animTick);
+})();
+</script>
+</body>
+</html>
