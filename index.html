@@ -193,13 +193,10 @@
   /* Simulator Cards Grid */
   .sim-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
   }
-  @media (max-width: 1080px) {
-    .sim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 720px) {
+  @media (max-width: 780px) {
     .sim-grid { grid-template-columns: 1fr; }
   }
 
@@ -385,7 +382,7 @@
       </div>
       <div>
         <h1>SatCom Basic Sims</h1>
-        <p>위성통신(NTN)의 전파 지연·도플러 기하학 및 3D 케플러 궤도 기동을 브라우저에서 즉시 탐색하는 단일 HTML 인터랙티브 시뮬레이터 모음</p>
+        <p>위성통신(NTN)의 전파 지연·도플러 기하학, 3D 케플러 궤도 기동 및 다중 위성군(Constellation) 커버리지·ISL 특성을 브라우저에서 즉시 탐색하는 단일 HTML 시뮬레이터 모음</p>
       </div>
     </div>
     <div class="hero-actions">
@@ -396,7 +393,7 @@
 
   <!-- META STRIP -->
   <div class="meta-strip">
-    <span class="meta-pill"><span class="meta-dot"></span>시뮬레이터 3종</span>
+    <span class="meta-pill"><span class="meta-dot"></span>시뮬레이터 4종</span>
     <span class="meta-pill">3GPP TR 38.811 / 38.821 구면 지구 · 2체 케플러 모델</span>
     <span class="meta-pill">Zero-Dependency 단일 HTML · 오프라인 실행</span>
     <span class="meta-pill">CSV / PNG 내보내기 · 다크/라이트 테마</span>
@@ -587,6 +584,68 @@
         </div>
         <div class="sim-footer">
           <span class="sim-params">5 Maneuver Modes · 3D/2D · SatCom Link</span>
+          <span class="sim-cta">시뮬레이터 열기 →</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- Card 4: Constellation & Multi-Orbit Simulator -->
+    <a class="sim-card" href="./constellation-orbit-simulator.html" style="--accent: var(--violet); --badge-bg: var(--violet-soft); --badge-bd: rgba(167,139,250,0.40);">
+      <div class="sim-preview">
+        <span class="sim-badge">CONSTELLATION · ISL · REVISIT</span>
+        <span class="sim-file">constellation-orbit-simulator.html</span>
+        <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="constGlow" cx="50%" cy="52%" r="55%">
+              <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="earthConstGrad" cx="38%" cy="38%" r="65%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.78"/>
+              <stop offset="100%" stop-color="#0f2757" stop-opacity="0.94"/>
+            </radialGradient>
+          </defs>
+          <rect width="520" height="196" fill="url(#constGlow)"/>
+          <!-- Multi-shell Walker & HEO ellipses -->
+          <ellipse cx="260" cy="102" rx="146" ry="52" transform="rotate(-24 260 102)" stroke="#38bdf8" stroke-opacity="0.72" stroke-width="1.6"/>
+          <ellipse cx="260" cy="102" rx="146" ry="52" transform="rotate(24 260 102)" stroke="#a78bfa" stroke-opacity="0.78" stroke-width="1.6"/>
+          <ellipse cx="260" cy="102" rx="112" ry="68" transform="rotate(80 260 102)" stroke="#34d399" stroke-opacity="0.62" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <!-- Earth -->
+          <circle cx="260" cy="102" r="30" fill="url(#earthConstGrad)" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.4"/>
+          <!-- ISL Min & Max LoS Links -->
+          <line x1="158" y1="74" x2="218" y2="54" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="4 3"/>
+          <line x1="158" y1="74" x2="366" y2="68" stroke="#34d399" stroke-width="2.0" stroke-dasharray="6 4"/>
+          <line x1="218" y1="54" x2="266" y2="86" stroke="#facc15" stroke-width="1.8"/>
+          <!-- Satellites -->
+          <circle cx="158" cy="74" r="5" fill="#38bdf8" stroke="#080d1a" stroke-width="1.2"/>
+          <circle cx="218" cy="54" r="5.2" fill="#a78bfa" stroke="#facc15" stroke-width="1.5"/>
+          <circle cx="366" cy="68" r="5" fill="#34d399" stroke="#080d1a" stroke-width="1.2"/>
+          <circle cx="332" cy="144" r="4.5" fill="#38bdf8"/>
+          <circle cx="192" cy="146" r="4.5" fill="#a78bfa"/>
+          <circle cx="266" cy="86" r="3.6" fill="#facc15"/>
+          <!-- Labels -->
+          <text x="128" y="54" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">d_min (ISL)</text>
+          <text x="278" y="49" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">d_LoS,max</text>
+          <text x="378" y="72" fill="var(--cyan)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">Walker Δ/★</text>
+          <text x="276" y="102" fill="var(--gold)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">★ GS (θ_min)</text>
+          <text x="44" y="176" fill="var(--violet)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">LEO · MEO · GEO · HEO · SSO</text>
+          <text x="348" y="176" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">Revisit · CDF · Heatmap</text>
+        </svg>
+      </div>
+      <div class="sim-body">
+        <h2>위성궤도 · 위성군(Constellation) 통합 시뮬레이터</h2>
+        <p>
+          LEO·MEO·GEO·HEO(몰니야/툰드라)·SSO·Walker Delta/Star 및 다층 복합 위성군을 자유 구성하고, 최소 앙각 기준 재방문 시간(Revisit 분포·CDF), 가시시간, 위성간 최단·평균·가시 최장거리(ISL LoS)와 전지구 커버리지를 3D·2D로 분석합니다.
+        </p>
+        <div class="tag-row">
+          <span class="tag">LEO/MEO/GEO/HEO/SSO</span>
+          <span class="tag">Walker Δ·★ &amp; 다층셸</span>
+          <span class="tag">Revisit 분포·CDF</span>
+          <span class="tag">최소앙각 가시시간·하늘도</span>
+          <span class="tag">ISL 최단·평균·가시최장</span>
+        </div>
+        <div class="sim-footer">
+          <span class="sim-params">11 Presets · Multi-Shell · J₂ · 3D/2D/Matrix</span>
           <span class="sim-cta">시뮬레이터 열기 →</span>
         </div>
       </div>
