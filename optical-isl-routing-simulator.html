@@ -1,0 +1,4965 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>광 ISL 라우팅 · 선행 지향각(PAA) · 대륙간 지연시간 레이스 시뮬레이터</title>
+<style>
+  :root {
+    --bg: #080d1a;
+    --bg-elev: #0f172a;
+    --card: #111c33;
+    --card-2: #16233d;
+    --border: #233354;
+    --border-strong: #334a78;
+    --text: #e6eefb;
+    --text-muted: #93a7c7;
+    --text-dim: #647aa0;
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.16);
+    --amber: #fb923c;
+    --amber-soft: rgba(251, 146, 60, 0.16);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.16);
+    --violet: #a78bfa;
+    --violet-soft: rgba(167, 139, 250, 0.16);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.16);
+    --gold: #facc15;
+    --gold-soft: rgba(250, 204, 21, 0.16);
+    --canvas-bg: #091020;
+    --grid-line: rgba(148, 163, 184, 0.14);
+    --axis-line: rgba(148, 163, 184, 0.42);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, ui-monospace, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
+  }
+
+  [data-theme="light"] {
+    --bg: #f1f5fb;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafd;
+    --border: #d7e1f0;
+    --border-strong: #b6c7e2;
+    --text: #0f172a;
+    --text-muted: #475a78;
+    --text-dim: #6f82a2;
+    --cyan: #0284c7;
+    --cyan-soft: rgba(2, 132, 199, 0.11);
+    --amber: #ea580c;
+    --amber-soft: rgba(234, 88, 12, 0.11);
+    --emerald: #059669;
+    --emerald-soft: rgba(5, 150, 105, 0.11);
+    --violet: #7c3aed;
+    --violet-soft: rgba(124, 58, 237, 0.11);
+    --rose: #e11d48;
+    --rose-soft: rgba(225, 29, 72, 0.10);
+    --gold: #ca8a04;
+    --gold-soft: rgba(202, 138, 4, 0.12);
+    --canvas-bg: #fbfdff;
+    --grid-line: rgba(15, 23, 42, 0.08);
+    --axis-line: rgba(15, 23, 42, 0.35);
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 1620px;
+    margin: 0 auto;
+    padding: 18px 20px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Header */
+  .app-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, var(--card) 0%, var(--card-2) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(52, 211, 153, 0.22));
+    border: 1px solid var(--border-strong);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 18.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Buttons & Chips */
+  .btn {
+    appearance: none;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--cyan); background: var(--cyan-soft); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--cyan-soft); border-color: var(--cyan); color: var(--cyan); }
+  .btn.emerald { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); }
+  .btn.amber { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+  .btn.rose { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
+  .btn.sm { padding: 4px 9px; font-size: 11.5px; border-radius: 7px; }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .preset-chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--canvas-bg);
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s;
+    white-space: nowrap;
+  }
+  .preset-chip:hover { border-color: var(--cyan); color: var(--text); background: var(--cyan-soft); }
+  .preset-chip.active { background: var(--cyan-soft); border-color: var(--cyan); color: var(--cyan); }
+  .preset-chip.emerald-active.active { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); }
+  .preset-chip.amber-active.active { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+
+  /* Controls Card */
+  .controls-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .presets-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid var(--border);
+  }
+  .strip-label {
+    font-size: 11.2px;
+    font-weight: 700;
+    color: var(--text-dim);
+    margin-right: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .param-sections {
+    display: grid;
+    grid-template-columns: 1.15fr 1.05fr 1.15fr 0.95fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+  @media (max-width: 1280px) { .param-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 680px)  { .param-sections { grid-template-columns: 1fr; } }
+
+  .param-box {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .param-box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .param-box-title {
+    font-size: 11.8px;
+    font-weight: 800;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .param-box-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .control-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .control-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .control-value-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1px 6px;
+  }
+  .control-value-box input[type="number"] {
+    width: 60px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .control-value-box span {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--border);
+    outline: none;
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+  input[type="range"].emerald-range { accent-color: var(--emerald); }
+  input[type="range"].amber-range { accent-color: var(--amber); }
+  input[type="range"].violet-range { accent-color: var(--violet); }
+  input[type="range"].rose-range { accent-color: var(--rose); }
+
+  .two-col-mini {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .chart-select {
+    background: var(--canvas-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11.3px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .toggle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .toggle-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.6px;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-check input { accent-color: var(--cyan); cursor: pointer; margin: 0; }
+  .toggle-check.danger-off { color: var(--rose); font-weight: 700; }
+
+  /* Alert Banner */
+  .info-banner {
+    display: none;
+    padding: 9px 14px;
+    border-radius: 10px;
+    background: var(--amber-soft);
+    border: 1px solid var(--amber);
+    color: var(--amber);
+    font-size: 12.2px;
+    font-weight: 600;
+    align-items: center;
+    gap: 8px;
+  }
+  .info-banner.rose {
+    background: var(--rose-soft);
+    border-color: var(--rose);
+    color: var(--rose);
+  }
+  .info-banner.show { display: flex; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 1200px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px)  { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 15px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3.5px;
+    background: var(--kpi-accent, var(--cyan));
+  }
+  .kpi-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .kpi-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .kpi-val {
+    font-family: var(--mono);
+    font-size: 19.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    margin-top: 2px;
+  }
+  .kpi-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+  }
+
+  /* Race & Playback Hub */
+  .race-hub {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .race-controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .race-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+  .divider-v {
+    width: 1px;
+    height: 22px;
+    background: var(--border);
+    margin: 0 4px;
+  }
+  .orbit-scrubber {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 240px;
+    flex: 1 1 240px;
+  }
+  .clock-badge {
+    font-family: var(--mono);
+    font-size: 12.2px;
+    font-weight: 800;
+    color: var(--cyan);
+    font-variant-numeric: tabular-nums;
+    min-width: 82px;
+  }
+
+  /* Live Race Lanes */
+  .race-lanes {
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.72fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  @media (max-width: 1080px) { .race-lanes { grid-template-columns: 1fr; } }
+
+  .race-lane {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .race-lane-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11.2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .race-lane-name {
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .race-track {
+    position: relative;
+    height: 11px;
+    border-radius: 99px;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .race-fill {
+    height: 100%;
+    border-radius: 99px;
+    width: 0%;
+    transition: width 0.04s linear;
+  }
+  .race-fill.isl { background: linear-gradient(90deg, #0284c7, #38bdf8, #34d399); }
+  .race-fill.fiber { background: linear-gradient(90deg, #c2410c, #fb923c, #facc15); }
+  .race-fill.vac { background: linear-gradient(90deg, #6d28d9, #a78bfa); }
+
+  .race-verdict {
+    padding: 8px 13px;
+    border-radius: 9px;
+    border: 1px solid var(--emerald);
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    font-family: var(--mono);
+    font-size: 11.8px;
+    font-weight: 800;
+    text-align: center;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .race-verdict.fiber-win {
+    border-color: var(--amber);
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+  .race-verdict.broken {
+    border-color: var(--rose);
+    background: var(--rose-soft);
+    color: var(--rose);
+  }
+
+  /* Main Split Stage */
+  .main-stage-grid {
+    display: grid;
+    grid-template-columns: 1.02fr 0.98fr;
+    gap: 16px;
+  }
+  @media (max-width: 1180px) { .main-stage-grid { grid-template-columns: 1fr; } }
+
+  .viz-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-header {
+    padding: 10px 15px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .panel-title {
+    font-size: 13.6px;
+    font-weight: 750;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-toolbar {
+    padding: 7px 14px;
+    background: var(--card-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .metric-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .metric-pill {
+    border: 1px solid var(--border);
+    background: var(--canvas-bg);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11.2px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s;
+    white-space: nowrap;
+  }
+  .metric-pill:hover { border-color: var(--cyan); color: var(--text); }
+  .metric-pill.active { background: var(--cyan-soft); border-color: var(--cyan); color: var(--cyan); }
+
+  .canvas-stage {
+    position: relative;
+    width: 100%;
+    height: 460px;
+    background: var(--canvas-bg);
+    user-select: none;
+    touch-action: none;
+  }
+  .canvas-stage canvas { width: 100%; height: 100%; display: block; }
+  .canvas-stage.grab canvas { cursor: grab; }
+  .canvas-stage.grab canvas:active { cursor: grabbing; }
+  .canvas-stage.crosshair canvas { cursor: crosshair; }
+
+  .panel-status-strip {
+    padding: 7px 14px;
+    background: var(--canvas-bg);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .canvas-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(8, 13, 26, 0.94);
+    color: #f1f5f9;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-size: 11.2px;
+    font-family: var(--mono);
+    line-height: 1.5;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    z-index: 20;
+    display: none;
+    white-space: nowrap;
+  }
+  [data-theme="light"] .canvas-tooltip {
+    background: rgba(255, 255, 255, 0.96);
+    color: #0f172a;
+    border-color: #cbd5e1;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+  }
+
+  .sat-inspector {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    background: rgba(8, 13, 26, 0.90);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #e6eefb;
+    line-height: 1.52;
+    max-width: 310px;
+    backdrop-filter: blur(6px);
+    display: none;
+    z-index: 15;
+  }
+  [data-theme="light"] .sat-inspector {
+    background: rgba(255, 255, 255, 0.94);
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+  .sat-inspector.show { display: block; }
+  .sat-inspector-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 5px;
+    font-weight: 800;
+  }
+  .sat-inspector-close {
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    font-size: 14px;
+    opacity: 0.75;
+    padding: 0 3px;
+  }
+
+  /* Section Bar */
+  .section-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .section-bar h2 { margin: 0; font-size: 15px; font-weight: 750; }
+  .section-meta {
+    margin-top: 2px;
+    font-size: 11.4px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+
+  /* 2x2 Deep-Dive Charts */
+  .charts-2d-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 980px) { .charts-2d-grid { grid-template-columns: 1fr; } }
+
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .chart-card-head {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .chart-card-title {
+    font-size: 13.2px;
+    font-weight: 750;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .dot-badge {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .chart-readout {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .chart-2d-stage {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    background: var(--canvas-bg);
+  }
+  .chart-2d-stage canvas { width: 100%; height: 100%; display: block; }
+
+  /* Bottom Table & Formulas */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1.42fr 0.88fr;
+    gap: 16px;
+  }
+  @media (max-width: 1140px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+  .table-wrap { overflow-x: auto; max-height: 440px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 10.8px;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    padding: 6px 6px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th {
+    position: sticky;
+    top: 0;
+    background: var(--card-2);
+    color: var(--text-muted);
+    font-family: var(--sans);
+    font-size: 11.2px;
+    font-weight: 700;
+    z-index: 2;
+  }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  tbody tr { cursor: pointer; transition: background 0.12s; }
+  tbody tr:hover { background: var(--cyan-soft); }
+  tbody tr.active-row { background: var(--emerald-soft); font-weight: 700; }
+  tbody tr.fail-row { background: var(--rose-soft); color: var(--rose); }
+
+  .pill-tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-family: var(--sans);
+    font-size: 10.2px;
+    font-weight: 700;
+  }
+  .pill-tag.cyan { background: var(--cyan-soft); color: var(--cyan); }
+  .pill-tag.emerald { background: var(--emerald-soft); color: var(--emerald); }
+  .pill-tag.amber { background: var(--amber-soft); color: var(--amber); }
+  .pill-tag.rose { background: var(--rose-soft); color: var(--rose); }
+  .pill-tag.violet { background: var(--violet-soft); color: var(--violet); }
+
+  .formula-body {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12.2px;
+    color: var(--text-muted);
+  }
+  .eq-box {
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+    overflow-x: auto;
+    line-height: 1.62;
+    white-space: pre-wrap;
+  }
+  .eq-note {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    line-height: 1.56;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="21" r="9" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.4"/>
+          <path d="M5 17.5 Q14 14.5 23 17.5" stroke="#fb923c" stroke-width="1.6" stroke-dasharray="2.4 2"/>
+          <polyline points="5.5,16.5 8.5,8.5 14,6 19.5,8.5 22.5,16.5" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="8.5" y1="8.5" x2="14" y2="6" stroke="#38bdf8" stroke-width="2.2"/>
+          <circle cx="8.5" cy="8.5" r="2.2" fill="#38bdf8"/>
+          <circle cx="14" cy="6" r="2.3" fill="#facc15"/>
+          <circle cx="19.5" cy="8.5" r="2.2" fill="#34d399"/>
+          <circle cx="5.5" cy="16.8" r="1.8" fill="#fb7185"/>
+          <circle cx="22.5" cy="16.8" r="1.8" fill="#fb7185"/>
+        </svg>
+      </div>
+      <div>
+        <h1>광 ISL 라우팅 · 선행 지향각(PAA) · 대륙간 지연시간 레이스 시뮬레이터</h1>
+        <p>1550 nm 초협빔 광학 링크 · 선행 지향각(θ_PAA = 2v⊥/c) · Walker +Grid 최단경로(Dijkstra) vs 해저 광케이블(0.681c) 실시간 패킷 레이스</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="btn" href="./index.html" title="시뮬레이터 목록으로 돌아가기">← 목록</a>
+      <button class="btn" id="btnExportCsv" type="button" title="활성 경로 홉·PAA·링크버짓·시계열 CSV 내보내기">⬇ CSV 저장</button>
+      <button class="btn" id="btnReset" type="button" title="기본 프리셋으로 초기화">↺ 초기화</button>
+      <button class="btn primary" id="btnTheme" type="button" title="다크/라이트 테마 전환">☀ 라이트 모드</button>
+    </div>
+  </header>
+
+  <!-- CONTROLS CARD -->
+  <section class="controls-card" aria-label="대륙간 경로, 위성군 +Grid, 광학 단말 및 해저케이블 파라미터">
+
+    <!-- Row 1: Intercontinental Route Presets -->
+    <div class="presets-strip" id="routePresets">
+      <span class="strip-label">대륙간 라우트:</span>
+      <button class="preset-chip active" data-route="icn_nyc" type="button">서울 ↔ 뉴욕 (11,055 km)</button>
+      <button class="preset-chip" data-route="lon_nyc" type="button">런던 ↔ 뉴욕 (5,570 km)</button>
+      <button class="preset-chip" data-route="lon_sin" type="button">런던 ↔ 싱가포르 (10,850 km)</button>
+      <button class="preset-chip" data-route="icn_lon" type="button">서울 ↔ 런던 (8,860 km)</button>
+      <button class="preset-chip" data-route="tyo_fra" type="button">도쿄 ↔ 프랑크푸르트 (9,350 km)</button>
+      <button class="preset-chip" data-route="syd_lax" type="button">시드니 ↔ LA (12,070 km)</button>
+      <button class="preset-chip" data-route="nyc_gru" type="button">뉴욕 ↔ 상파울루 (7,680 km)</button>
+      <button class="preset-chip" data-route="tyo_sin" type="button">도쿄 ↔ 싱가포르 (5,310 km)</button>
+      <button class="preset-chip amber-active" data-route="icn_tyo" type="button">서울 ↔ 도쿄 (단거리 1,155 km)</button>
+      <span style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <select class="chart-select" id="selSrcCity" aria-label="출발 도시"></select>
+        <button class="btn sm" id="btnSwapCities" type="button" title="출발/도착 도시 반전">↔</button>
+        <select class="chart-select" id="selDstCity" aria-label="도착 도시"></select>
+      </span>
+    </div>
+
+    <!-- Row 2: Constellation Presets -->
+    <div class="presets-strip" id="constPresets" style="padding-bottom:10px;">
+      <span class="strip-label">LEO +Grid 위성군:</span>
+      <button class="preset-chip emerald-active active" data-const="starlink550" type="button">Starlink형 Δ (550 km · 53° · 24×22)</button>
+      <button class="preset-chip emerald-active" data-const="starlinkDense" type="button">고밀도 Δ (550 km · 53° · 32×22)</button>
+      <button class="preset-chip emerald-active" data-const="kuiper630" type="button">Kuiper형 Δ (630 km · 51.9° · 24×24)</button>
+      <button class="preset-chip emerald-active" data-const="telesatPolar" type="button">극궤도 ★ (1,015 km · 89° · 18×20)</button>
+      <button class="preset-chip emerald-active" data-const="iridium780" type="button">Iridium형 ★ (780 km · 86.4° · 12×11)</button>
+      <button class="preset-chip emerald-active" data-const="vleo340" type="button">VLEO 초저궤도 Δ (340 km · 53° · 28×24)</button>
+    </div>
+
+    <!-- Row 3: 4 Parameter Boxes -->
+    <div class="param-sections">
+
+      <!-- Box 1: Walker Constellation -->
+      <div class="param-box">
+        <div class="param-box-head">
+          <span class="param-box-title"><span class="dot-badge" style="background:var(--cyan)"></span>Walker 궤도군 &amp; +Grid</span>
+          <div class="preset-row">
+            <button class="preset-chip active" id="btnWalkerDelta" type="button">Δ 360°</button>
+            <button class="preset-chip" id="btnWalkerStar" type="button">★ 180°</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="inpAltR">궤도 고도 (h)</label>
+            <div class="control-value-box"><input type="number" id="inpAltN" min="300" max="2000" step="10" value="550" /><span>km</span></div>
+          </div>
+          <input type="range" id="inpAltR" min="300" max="2000" step="10" value="550" />
+        </div>
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="inpIncR">경사각 (i)</label>
+            <div class="control-value-box"><input type="number" id="inpIncN" min="30" max="98" step="0.5" value="53" /><span>°</span></div>
+          </div>
+          <input type="range" id="inpIncR" class="violet-range" min="30" max="98" step="0.5" value="53" />
+        </div>
+        <div class="two-col-mini">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="inpPlanesR">궤도면 (P)</label>
+              <div class="control-value-box"><input type="number" id="inpPlanesN" min="6" max="36" step="1" value="24" style="width:42px;" /><span>면</span></div>
+            </div>
+            <input type="range" id="inpPlanesR" min="6" max="36" step="1" value="24" />
+          </div>
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="inpSatsR">면당 위성 (S)</label>
+              <div class="control-value-box"><input type="number" id="inpSatsN" min="6" max="30" step="1" value="22" style="width:42px;" /><span>기</span></div>
+            </div>
+            <input type="range" id="inpSatsR" min="6" max="30" step="1" value="22" />
+          </div>
+        </div>
+        <div class="two-col-mini">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="inpPhasingR">위상 (F)</label>
+              <div class="control-value-box"><input type="number" id="inpPhasingN" min="0" max="23" step="1" value="1" style="width:42px;" /></div>
+            </div>
+            <input type="range" id="inpPhasingR" min="0" max="23" step="1" value="1" />
+          </div>
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="inpMinElR">최소 앙각</label>
+              <div class="control-value-box"><input type="number" id="inpMinElN" min="5" max="45" step="1" value="20" style="width:42px;" /><span>°</span></div>
+            </div>
+            <input type="range" id="inpMinElR" min="5" max="45" step="1" value="20" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Box 2: 1550 nm Optical Terminal (LCT) -->
+      <div class="param-box">
+        <div class="param-box-head">
+          <span class="param-box-title"><span class="dot-badge" style="background:var(--emerald)"></span>1550 nm 광학 단말 (LCT)</span>
+          <select class="chart-select" id="selBand" aria-label="광학/RF 파장 대역">
+            <option value="1550" selected>1550 nm (C-Band)</option>
+            <option value="1064">1064 nm (Nd:YAG)</option>
+            <option value="850">850 nm (NIR)</option>
+            <option value="rf32">32 GHz (Ka-RF 비교)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="inpAperR">망원경 구경 (D)</label>
+            <div class="control-value-box"><input type="number" id="inpAperN" min="50" max="300" step="5" value="125" /><span>mm</span></div>
+          </div>
+          <input type="range" id="inpAperR" class="emerald-range" min="50" max="300" step="5" value="125" />
+        </div>
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="inpPtxR">레이저 송신 출력 (P_tx)</label>
+            <div class="control-value-box"><input type="number" id="inpPtxN" min="0.5" max="10" step="0.5" value="2.0" /><span>W</span></div>
+          </div>
+          <input type="range" id="inpPtxR" class="emerald-range" min="0.5" max="10" step="0.5" value="2.0" />
+        </div>
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="inpJitR">잔여 지터 오차 (σ_jit)</label>
+            <div class="control-value-box"><input type="number" id="inpJitN" min="0.2" max="6.0" step="0.1" value="1.2" /><span>µrad</span></div>
+          </div>
+          <input type="range" id="inpJitR" class="rose-range" min="0.2" max="6.0" step="0.1" value="1.2" />
+        </div>
+        <div class="two-col-mini">
+          <div class="control-group">
+            <label class="control-label" for="selRate">목표 전송률 (R_b)</label>
+            <select class="chart-select" id="selRate">
+              <option value="10">10 Gbps (Coherent)</option>
+              <option value="40">40 Gbps (DP-QPSK)</option>
+              <option value="100" selected>100 Gbps (LEO LCT)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="inpMaxRangeR">최대 ISL</label>
+              <div class="control-value-box"><input type="number" id="inpMaxRangeN" min="1500" max="6500" step="100" value="4800" style="width:48px;" /><span>km</span></div>
+            </div>
+            <input type="range" id="inpMaxRangeR" min="1500" max="6500" step="100" value="4800" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Box 3: Dijkstra & Subsea Fiber -->
+      <div class="param-box">
+        <div class="param-box-head">
+          <span class="param-box-title"><span class="dot-badge" style="background:var(--amber)"></span>라우팅 · 해저 광케이블</span>
+          <span class="param-box-badge" id="badgeFiberSpeed">v = 0.681c</span>
+        </div>
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="inpHopDelayR">위성 홉당 처리 지연 (t_hop)</label>
+            <div class="control-value-box"><input type="number" id="inpHopDelayN" min="0" max="2.0" step="0.05" value="0.25" /><span>ms</span></div>
+          </div>
+          <input type="range" id="inpHopDelayR" min="0" max="2.0" step="0.05" value="0.25" />
+        </div>
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="inpFiberNR">광섬유 굴절률 (n_fiber)</label>
+            <div class="control-value-box"><input type="number" id="inpFiberNN" min="1.42" max="1.54" step="0.002" value="1.468" /></div>
+          </div>
+          <input type="range" id="inpFiberNR" class="amber-range" min="1.42" max="1.54" step="0.002" value="1.468" />
+        </div>
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="inpFiberOhR">지상/해저 라우터 지연</label>
+            <div class="control-value-box"><input type="number" id="inpFiberOhN" min="0" max="15" step="0.5" value="2.0" /><span>ms</span></div>
+          </div>
+          <input type="range" id="inpFiberOhR" class="amber-range" min="0" max="15" step="0.5" value="2.0" />
+        </div>
+        <div class="two-col-mini">
+          <div class="control-group">
+            <label class="control-label" for="selCostMode">Dijkstra 비용 함수</label>
+            <select class="chart-select" id="selCostMode">
+              <option value="delay" selected>최소 지연 (L/c + t_hop)</option>
+              <option value="hops">최소 홉수 (Min-Hop)</option>
+              <option value="lowpaa">저-PAA 안정 우선</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="selFiberMode">광케이블 경로 모델</label>
+            <select class="chart-select" id="selFiberMode">
+              <option value="subsea" selected>실제 해저케이블 우회</option>
+              <option value="gc">이상적 대원 광섬유</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Box 4: Physics & Topology Constraints -->
+      <div class="param-box">
+        <div class="param-box-head">
+          <span class="param-box-title"><span class="dot-badge" style="background:var(--violet)"></span>물리 제약 · 실험 스위치</span>
+          <span class="param-box-badge" id="badgeFailCount">장애 0기</span>
+        </div>
+        <div class="toggle-list">
+          <label class="toggle-check" id="lblPaaToggle">
+            <input type="checkbox" id="chkPaaComp" checked />
+            <span>선행 지향각(PAA = 2v⊥/c) 보상 ON</span>
+          </label>
+          <label class="toggle-check">
+            <input type="checkbox" id="chkSeamCut" checked />
+            <span>Walker ★ Cross-Seam(역회전 경계) 차단</span>
+          </label>
+          <label class="toggle-check">
+            <input type="checkbox" id="chkPolarCut" />
+            <span>고위도(|lat|&gt;70°) Inter-Plane ISL 차단</span>
+          </label>
+          <label class="toggle-check">
+            <input type="checkbox" id="chkMarginEnforce" />
+            <span>링크마진 &lt; 0 dB 홉 라우팅 제외</span>
+          </label>
+          <label class="toggle-check">
+            <input type="checkbox" id="chkDiagMesh" />
+            <span>보조 대각 ISL(6-LCT 비교 모드) 허용</span>
+          </label>
+        </div>
+        <div class="preset-row" style="margin-top:auto;padding-top:6px;border-top:1px solid var(--border);">
+          <button class="btn sm rose" id="btnInjectFail" type="button" title="현재 경로의 중간 위성 1기에 장애를 주입해 즉시 우회 라우팅 관찰">⚡ 경로 위성 장애 주입</button>
+          <button class="btn sm" id="btnClearFail" type="button">복구</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ALERT BANNER -->
+  <div class="info-banner" id="alertBanner" role="status"></div>
+
+  <!-- KPI STRIP -->
+  <section class="kpi-grid" aria-label="핵심 성능 지표">
+    <div class="kpi-card" style="--kpi-accent: var(--cyan);">
+      <div class="kpi-title"><span>LEO 광 ISL 최단 지연 (Dijkstra)</span><span class="kpi-tag" id="kpiIslTag">+Grid · 4-LCT</span></div>
+      <div class="kpi-val" id="kpiIslDelay">—</div>
+      <div class="kpi-sub" id="kpiIslSub">—</div>
+    </div>
+    <div class="kpi-card" style="--kpi-accent: var(--amber);">
+      <div class="kpi-title"><span>해저 광케이블 vs 레이스 승부</span><span class="kpi-tag" id="kpiCableTag">0.681c</span></div>
+      <div class="kpi-val" id="kpiRaceDelta">—</div>
+      <div class="kpi-sub" id="kpiFiberSub">—</div>
+    </div>
+    <div class="kpi-card" style="--kpi-accent: var(--emerald);">
+      <div class="kpi-title"><span>경로 최대 선행 지향각 (PAA)</span><span class="kpi-tag">θ = 2v⊥/c</span></div>
+      <div class="kpi-val" id="kpiPaaMax">—</div>
+      <div class="kpi-sub" id="kpiPaaSub">—</div>
+    </div>
+    <div class="kpi-card" style="--kpi-accent: var(--violet);">
+      <div class="kpi-title"><span>1550 nm 초협빔 &amp; 병목 링크마진</span><span class="kpi-tag" id="kpiBeamTag">θ_3dB</span></div>
+      <div class="kpi-val" id="kpiMarginMin">—</div>
+      <div class="kpi-sub" id="kpiBeamSub">—</div>
+    </div>
+  </section>
+
+  <!-- RACE & ORBIT PLAYBACK HUB -->
+  <section class="race-hub" aria-label="실시간 대륙간 패킷 레이스 및 궤도 제어">
+    <div class="race-controls-row">
+      <div class="race-group">
+        <button class="btn emerald" id="btnLaunchRace" type="button">🚀 패킷 레이스 발사</button>
+        <label class="toggle-check"><input type="checkbox" id="chkAutoRace" checked /><span>자동 반복</span></label>
+        <div class="metric-pills" id="raceModePills">
+          <button class="metric-pill active" data-rmode="oneway" type="button">단방향 (One-Way)</button>
+          <button class="metric-pill" data-rmode="rtt" type="button">왕복 (RTT)</button>
+        </div>
+        <select class="chart-select" id="selRaceSlow" aria-label="레이스 슬로우모션 배율">
+          <option value="40">슬로우 1/40×</option>
+          <option value="80" selected>슬로우 1/80×</option>
+          <option value="150">슬로우 1/150×</option>
+          <option value="300">슬로우 1/300×</option>
+        </select>
+      </div>
+
+      <div class="divider-v"></div>
+
+      <div class="race-group" style="flex:1 1 360px;">
+        <button class="btn primary" id="btnOrbitPlay" type="button">▶ 궤도 재생</button>
+        <select class="chart-select" id="selOrbitSpeed" aria-label="궤도 배속">
+          <option value="1">궤도 1×</option>
+          <option value="10">궤도 10×</option>
+          <option value="25" selected>궤도 25×</option>
+          <option value="60">궤도 60×</option>
+        </select>
+        <div class="orbit-scrubber">
+          <span class="clock-badge" id="orbitClockLabel">T+00:00</span>
+          <input type="range" id="inpOrbitTime" min="0" max="5400" step="5" value="0" aria-label="궤도 시각 스크러버" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Race Bars -->
+    <div class="race-lanes">
+      <div class="race-lane">
+        <div class="race-lane-head">
+          <span class="race-lane-name" style="color:var(--cyan);">● LEO 광 ISL (진공 1.000c)</span>
+          <span id="raceIslText" style="color:var(--text);">0.0 / — ms</span>
+        </div>
+        <div class="race-track"><div class="race-fill isl" id="raceFillIsl"></div></div>
+      </div>
+      <div class="race-lane">
+        <div class="race-lane-head">
+          <span class="race-lane-name" style="color:var(--amber);">● 해저 광케이블 (<span id="raceFiberName">Subsea</span>)</span>
+          <span id="raceFiberText" style="color:var(--text);">0.0 / — ms</span>
+        </div>
+        <div class="race-track"><div class="race-fill fiber" id="raceFillFiber"></div></div>
+      </div>
+      <div class="race-lane">
+        <div class="race-lane-head">
+          <span class="race-lane-name" style="color:var(--violet);">● 진공 대원 하한 (D_GC/c)</span>
+          <span id="raceVacText" style="color:var(--text-muted);">0.0 / — ms</span>
+        </div>
+        <div class="race-track"><div class="race-fill vac" id="raceFillVac"></div></div>
+      </div>
+      <div class="race-verdict" id="raceVerdict">—</div>
+    </div>
+  </section>
+
+  <!-- MAIN VISUAL STAGE: 3D GLOBE + 2D WORLD / +GRID TORUS -->
+  <section class="main-stage-grid">
+
+    <!-- Left Panel: 3D Interactive Earth & Optical ISL -->
+    <div class="viz-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="dot-badge" style="background:var(--cyan)"></span>
+          3D 인터랙티브 지구본 · 광 ISL 경로 &amp; 패킷 레이스
+        </div>
+        <div class="preset-row">
+          <button class="btn sm" id="btnFocusRoute" type="button" title="활성 경로 중점으로 3D 시점 정렬">🎯 경로 중앙</button>
+          <button class="btn sm" id="btnResetCam" type="button">시점 초기화</button>
+        </div>
+      </div>
+      <div class="panel-toolbar">
+        <div class="preset-row">
+          <label class="toggle-check"><input type="checkbox" id="chk3dMesh" checked /><span>+Grid 메쉬</span></label>
+          <label class="toggle-check"><input type="checkbox" id="chk3dOrbits" /><span>궤도선</span></label>
+          <label class="toggle-check"><input type="checkbox" id="chk3dFiber" checked /><span>해저 광케이블</span></label>
+          <label class="toggle-check"><input type="checkbox" id="chk3dGc" /><span>대원 기준선</span></label>
+        </div>
+        <span style="font-family:var(--mono);font-size:10.8px;color:var(--text-dim);">드래그 회전 · 휠 줌 · 위성 클릭 검사/장애</span>
+      </div>
+      <div class="canvas-stage grab" id="stage3d">
+        <canvas id="cv3d"></canvas>
+        <div class="canvas-tooltip" id="tip3d"></div>
+        <div class="sat-inspector" id="satInspector"></div>
+      </div>
+      <div class="panel-status-strip">
+        <span id="status3dLeft">—</span>
+        <span id="status3dRight">실선(시안)=Intra-Plane · 실선(에메랄드)=Inter-Plane · 점선(앰버)=해저케이블</span>
+      </div>
+    </div>
+
+    <!-- Right Panel: 2D World Race Map / +Grid Logical Torus -->
+    <div class="viz-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="dot-badge" style="background:var(--emerald)"></span>
+          <span id="panel2dTitle">2D 전지구 레이스 맵 · Dijkstra 탐색</span>
+        </div>
+        <div class="metric-pills" id="view2dTabs">
+          <button class="metric-pill active" data-v2d="world" type="button">2D 전지구 맵</button>
+          <button class="metric-pill" data-v2d="torus" type="button">+Grid 논리 격자 (P×S)</button>
+        </div>
+      </div>
+      <div class="panel-toolbar">
+        <div class="preset-row">
+          <label class="toggle-check"><input type="checkbox" id="chk2dMesh" checked /><span>+Grid 링크</span></label>
+          <label class="toggle-check"><input type="checkbox" id="chk2dSpt" /><span>Dijkstra 탐색 트리(SPT)</span></label>
+          <label class="toggle-check"><input type="checkbox" id="chk2dHeat" checked /><span>거리 파면(Distance Wave)</span></label>
+        </div>
+        <span style="font-family:var(--mono);font-size:10.8px;color:var(--text-dim);" id="hint2dRight">위성 클릭=장애 주입/복구</span>
+      </div>
+      <div class="canvas-stage crosshair" id="stage2d">
+        <canvas id="cv2d"></canvas>
+        <div class="canvas-tooltip" id="tip2d"></div>
+      </div>
+      <div class="panel-status-strip">
+        <span id="status2dLeft">—</span>
+        <span id="status2dRight">—</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- SECTION 2 BAR -->
+  <div class="section-bar">
+    <div>
+      <h2>1550 nm 초협빔 · 선행 지향각(PAA = 2v⊥/c) &amp; 대륙간 지연시간 심층 분석</h2>
+      <div class="section-meta" id="deepSectionMeta">활성 경로의 개별 광 ISL 홉을 선택하면 시공간 PAA 기하학, 수신 빔 스폿 및 링크 버짓이 즉시 동기화됩니다.</div>
+    </div>
+    <div class="preset-row">
+      <span class="strip-label">분석 대상 ISL 홉:</span>
+      <select class="chart-select" id="selInspectHop" aria-label="분석할 ISL 홉 선택"></select>
+      <button class="btn sm" id="btnPickWorstPaa" type="button">최대 PAA 홉 선택</button>
+    </div>
+  </div>
+
+  <!-- 2x2 DEEP-DIVE INTERACTIVE CHARTS -->
+  <section class="charts-2d-grid">
+
+    <!-- Chart 1: PAA Space-Time & 1550nm Target Beam Spot -->
+    <div class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title">
+          <span class="dot-badge" style="background:var(--emerald)"></span>
+          선행 지향각(PAA = 2v⊥/c) 시공간 원리 &amp; 1550 nm 타깃 빔 단면
+        </div>
+        <div class="chart-readout" id="readoutPaa">—</div>
+      </div>
+      <div class="chart-2d-stage"><canvas id="cvPaa"></canvas></div>
+    </div>
+
+    <!-- Chart 2: Transcontinental Distance Crossover Curve -->
+    <div class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title">
+          <span class="dot-badge" style="background:var(--amber)"></span>
+          거리별 지연시간 교차 곡선 (Crossover D* : LEO 광 ISL vs 해저 광케이블)
+        </div>
+        <div class="chart-readout" id="readoutCross">—</div>
+      </div>
+      <div class="chart-2d-stage"><canvas id="cvCross"></canvas></div>
+    </div>
+
+    <!-- Chart 3: Dynamic Latency Jitter vs Orbit Time -->
+    <div class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title">
+          <span class="dot-badge" style="background:var(--cyan)"></span>
+          궤도 이동에 따른 실시간 지연시간 지터 &amp; 경로 전환 T(t)
+        </div>
+        <div class="chart-readout" id="readoutTime">—</div>
+      </div>
+      <div class="chart-2d-stage"><canvas id="cvTime"></canvas></div>
+    </div>
+
+    <!-- Chart 4: Per-Hop PAA / 1550nm Link Budget Waterfall / Beamwidth Comparison -->
+    <div class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title">
+          <span class="dot-badge" style="background:var(--violet)"></span>
+          <span id="chart4Title">홉별 PAA·광 도플러 &amp; 1550 nm 링크 버짓</span>
+        </div>
+        <div class="metric-pills" id="chart4Tabs">
+          <button class="metric-pill active" data-c4="hopPaa" type="button">홉별 PAA·도플러</button>
+          <button class="metric-pill" data-c4="waterfall" type="button">링크버짓 워터폴</button>
+          <button class="metric-pill" data-c4="beamCmp" type="button">파장별 빔폭 비교</button>
+        </div>
+      </div>
+      <div class="chart-2d-stage"><canvas id="cvLink"></canvas></div>
+    </div>
+
+  </section>
+
+  <!-- BOTTOM GRID: HOP TABLE + FORMULAS -->
+  <section class="bottom-grid">
+
+    <!-- Hop-by-Hop Routing Table -->
+    <div class="viz-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="dot-badge" style="background:var(--cyan)"></span>
+          Dijkstra 최단경로 홉별 물리 명세 (행 클릭 시 위 PAA·링크버짓 동기화)
+        </div>
+        <span style="font-family:var(--mono);font-size:11px;color:var(--text-dim);" id="tableSummary">—</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hop</th>
+              <th>구간 (From → To)</th>
+              <th>유형</th>
+              <th>거리 L (km)</th>
+              <th>지연 (ms)</th>
+              <th>v⊥ (km/s)</th>
+              <th>θ_PAA (µrad)</th>
+              <th>리드 (m)</th>
+              <th>Δf_opt (GHz)</th>
+              <th>스폿 W (m)</th>
+              <th>P_rx (dBm)</th>
+              <th>마진 (dB)</th>
+            </tr>
+          </thead>
+          <tbody id="hopTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Physics Formulas & Engineering Guide -->
+    <div class="viz-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="dot-badge" style="background:var(--violet)"></span>
+          핵심 물리 방정식 &amp; 시스템 설계 원리
+        </div>
+      </div>
+      <div class="formula-body">
+        <div class="eq-box">1. 선행 지향각 (Point-Ahead Angle, 왜 2배인가?)
+θ_PAA = 2·v⊥ / c   (v⊥ = ‖v_rel − (v_rel·û)û‖, ECI 관성좌표계)
+• 수신 광행차 (+v⊥/c): t−τ에 발사된 비콘이 t에 도착 → 겉보기 위치 지연
+• 송신 비행 리드 (+v⊥/c): t에 발사된 레이저가 t+τ에 도착 → 미래 위치 요격
+• 리드 오프셋: Δx_lead = L · θ_PAA = 2 · v⊥ · (L/c)</div>
+        <div class="eq-box">2. 1550 nm 초협빔 회절 한계 &amp; 지향 손실
+θ_3dB ≈ 1.028·λ / D   (λ=1550 nm, D=125 mm → θ_3dB = 12.75 µrad)
+스폿 직경: W_spot = L · θ_3dB   (L=2,500 km → 31.9 m!)
+G_tx,rx = η·(πD/λ)² (≈107 dBi),  FSPL = (4πL/λ)² (≈266 dB)
+지향 손실: L_p ≈ 12.04 · (θ_err / θ_3dB)²  [dB]
+※ PAA 미보상 시 θ_err≈25–75 µrad ≫ θ_3dB → 40~250 dB 손실(링크 두절)</div>
+        <div class="eq-box">3. Walker +Grid (4-LCT) &amp; Dijkstra 최단경로
+Intra-plane: (p, s) ↔ (p, (s±1) mod S)  [v∥ = 0, v⊥ = 2v·sin(π/S)]
+Inter-plane: (p, s) ↔ (p+1, s),  Wrap: (P−1, s) ↔ (0, (s+F) mod S)
+비용함수: w_ij = L_ij / c + t_hop  (대기 차폐 h_limb &lt; 80 km 제외)</div>
+        <div class="eq-box">4. 진공 광 ISL (c) vs 해저 광케이블 (c/n ≈ 0.681c)
+v_fiber = c / n_fiber  (SMF-28 실리카 n=1.468 → 204,218 km/s, 4.90 ms/1000 km)
+T_ISL ≈ (2·d_acc + ρ_grid·D_GC)/c + N_hop·t_hop
+T_fiber ≈ (ρ_cable · D_GC · n_fiber)/c + T_router
+교차 거리 D* ≈ [2·d_acc/c + N_hop·t_hop − T_router] / [(ρ_cable·n_fiber − ρ_grid)/c]</div>
+        <div class="eq-note">
+          💡 <strong>실험 팁:</strong> 상단 <b>「선행 지향각(PAA) 보상 ON」</b> 체크를 해제하면 1550 nm 초협빔이 타깃 위성 뒤로 수십~백여 미터 빗나가며 링크 마진이 급락하는 현상을 실시간으로 확인할 수 있습니다. 또 <b>서울 ↔ 도쿄(단거리)</b>와 <b>서울 ↔ 뉴욕(장거리)</b>를 비교해 교차 거리 D*의 물리적 의미를 체감해 보세요.
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+   * 1. PHYSICAL CONSTANTS & MATH UTILITIES
+   * ============================================================ */
+  const RE = 6371.0;              // km, mean Earth radius
+  const MU = 398600.4418;         // km^3 / s^2
+  const C_KMS = 299792.458;       // km / s
+  const C_MS = 299792458.0;       // m / s
+  const OMEGA_E = 7.2921159e-5;   // rad / s
+  const H_PLANCK = 6.62607015e-34;// J*s
+  const H_ATM_CLEAR = 80.0;       // km, optical atmospheric limb clearance
+  const DEG = Math.PI / 180;
+  const RAD = 180 / Math.PI;
+  const TWO_PI = Math.PI * 2;
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const vDot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const vSub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+  const vAdd = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+  const vScale = (a, s) => [a[0]*s, a[1]*s, a[2]*s];
+  const vCross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const vNorm = a => Math.hypot(a[0], a[1], a[2]);
+  const vUnit = a => { const n = vNorm(a); return n > 1e-12 ? [a[0]/n, a[1]/n, a[2]/n] : [0, 0, 1]; };
+
+  function latLonToEcef(latDeg, lonDeg, r = RE) {
+    const ph = latDeg * DEG, lm = lonDeg * DEG;
+    const cp = Math.cos(ph);
+    return [r * cp * Math.cos(lm), r * cp * Math.sin(lm), r * Math.sin(ph)];
+  }
+  function ecefToLatLon(p) {
+    const r = vNorm(p);
+    return {
+      lat: Math.asin(clamp(p[2] / Math.max(r, 1e-9), -1, 1)) * RAD,
+      lon: Math.atan2(p[1], p[0]) * RAD,
+      r
+    };
+  }
+  function eciToEcef(p, thetaG) {
+    const c = Math.cos(thetaG), s = Math.sin(thetaG);
+    return [p[0]*c + p[1]*s, -p[0]*s + p[1]*c, p[2]];
+  }
+  function ecefToEci(p, thetaG) {
+    const c = Math.cos(thetaG), s = Math.sin(thetaG);
+    return [p[0]*c - p[1]*s, p[0]*s + p[1]*c, p[2]];
+  }
+  function gcDistKm(lat1, lon1, lat2, lon2) {
+    const u1 = latLonToEcef(lat1, lon1, 1);
+    const u2 = latLonToEcef(lat2, lon2, 1);
+    return RE * Math.acos(clamp(vDot(u1, u2), -1, 1));
+  }
+  function slerpUnit(u1, u2, t) {
+    const d = clamp(vDot(u1, u2), -1, 1);
+    const om = Math.acos(d);
+    if (om < 1e-6) return vUnit([u1[0]*(1-t)+u2[0]*t, u1[1]*(1-t)+u2[1]*t, u1[2]*(1-t)+u2[2]*t]);
+    const so = Math.sin(om);
+    const w1 = Math.sin((1-t)*om)/so, w2 = Math.sin(t*om)/so;
+    return [u1[0]*w1 + u2[0]*w2, u1[1]*w1 + u2[1]*w2, u1[2]*w1 + u2[2]*w2];
+  }
+  function limbClearanceKm(rA, rB) {
+    const d = vSub(rB, rA);
+    const d2 = vDot(d, d);
+    if (d2 < 1e-9) return vNorm(rA) - RE;
+    const s = clamp(-vDot(rA, d) / d2, 0, 1);
+    const closest = [rA[0] + s*d[0], rA[1] + s*d[1], rA[2] + s*d[2]];
+    return vNorm(closest) - RE;
+  }
+  function elevationDeg(gsEcef, satEcef) {
+    const up = vUnit(gsEcef);
+    const rho = vSub(satEcef, gsEcef);
+    const dist = vNorm(rho);
+    if (dist < 1e-6) return 90;
+    return Math.asin(clamp(vDot(rho, up) / dist, -1, 1)) * RAD;
+  }
+  function fmtClock(sec) {
+    const s = Math.max(0, Math.round(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `T+${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
+  }
+
+  // World land outlines [lon, lat] (matches sibling simulators)
+  const WORLD_LAND = [
+    [[-166,65],[-152,70],[-130,70],[-102,68],[-82,63],[-64,58],[-55,48],[-67,44],[-76,35],[-81,25],[-88,21],[-97,22],[-105,20],[-117,32],[-124,42],[-130,54],[-150,60],[-166,65]],
+    [[-52,60],[-42,60],[-20,72],[-24,82],[-55,82],[-70,76],[-52,60]],
+    [[-78,9],[-68,12],[-50,0],[-35,-6],[-39,-18],[-48,-26],[-58,-38],[-68,-54],[-74,-46],[-71,-18],[-81,-5],[-78,9]],
+    [[-9,37],[-9,43],[-2,48],[4,53],[10,58],[5,62],[18,70],[30,70],[40,65],[38,55],[29,46],[24,38],[16,40],[8,44],[0,39],[-9,37]],
+    [[-17,15],[-6,35],[10,37],[32,31],[43,12],[51,11],[40,-10],[33,-26],[20,-35],[14,-22],[9,4],[-8,5],[-17,15]],
+    [[30,41],[40,47],[60,55],[75,70],[105,74],[140,72],[170,66],[162,56],[142,52],[132,42],[122,38],[122,25],[108,16],[104,2],[98,16],[88,22],[77,8],[67,24],[56,26],[48,30],[36,36],[30,41]],
+    [[126,35],[127,38],[129,40],[130,37],[129,35],[126,35]],
+    [[130,32],[136,34],[141,38],[145,44],[140,42],[135,36],[130,32]],
+    [[114,-22],[129,-14],[142,-11],[153,-26],[149,-37],[138,-35],[125,-34],[115,-34],[114,-22]],
+    [[-180,-72],[-120,-73],[-60,-65],[0,-70],[60,-68],[120,-67],[180,-72]]
+  ];
+
+  const STARS = (() => {
+    const arr = [];
+    let s = 42719;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    for (let i = 0; i < 120; i++) arr.push({ x: rnd(), y: rnd(), r: 0.6 + rnd()*1.2, a: 0.18 + rnd()*0.52 });
+    return arr;
+  })();
+
+  /* ============================================================
+   * 2. CITIES, SUBSEA CABLES & CONSTELLATION PRESETS
+   * ============================================================ */
+  const CITIES = {
+    icn: { id: 'icn', name: '서울 (ICN)', short: '서울', lat: 37.57, lon: 126.98 },
+    tyo: { id: 'tyo', name: '도쿄 (TYO)', short: '도쿄', lat: 35.69, lon: 139.69 },
+    sin: { id: 'sin', name: '싱가포르 (SIN)', short: '싱가포르', lat: 1.35, lon: 103.82 },
+    syd: { id: 'syd', name: '시드니 (SYD)', short: '시드니', lat: -33.87, lon: 151.21 },
+    lon: { id: 'lon', name: '런던 (LON)', short: '런던', lat: 51.51, lon: -0.13 },
+    fra: { id: 'fra', name: '프랑크푸르트 (FRA)', short: '프랑크푸르트', lat: 50.11, lon: 8.68 },
+    nyc: { id: 'nyc', name: '뉴욕 (NYC)', short: '뉴욕', lat: 40.71, lon: -74.01 },
+    sfo: { id: 'sfo', name: '샌프란시스코 (SFO)', short: '샌프란시스코', lat: 37.77, lon: -122.42 },
+    lax: { id: 'lax', name: '로스앤젤레스 (LAX)', short: 'LA', lat: 34.05, lon: -118.24 },
+    gru: { id: 'gru', name: '상파울루 (GRU)', short: '상파울루', lat: -23.55, lon: -46.63 },
+    bom: { id: 'bom', name: '뭄바이 (BOM)', short: '뭄바이', lat: 19.08, lon: 72.88 },
+    dxb: { id: 'dxb', name: '두바이 (DXB)', short: '두바이', lat: 25.20, lon: 55.27 },
+    jnb: { id: 'jnb', name: '요하네스버그 (JNB)', short: '요하네스버그', lat: -26.20, lon: 28.05 },
+    rek: { id: 'rek', name: '레이캬비크 (REK)', short: '레이캬비크', lat: 64.15, lon: -21.94 },
+    hnl: { id: 'hnl', name: '호놀룰루 (HNL)', short: '호놀룰루', lat: 21.31, lon: -157.86 },
+    anc: { id: 'anc', name: '앵커리지 (ANC)', short: '앵커리지', lat: 61.22, lon: -149.90 }
+  };
+
+  // Authentic real-world subsea cable waypoint paths ([lon, lat]) + seabed micro-tortuosity factor
+  const SUBSEA_ROUTES = {
+    'icn_nyc': {
+      name: 'FASTER / Jupiter + 미 대륙 횡단',
+      tortuosity: 1.08,
+      waypoints: [[126.98,37.57],[129.07,35.18],[139.95,34.97],[165.0,41.0],[-175.0,45.2],[-150.0,46.0],[-124.41,43.12],[-104.99,39.74],[-87.63,41.88],[-74.01,40.71]]
+    },
+    'lon_nyc': {
+      name: 'Hibernia Express / Dunant',
+      tortuosity: 1.05,
+      waypoints: [[-0.13,51.51],[-4.54,50.83],[-19.0,50.4],[-37.0,48.1],[-54.5,44.4],[-63.57,44.65],[-70.0,42.3],[-74.01,40.71]]
+    },
+    'lon_sin': {
+      name: 'SEA-ME-WE 5 / AAE-1 (수에즈 경유)',
+      tortuosity: 1.06,
+      waypoints: [[-0.13,51.51],[-4.54,50.83],[-10.5,38.5],[-5.5,36.0],[12.5,36.8],[32.3,31.2],[38.0,20.0],[43.3,12.6],[58.0,14.5],[79.5,5.5],[98.5,5.2],[103.82,1.35]]
+    },
+    'icn_lon': {
+      name: 'APG + SEA-ME-WE (싱가포르·수에즈 해저)',
+      tortuosity: 1.06,
+      waypoints: [[126.98,37.57],[129.07,35.18],[124.5,27.0],[116.5,16.5],[103.82,1.35],[98.5,5.2],[79.5,5.5],[58.0,14.5],[43.3,12.6],[32.3,31.2],[15.0,37.2],[5.37,43.30],[2.35,48.86],[-0.13,51.51]]
+    },
+    'tyo_fra': {
+      name: 'SJC + SEA-ME-WE 5 (수에즈·마르세유)',
+      tortuosity: 1.06,
+      waypoints: [[139.69,35.69],[139.95,34.97],[128.0,25.5],[121.0,20.0],[112.5,11.5],[103.82,1.35],[98.5,5.2],[79.5,5.5],[58.0,14.5],[43.3,12.6],[32.3,31.2],[15.0,37.2],[5.37,43.30],[8.68,50.11]]
+    },
+    'syd_lax': {
+      name: 'Southern Cross NEXT (피지·하와이)',
+      tortuosity: 1.05,
+      waypoints: [[151.21,-33.87],[166.0,-26.5],[178.4,-18.1],[-171.8,-13.8],[-157.86,21.31],[-137.0,29.0],[-118.24,34.05]]
+    },
+    'nyc_gru': {
+      name: 'Seabras-1 / Monet (대서양 남북)',
+      tortuosity: 1.06,
+      waypoints: [[-74.01,40.71],[-75.98,36.85],[-66.0,28.0],[-61.5,16.5],[-48.0,4.0],[-38.52,-3.72],[-34.88,-8.05],[-40.5,-20.5],[-46.63,-23.55]]
+    },
+    'tyo_sin': {
+      name: 'SJC / APG (남중국해)',
+      tortuosity: 1.06,
+      waypoints: [[139.69,35.69],[139.95,34.97],[128.5,25.5],[121.0,20.0],[113.0,12.0],[105.5,4.5],[103.82,1.35]]
+    },
+    'icn_tyo': {
+      name: 'KJCN (부산–후쿠오카 해저 + 육상)',
+      tortuosity: 1.08,
+      waypoints: [[126.98,37.57],[129.07,35.18],[130.40,33.59],[135.50,34.69],[139.69,35.69]]
+    }
+  };
+
+  const ROUTE_PRESETS = [
+    { key: 'icn_nyc', src: 'icn', dst: 'nyc', label: '서울↔뉴욕' },
+    { key: 'lon_nyc', src: 'lon', dst: 'nyc', label: '런던↔뉴욕' },
+    { key: 'lon_sin', src: 'lon', dst: 'sin', label: '런던↔싱가포르' },
+    { key: 'icn_lon', src: 'icn', dst: 'lon', label: '서울↔런던' },
+    { key: 'tyo_fra', src: 'tyo', dst: 'fra', label: '도쿄↔프랑크푸르트' },
+    { key: 'syd_lax', src: 'syd', dst: 'lax', label: '시드니↔LA' },
+    { key: 'nyc_gru', src: 'nyc', dst: 'gru', label: '뉴욕↔상파울루' },
+    { key: 'tyo_sin', src: 'tyo', dst: 'sin', label: '도쿄↔싱가포르' },
+    { key: 'icn_tyo', src: 'icn', dst: 'tyo', label: '서울↔도쿄' }
+  ];
+
+  const CONST_PRESETS = {
+    starlink550:   { walker: 'delta', alt: 550,  inc: 53.0, P: 24, S: 22, F: 1, minEl: 20, maxRange: 4800 },
+    starlinkDense: { walker: 'delta', alt: 550,  inc: 53.0, P: 32, S: 22, F: 1, minEl: 25, maxRange: 4800 },
+    kuiper630:     { walker: 'delta', alt: 630,  inc: 51.9, P: 24, S: 24, F: 1, minEl: 20, maxRange: 5000 },
+    telesatPolar:  { walker: 'star',  alt: 1015, inc: 89.0, P: 18, S: 20, F: 1, minEl: 15, maxRange: 6000 },
+    iridium780:    { walker: 'star',  alt: 780,  inc: 86.4, P: 12, S: 11, F: 2, minEl: 10, maxRange: 5500 },
+    vleo340:       { walker: 'delta', alt: 340,  inc: 53.0, P: 28, S: 24, F: 1, minEl: 20, maxRange: 3800 }
+  };
+
+  /* ============================================================
+   * 3. APPLICATION STATE
+   * ============================================================ */
+  const state = {
+    theme: 'dark',
+    srcCity: 'icn',
+    dstCity: 'nyc',
+    // Walker constellation
+    walker: 'delta',  // 'delta' | 'star'
+    alt: 550,         // km
+    inc: 53.0,        // deg
+    P: 24,
+    S: 22,
+    F: 1,
+    minEl: 20,        // deg
+    maxRange: 4800,   // km
+    // Optical terminal
+    band: '1550',     // '1550' | '1064' | '850' | 'rf32'
+    apertureMm: 125,  // mm
+    ptxW: 2.0,        // W
+    jitterUrad: 1.2,  // urad
+    rateGbps: 100,    // Gbps (modern 100G LEO optical ISL)
+    // Routing & Fiber
+    hopDelayMs: 0.25, // ms per satellite OEO switch
+    accessModemMs: 2.0, // ms UL+DL modem/FEC/gateway framing per endpoint (4.0 ms total UL+DL)
+    fiberN: 1.468,    // silica refractive index
+    fiberOhMs: 2.0,   // terrestrial/landing router overhead
+    costMode: 'delay',// 'delay' | 'hops' | 'lowpaa'
+    fiberMode: 'subsea', // 'subsea' | 'gc'
+    // Physics switches
+    paaComp: true,
+    seamCut: true,
+    polarCut: false,
+    marginEnforce: false,
+    diagMesh: false,
+    failedSats: new Set(),
+    // Playback & Race
+    orbitTime: 0,     // s (0..5400)
+    orbitPlaying: false,
+    orbitSpeed: 25,
+    raceMode: 'oneway', // 'oneway' | 'rtt'
+    raceSlow: 80,     // slow-motion divider
+    autoRace: true,
+    raceActive: true,
+    raceElapsedMs: 0, // simulated real ms
+    raceHoldSec: 0,
+    // View state
+    view2d: 'world',  // 'world' | 'torus'
+    chart4Tab: 'hopPaa', // 'hopPaa' | 'waterfall' | 'beamCmp'
+    show3dMesh: true,
+    show3dOrbits: false,
+    show3dFiber: true,
+    show3dGc: false,
+    show2dMesh: true,
+    show2dSpt: false,
+    show2dHeat: true,
+    // Camera 3D
+    camLon: 180,      // deg (center lon)
+    camLat: 32,       // deg
+    camZoom: 1.18,
+    // Selection
+    selectedSatIdx: -1,
+    selectedHopIdx: -1, // index into activeRoute.islHops (or -1 for auto max-PAA)
+    // Cached simulation objects
+    snap: null,
+    fiber: null,
+    route: null,
+    series: null,
+    paaAnimPhase: 0
+  };
+
+  /* ============================================================
+   * 4. OPTICAL LINK & POINT-AHEAD ANGLE (PAA) PHYSICS ENGINE
+   * ============================================================ */
+  function getBandSpec() {
+    if (state.band === '1550') return { name: '1550 nm C-Band 레이저', lambdaM: 1550e-9, isRf: false, optLossDb: 6.0, etaTx: 0.78, etaRx: 0.72, phPerBit: 22 };
+    if (state.band === '1064') return { name: '1064 nm Nd:YAG 레이저', lambdaM: 1064e-9, isRf: false, optLossDb: 6.2, etaTx: 0.76, etaRx: 0.70, phPerBit: 20 };
+    if (state.band === '850')  return { name: '850 nm NIR 레이저', lambdaM: 850e-9, isRf: false, optLossDb: 6.5, etaTx: 0.74, etaRx: 0.68, phPerBit: 26 };
+    // 32 GHz Ka-Band RF comparison
+    return { name: '32 GHz Ka-Band RF (비교)', lambdaM: C_MS / 32e9, isRf: true, optLossDb: 2.5, etaTx: 0.60, etaRx: 0.60, phPerBit: 0 };
+  }
+
+  function computeOpticalParams() {
+    const b = getBandSpec();
+    const D = state.apertureMm * 1e-3;
+    const lam = b.lambdaM;
+    // Airy FWHM half-power beamwidth (rad): 1.028 * lambda / D
+    const theta3dBRad = 1.028 * lam / D;
+    const theta3dBUrad = theta3dBRad * 1e6;
+    const gTxLin = b.etaTx * Math.pow(Math.PI * D / lam, 2);
+    const gRxLin = b.etaRx * Math.pow(Math.PI * D / lam, 2);
+    const gTxDb = 10 * Math.log10(gTxLin);
+    const gRxDb = 10 * Math.log10(gRxLin);
+    const pTxDbm = 10 * Math.log10(state.ptxW * 1000);
+    let sensDbm;
+    if (!b.isRf) {
+      const ePhoton = (H_PLANCK * C_MS) / lam;
+      const pSensW = b.phPerBit * ePhoton * (state.rateGbps * 1e9);
+      sensDbm = 10 * Math.log10(pSensW * 1000);
+    } else {
+      // RF Ka-band thermal noise k*T*B + required Eb/N0 (T_sys=450 K, Eb/N0=5 dB)
+      const pSensW = 1.380649e-23 * 450 * (state.rateGbps * 1e9) * Math.pow(10, 5 / 10);
+      sensDbm = 10 * Math.log10(pSensW * 1000);
+    }
+    return { ...b, D, lam, theta3dBRad, theta3dBUrad, gTxDb, gRxDb, pTxDbm, sensDbm };
+  }
+
+  function evaluateOpticalHop(satA, satB, opt) {
+    const rho = vSub(satB.eci, satA.eci);
+    const distKm = vNorm(rho);
+    const u = distKm > 1e-9 ? vScale(rho, 1 / distKm) : [1, 0, 0];
+    const vRel = vSub(satB.vel, satA.vel);
+    const vRad = vDot(vRel, u);                  // km/s (+ receding)
+    const vTransVec = vSub(vRel, vScale(u, vRad));
+    const vTrans = vNorm(vTransVec);             // km/s
+
+    // Exact Point-Ahead Angle: theta_PAA = 2 * v_perp / c
+    const paaRad = (2 * vTrans) / C_KMS;
+    const paaUrad = paaRad * 1e6;
+    const tauMs = (distKm / C_KMS) * 1000;
+    const leadOffsetM = distKm * 1000 * paaRad;  // = 2 * vTrans * (L/c) in meters
+    const trackRateMradS = distKm > 1e-6 ? (vTrans / distKm) * 1000 : 0; // mrad/s
+    // Optical Doppler shift: -vRad / lambda (in GHz)
+    const dopplerGHz = -(vRad * 1000) / opt.lam / 1e9;
+
+    // 1550 nm Beam footprint & Link Budget
+    const distM = Math.max(distKm * 1000, 1);
+    const spotDiamM = distM * opt.theta3dBRad;
+    const fsplDb = 20 * Math.log10((4 * Math.PI * distM) / opt.lam);
+
+    const errUradComp = state.jitterUrad;
+    const errUradNoPaa = Math.hypot(paaUrad, state.jitterUrad);
+    const activeErrUrad = state.paaComp ? errUradComp : errUradNoPaa;
+
+    const pointLossDb = Math.min(260, 12.0412 * Math.pow(activeErrUrad / Math.max(opt.theta3dBUrad, 1e-6), 2));
+    const pointLossNoPaaDb = Math.min(260, 12.0412 * Math.pow(errUradNoPaa / Math.max(opt.theta3dBUrad, 1e-6), 2));
+    const pointLossCompDb = Math.min(260, 12.0412 * Math.pow(errUradComp / Math.max(opt.theta3dBUrad, 1e-6), 2));
+
+    const pRxDbm = opt.pTxDbm + opt.gTxDb + opt.gRxDb - fsplDb - opt.optLossDb - pointLossDb;
+    const marginDb = pRxDbm - opt.sensDbm;
+
+    return {
+      distKm, tauMs, vRad, vTrans, paaRad, paaUrad, leadOffsetM,
+      trackRateMradS, dopplerGHz, spotDiamM, fsplDb,
+      activeErrUrad, pointLossDb, pointLossNoPaaDb, pointLossCompDb,
+      pRxDbm, marginDb,
+      limbKm: limbClearanceKm(satA.eci, satB.eci)
+    };
+  }
+
+  /* ============================================================
+   * 5. SUBSEA FIBER CABLE GEOMETRY & TIMING
+   * ============================================================ */
+  function buildFiberRoute(srcId, dstId) {
+    const c1 = CITIES[srcId], c2 = CITIES[dstId];
+    const gcKm = gcDistKm(c1.lat, c1.lon, c2.lat, c2.lon);
+    const vFiberKms = C_KMS / state.fiberN;
+
+    let waypoints = null;
+    let cableName = '가상 해저/육상 광케이블 (1.26× 우회)';
+    let tortuosity = 1.0;
+
+    if (state.fiberMode === 'subsea') {
+      const k1 = `${srcId}_${dstId}`, k2 = `${dstId}_${srcId}`;
+      if (SUBSEA_ROUTES[k1]) {
+        waypoints = SUBSEA_ROUTES[k1].waypoints.slice();
+        cableName = SUBSEA_ROUTES[k1].name;
+        tortuosity = SUBSEA_ROUTES[k1].tortuosity;
+      } else if (SUBSEA_ROUTES[k2]) {
+        waypoints = SUBSEA_ROUTES[k2].waypoints.slice().reverse();
+        cableName = SUBSEA_ROUTES[k2].name;
+        tortuosity = SUBSEA_ROUTES[k2].tortuosity;
+      } else {
+        // Construct realistic curved detour arc for custom city pair
+        const u1 = latLonToEcef(c1.lat, c1.lon, 1);
+        const u2 = latLonToEcef(c2.lat, c2.lon, 1);
+        const perp = vUnit(vCross(u1, u2));
+        const mid = slerpUnit(u1, u2, 0.5);
+        const bend = clamp(gcKm / 12000, 0.10, 0.30);
+        const midDet = vUnit(vAdd(mid, vScale(perp, bend)));
+        const midLL = ecefToLatLon(midDet);
+        waypoints = [[c1.lon, c1.lat], [midLL.lon, midLL.lat], [c2.lon, c2.lat]];
+        tortuosity = 1.18;
+      }
+    } else {
+      waypoints = [[c1.lon, c1.lat], [c2.lon, c2.lat]];
+      cableName = '이상적 대원 광섬유 (우회 없음)';
+      tortuosity = 1.0;
+    }
+
+    // Densify waypoints via spherical SLERP for smooth 3D/2D drawing and exact packet interpolation
+    const pts = [];
+    let cumKm = 0;
+    for (let i = 0; i < waypoints.length - 1; i++) {
+      const [lonA, latA] = waypoints[i];
+      const [lonB, latB] = waypoints[i + 1];
+      const uA = latLonToEcef(latA, lonA, 1);
+      const uB = latLonToEcef(latB, lonB, 1);
+      const segKm = RE * Math.acos(clamp(vDot(uA, uB), -1, 1));
+      const steps = Math.max(4, Math.ceil(segKm / 260));
+      for (let k = (i === 0 ? 0 : 1); k <= steps; k++) {
+        const f = k / steps;
+        const u = slerpUnit(uA, uB, f);
+        const ll = ecefToLatLon(u);
+        if (pts.length > 0) {
+          const prev = pts[pts.length - 1];
+          cumKm += RE * Math.acos(clamp(vDot(prev.u, u), -1, 1));
+        }
+        pts.push({ u, ecef: vScale(u, RE), lat: ll.lat, lon: ll.lon, cumKm });
+      }
+    }
+
+    const fiberKm = cumKm * tortuosity;
+    const propMs = (fiberKm / vFiberKms) * 1000;
+    const totalMs = propMs + state.fiberOhMs;
+    const stretch = gcKm > 1 ? fiberKm / gcKm : 1;
+
+    // Also build vacuum great-circle points
+    const uS = latLonToEcef(c1.lat, c1.lon, 1);
+    const uD = latLonToEcef(c2.lat, c2.lon, 1);
+    const gcPts = [];
+    const gcSteps = Math.max(24, Math.ceil(gcKm / 250));
+    for (let k = 0; k <= gcSteps; k++) {
+      const u = slerpUnit(uS, uD, k / gcSteps);
+      const ll = ecefToLatLon(u);
+      gcPts.push({ u, ecef: vScale(u, RE), lat: ll.lat, lon: ll.lon });
+    }
+
+    return {
+      src: c1, dst: c2, cableName, waypoints, pts, gcPts,
+      gcKm, rawKm: cumKm, fiberKm, stretch, vFiberKms,
+      propMs, totalMs, vacGcMs: (gcKm / C_KMS) * 1000
+    };
+  }
+
+  function sampleFiberPosAtFrac(fiber, frac) {
+    const f = clamp(frac, 0, 1);
+    const targetKm = f * fiber.rawKm;
+    const pts = fiber.pts;
+    if (pts.length < 2) return pts[0];
+    let lo = 0, hi = pts.length - 1;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >> 1;
+      if (pts[mid].cumKm <= targetKm) lo = mid; else hi = mid;
+    }
+    const pA = pts[lo], pB = pts[hi];
+    const span = Math.max(pB.cumKm - pA.cumKm, 1e-6);
+    const alpha = clamp((targetKm - pA.cumKm) / span, 0, 1);
+    const u = slerpUnit(pA.u, pB.u, alpha);
+    const ll = ecefToLatLon(u);
+    return { u, ecef: vScale(u, RE), lat: ll.lat, lon: ll.lon };
+  }
+
+  /* ============================================================
+   * 6. WALKER CONSTELLATION SNAPSHOT & +GRID DIJKSTRA ROUTING
+   * ============================================================ */
+  function buildConstellationSnapshot(tSec) {
+    const P = state.P, S = state.S, F = clamp(state.F, 0, Math.max(0, P - 1));
+    const r = RE + state.alt;
+    const v = Math.sqrt(MU / r);
+    const n = Math.sqrt(MU / (r * r * r));
+    const inc = state.inc * DEG;
+    const cI = Math.cos(inc), sI = Math.sin(inc);
+    const thetaG = OMEGA_E * tSec;
+    const raanSpread = state.walker === 'star' ? Math.PI : TWO_PI;
+
+    const sats = new Array(P * S);
+    for (let p = 0; p < P; p++) {
+      const om = (raanSpread * p) / P;
+      const cO = Math.cos(om), sO = Math.sin(om);
+      for (let s = 0; s < S; s++) {
+        const idx = p * S + s;
+        const u = (TWO_PI * s) / S + (TWO_PI * F * p) / (P * S) + n * tSec;
+        const cU = Math.cos(u), sU = Math.sin(u);
+        const eci = [
+          r * (cO * cU - sO * sU * cI),
+          r * (sO * cU + cO * sU * cI),
+          r * (sU * sI)
+        ];
+        const vel = [
+          v * (-cO * sU - sO * cU * cI),
+          v * (-sO * sU + cO * cU * cI),
+          v * (cU * sI)
+        ];
+        const ecef = eciToEcef(eci, thetaG);
+        const ll = ecefToLatLon(ecef);
+        sats[idx] = {
+          idx, p, s, name: `P${p+1}-S${s+1}`,
+          eci, vel, ecef, lat: ll.lat, lon: ll.lon,
+          uDeg: ((u * RAD) % 360 + 360) % 360,
+          failed: state.failedSats.has(idx)
+        };
+      }
+    }
+
+    // Build +Grid topology edges (undirected pairs)
+    const opt = computeOpticalParams();
+    const adj = Array.from({ length: P * S }, () => []);
+    const edges = [];
+    const seen = new Set();
+
+    function tryAddEdge(i, j, kind, isSeam = false) {
+      if (i === j) return;
+      const key = i < j ? i * 10000 + j : j * 10000 + i;
+      if (seen.has(key)) return;
+      seen.add(key);
+
+      const a = sats[i], b = sats[j];
+      if (a.failed || b.failed) return;
+      if (kind !== 'intra' && state.polarCut && (Math.abs(a.lat) > 70 || Math.abs(b.lat) > 70)) return;
+      if (isSeam && state.seamCut) return;
+
+      const phys = evaluateOpticalHop(a, b, opt);
+      if (phys.distKm > state.maxRange) return;
+      if (phys.limbKm < H_ATM_CLEAR) return;
+      if (state.marginEnforce && phys.marginDb < 0) return;
+
+      let weight;
+      if (state.costMode === 'delay') {
+        weight = phys.tauMs + state.hopDelayMs;
+      } else if (state.costMode === 'hops') {
+        weight = 1.0 + phys.tauMs * 1e-4;
+      } else {
+        // Low-PAA stability preference: penalize high transverse velocity / PAA
+        weight = phys.tauMs + state.hopDelayMs + 0.08 * phys.paaUrad;
+      }
+
+      const edge = { i, j, kind, isSeam, weight, phys };
+      edges.push(edge);
+      adj[i].push({ to: j, edge });
+      adj[j].push({ to: i, edge });
+    }
+
+    for (let p = 0; p < P; p++) {
+      for (let s = 0; s < S; s++) {
+        const i = p * S + s;
+        // 1) Intra-plane Fore & Aft
+        const sNext = (s + 1) % S;
+        tryAddEdge(i, p * S + sNext, 'intra', false);
+
+        // 2) Inter-plane East neighbor
+        if (p < P - 1) {
+          const jEast = (p + 1) * S + s;
+          tryAddEdge(i, jEast, 'inter', false);
+          if (state.diagMesh) {
+            tryAddEdge(i, (p + 1) * S + ((s + 1) % S), 'diag', false);
+            tryAddEdge(i, (p + 1) * S + ((s - 1 + S) % S), 'diag', false);
+          }
+        } else {
+          // Wrap boundary plane P-1 <-> plane 0
+          if (state.walker === 'delta') {
+            const sWrap = (s + F) % S;
+            tryAddEdge(i, sWrap, 'inter', false);
+            if (state.diagMesh) {
+              tryAddEdge(i, (sWrap + 1) % S, 'diag', false);
+              tryAddEdge(i, (sWrap - 1 + S) % S, 'diag', false);
+            }
+          } else {
+            // Walker Star counter-rotating seam: connect to instantaneously closest sat in plane 0 if seam allowed
+            if (!state.seamCut) {
+              let bestJ = -1, bestD = Infinity;
+              for (let s0 = 0; s0 < S; s0++) {
+                const d = vNorm(vSub(sats[i].eci, sats[s0].eci));
+                if (d < bestD) { bestD = d; bestJ = s0; }
+              }
+              if (bestJ >= 0) tryAddEdge(i, bestJ, 'seam', true);
+            }
+          }
+        }
+      }
+    }
+
+    return { tSec, thetaG, P, S, F, r, v, periodSec: TWO_PI / n, sats, adj, edges, opt };
+  }
+
+  // Fast binary min-heap for Dijkstra
+  class MinHeap {
+    constructor() { this.a = []; }
+    push(node, dist) {
+      const a = this.a;
+      a.push({ node, dist });
+      let i = a.length - 1;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (a[p].dist <= a[i].dist) break;
+        const tmp = a[p]; a[p] = a[i]; a[i] = tmp;
+        i = p;
+      }
+    }
+    pop() {
+      const a = this.a;
+      const top = a[0];
+      const last = a.pop();
+      if (a.length > 0) {
+        a[0] = last;
+        let i = 0, n = a.length;
+        while (true) {
+          let l = (i << 1) + 1, r = l + 1, m = i;
+          if (l < n && a[l].dist < a[m].dist) m = l;
+          if (r < n && a[r].dist < a[m].dist) m = r;
+          if (m === i) break;
+          const tmp = a[i]; a[i] = a[m]; a[m] = tmp;
+          i = m;
+        }
+      }
+      return top;
+    }
+    get size() { return this.a.length; }
+  }
+
+  function runDijkstra(snap, srcCity, dstCity) {
+    const N = snap.sats.length;
+    const SRC_NODE = N;
+    const DST_NODE = N + 1;
+    const totalNodes = N + 2;
+
+    const srcEcef = latLonToEcef(srcCity.lat, srcCity.lon, RE);
+    const dstEcef = latLonToEcef(dstCity.lat, dstCity.lon, RE);
+
+    // Connect SRC & DST to all visible non-failed satellites above minEl
+    const srcLinks = [];
+    const dstLinks = [];
+    let bestSrcFallback = null, bestDstFallback = null;
+
+    for (let i = 0; i < N; i++) {
+      const sat = snap.sats[i];
+      if (sat.failed) continue;
+      const elS = elevationDeg(srcEcef, sat.ecef);
+      const dS = vNorm(vSub(sat.ecef, srcEcef));
+      if (!bestSrcFallback || elS > bestSrcFallback.el) bestSrcFallback = { idx: i, el: elS, distKm: dS };
+      if (elS >= state.minEl) srcLinks.push({ idx: i, el: elS, distKm: dS, tauMs: (dS / C_KMS) * 1000 });
+
+      const elD = elevationDeg(dstEcef, sat.ecef);
+      const dD = vNorm(vSub(sat.ecef, dstEcef));
+      if (!bestDstFallback || elD > bestDstFallback.el) bestDstFallback = { idx: i, el: elD, distKm: dD };
+      if (elD >= state.minEl) dstLinks.push({ idx: i, el: elD, distKm: dD, tauMs: (dD / C_KMS) * 1000 });
+    }
+
+    // Fallback to highest-elevation sat above horizon (5 deg) if sparse constellation leaves gap
+    let accessFallbackUsed = false;
+    if (srcLinks.length === 0 && bestSrcFallback && bestSrcFallback.el > 3) {
+      srcLinks.push({ ...bestSrcFallback, tauMs: (bestSrcFallback.distKm / C_KMS) * 1000 });
+      accessFallbackUsed = true;
+    }
+    if (dstLinks.length === 0 && bestDstFallback && bestDstFallback.el > 3) {
+      dstLinks.push({ ...bestDstFallback, tauMs: (bestDstFallback.distKm / C_KMS) * 1000 });
+      accessFallbackUsed = true;
+    }
+
+    const dist = new Float64Array(totalNodes).fill(Infinity);
+    const prev = new Int32Array(totalNodes).fill(-1);
+    const prevEdge = new Array(totalNodes).fill(null);
+    const visited = new Uint8Array(totalNodes);
+
+    const dstMap = new Map();
+    for (const l of dstLinks) dstMap.set(l.idx, l);
+
+    const heap = new MinHeap();
+    dist[SRC_NODE] = 0;
+    heap.push(SRC_NODE, 0);
+
+    let exploredCount = 0;
+    while (heap.size > 0) {
+      const { node: u, dist: du } = heap.pop();
+      if (visited[u]) continue;
+      visited[u] = 1;
+      exploredCount++;
+
+      if (u === SRC_NODE) {
+        for (const l of srcLinks) {
+          const w = state.costMode === 'hops' ? (1.0 + l.tauMs * 1e-4) : (l.tauMs + state.hopDelayMs);
+          if (w < dist[l.idx]) {
+            dist[l.idx] = w;
+            prev[l.idx] = SRC_NODE;
+            prevEdge[l.idx] = { kind: 'uplink', distKm: l.distKm, tauMs: l.tauMs, el: l.el };
+            heap.push(l.idx, w);
+          }
+        }
+      } else if (u < N) {
+        // ISL neighbors
+        const neighbors = snap.adj[u];
+        for (let k = 0; k < neighbors.length; k++) {
+          const { to: v, edge } = neighbors[k];
+          if (visited[v]) continue;
+          const nd = du + edge.weight;
+          if (nd < dist[v]) {
+            dist[v] = nd;
+            prev[v] = u;
+            prevEdge[v] = edge;
+            heap.push(v, nd);
+          }
+        }
+        // Downlink to DST if visible
+        const dl = dstMap.get(u);
+        if (dl && !visited[DST_NODE]) {
+          const w = state.costMode === 'hops' ? (1.0 + dl.tauMs * 1e-4) : dl.tauMs;
+          const nd = du + w;
+          if (nd < dist[DST_NODE]) {
+            dist[DST_NODE] = nd;
+            prev[DST_NODE] = u;
+            prevEdge[DST_NODE] = { kind: 'downlink', distKm: dl.distKm, tauMs: dl.tauMs, el: dl.el };
+            heap.push(DST_NODE, nd);
+          }
+        }
+      }
+    }
+
+    // Reconstruct shortest path
+    if (!isFinite(dist[DST_NODE])) {
+      return {
+        ok: false, srcEcef, dstEcef, srcLinks, dstLinks, dist, prev, prevEdge,
+        exploredCount, accessFallbackUsed, hops: [], islHops: [], satNodes: [],
+        totalMs: Infinity, propMs: Infinity, switchMs: 0, totalDistKm: Infinity
+      };
+    }
+
+    const nodeSeq = [];
+    let cur = DST_NODE;
+    while (cur !== -1) {
+      nodeSeq.push(cur);
+      cur = prev[cur];
+    }
+    nodeSeq.reverse();
+
+    const satNodes = nodeSeq.slice(1, -1);
+    const hops = [];
+    const islHops = [];
+    let totalDistKm = 0, propMs = 0, switchMs = 0;
+    let intraCount = 0, interCount = 0;
+    let maxPaaHop = null, minMarginHop = null, maxDopplerGHz = 0;
+    let brokenOpticalCount = 0;
+
+    for (let k = 0; k < nodeSeq.length - 1; k++) {
+      const aIdx = nodeSeq[k], bIdx = nodeSeq[k + 1];
+      const e = prevEdge[bIdx];
+      if (aIdx === SRC_NODE) {
+        const sat = snap.sats[bIdx];
+        const sw = state.accessModemMs + state.hopDelayMs;
+        totalDistKm += e.distKm;
+        propMs += e.tauMs;
+        switchMs += sw;
+        hops.push({
+          hopNum: k + 1, fromLabel: srcCity.short, toLabel: sat.name,
+          fromEcef: srcEcef, toEcef: sat.ecef, fromSat: -1, toSat: bIdx,
+          kind: 'uplink', distKm: e.distKm, tauMs: e.tauMs, switchMs: sw,
+          el: e.el, phys: null, cumMsStart: 0, cumMsEnd: e.tauMs + sw
+        });
+      } else if (bIdx === DST_NODE) {
+        const sat = snap.sats[aIdx];
+        const sw = state.accessModemMs;
+        const prevEnd = hops.length ? hops[hops.length - 1].cumMsEnd : 0;
+        totalDistKm += e.distKm;
+        propMs += e.tauMs;
+        switchMs += sw;
+        hops.push({
+          hopNum: k + 1, fromLabel: sat.name, toLabel: dstCity.short,
+          fromEcef: sat.ecef, toEcef: dstEcef, fromSat: aIdx, toSat: -1,
+          kind: 'downlink', distKm: e.distKm, tauMs: e.tauMs, switchMs: sw,
+          el: e.el, phys: null, cumMsStart: prevEnd, cumMsEnd: prevEnd + e.tauMs + sw
+        });
+      } else {
+        const satA = snap.sats[aIdx], satB = snap.sats[bIdx];
+        const phys = evaluateOpticalHop(satA, satB, snap.opt);
+        const sw = state.hopDelayMs;
+        const prevEnd = hops.length ? hops[hops.length - 1].cumMsEnd : 0;
+        totalDistKm += phys.distKm;
+        propMs += phys.tauMs;
+        switchMs += sw;
+        if (e.kind === 'intra') intraCount++; else interCount++;
+        if (phys.marginDb < 0) brokenOpticalCount++;
+        if (Math.abs(phys.dopplerGHz) > maxDopplerGHz) maxDopplerGHz = Math.abs(phys.dopplerGHz);
+
+        const hopObj = {
+          hopNum: k + 1, islIdx: islHops.length,
+          fromLabel: satA.name, toLabel: satB.name,
+          fromEcef: satA.ecef, toEcef: satB.ecef,
+          fromSat: aIdx, toSat: bIdx,
+          kind: e.kind, isSeam: e.isSeam,
+          distKm: phys.distKm, tauMs: phys.tauMs, switchMs: sw,
+          phys, cumMsStart: prevEnd, cumMsEnd: prevEnd + phys.tauMs + sw
+        };
+        hops.push(hopObj);
+        islHops.push(hopObj);
+        if (!maxPaaHop || phys.paaUrad > maxPaaHop.phys.paaUrad) maxPaaHop = hopObj;
+        if (!minMarginHop || phys.marginDb < minMarginHop.phys.marginDb) minMarginHop = hopObj;
+      }
+    }
+
+    const totalMs = propMs + switchMs;
+    const gcKm = gcDistKm(srcCity.lat, srcCity.lon, dstCity.lat, dstCity.lon);
+    const satPathSet = new Set(satNodes);
+    const edgePathSet = new Set();
+    for (const h of islHops) {
+      const a = Math.min(h.fromSat, h.toSat), b = Math.max(h.fromSat, h.toSat);
+      edgePathSet.add(a * 10000 + b);
+    }
+
+    return {
+      ok: true, srcEcef, dstEcef, srcLinks, dstLinks,
+      dist, prev, prevEdge, exploredCount, accessFallbackUsed,
+      nodeSeq, satNodes, satPathSet, edgePathSet,
+      hops, islHops, intraCount, interCount,
+      totalDistKm, propMs, switchMs, totalMs,
+      stretch: gcKm > 1 ? totalDistKm / gcKm : 1,
+      maxPaaHop, minMarginHop, maxDopplerGHz, brokenOpticalCount
+    };
+  }
+
+  function sampleIslPacketState(route, elapsedMs) {
+    if (!route || !route.ok || route.hops.length === 0) return null;
+    const t = clamp(elapsedMs, 0, route.totalMs);
+    for (let i = 0; i < route.hops.length; i++) {
+      const h = route.hops[i];
+      if (t <= h.cumMsEnd + 1e-6 || i === route.hops.length - 1) {
+        const localT = t - h.cumMsStart;
+        const flyFrac = h.tauMs > 1e-6 ? clamp(localT / h.tauMs, 0, 1) : 1;
+        const inSwitch = localT > h.tauMs && h.switchMs > 0;
+        const ecef = [
+          h.fromEcef[0] + (h.toEcef[0] - h.fromEcef[0]) * flyFrac,
+          h.fromEcef[1] + (h.toEcef[1] - h.fromEcef[1]) * flyFrac,
+          h.fromEcef[2] + (h.toEcef[2] - h.fromEcef[2]) * flyFrac
+        ];
+        const ll = ecefToLatLon(ecef);
+        return { ecef, lat: ll.lat, lon: ll.lon, hopIdx: i, hop: h, inSwitch, flyFrac };
+      }
+    }
+    return null;
+  }
+
+  /* ============================================================
+   * 7. TIME-SERIES SWEEP & CROSSOVER ANALYTICS
+   * ============================================================ */
+  function computeTimeSeries() {
+    // Sample 37 points across 45 minutes (2700s, ~half LEO orbit) for dynamic jitter curve
+    const duration = 2700;
+    const N = 37;
+    const pts = [];
+    const src = CITIES[state.srcCity], dst = CITIES[state.dstCity];
+    let minMs = Infinity, maxMs = -Infinity, sumMs = 0, validN = 0, switches = 0;
+    let prevSig = '';
+    const validVals = [];
+
+    for (let k = 0; k < N; k++) {
+      const t = (duration * k) / (N - 1);
+      const sn = buildConstellationSnapshot(t);
+      const rt = runDijkstra(sn, src, dst);
+      if (rt.ok) {
+        const sig = rt.satNodes.join('-');
+        if (prevSig && sig !== prevSig) switches++;
+        prevSig = sig;
+        minMs = Math.min(minMs, rt.totalMs);
+        maxMs = Math.max(maxMs, rt.totalMs);
+        sumMs += rt.totalMs;
+        validVals.push(rt.totalMs);
+        validN++;
+        pts.push({ t, ms: rt.totalMs, hops: rt.islHops.length, maxPaa: rt.maxPaaHop ? rt.maxPaaHop.phys.paaUrad : 0, ok: true });
+      } else {
+        pts.push({ t, ms: NaN, hops: 0, maxPaa: 0, ok: false });
+      }
+    }
+    validVals.sort((a, b) => a - b);
+    const p95 = validVals.length ? validVals[Math.min(validVals.length - 1, Math.floor(validVals.length * 0.95))] : NaN;
+    return {
+      duration, pts,
+      meanMs: validN ? sumMs / validN : NaN,
+      minMs: validN ? minMs : NaN,
+      maxMs: validN ? maxMs : NaN,
+      jitterMs: validN ? maxMs - minMs : NaN,
+      p95Ms: p95, switches
+    };
+  }
+
+  function computeCrossoverModel() {
+    // Analytical + empirical crossover D* between LEO Optical ISL and Subsea Fiber
+    const h = state.alt;
+    const elRad = state.minEl * DEG;
+    // Average access slant range at midpoint elevation (~minEl + 20 deg, capped at 75)
+    const typEl = Math.min(75, state.minEl + 18) * DEG;
+    const dAccess = Math.sqrt(Math.pow(RE * Math.sin(typEl), 2) + 2 * RE * h + h * h) - RE * Math.sin(typEl);
+    const accessMs = (2 * dAccess / C_KMS) * 1000 + 2 * state.accessModemMs;
+    const typicalHopKm = Math.max(850, (TWO_PI * (RE + h)) / Math.max(state.S, 6));
+    // Grid stretch factor from current active route (fallback 1.14)
+    const gridStretch = (state.route && state.route.ok && state.fiber && state.fiber.gcKm > 2500)
+      ? clamp((state.route.totalDistKm - 2 * dAccess) / state.fiber.gcKm, 1.03, 1.32)
+      : 1.14;
+    const cableStretch = state.fiberMode === 'subsea' ? 1.24 : 1.00;
+    const vFiber = C_KMS / state.fiberN;
+
+    const islCurve = dKm => {
+      const nHops = Math.max(1, Math.round((dKm * gridStretch) / typicalHopKm));
+      return accessMs + ((dKm * gridStretch) / C_KMS) * 1000 + (nHops + 1) * state.hopDelayMs;
+    };
+    const idealFiberCurve = dKm => (dKm / vFiber) * 1000 + state.fiberOhMs;
+    const subseaFiberCurve = dKm => ((dKm * cableStretch) / vFiber) * 1000 + state.fiberOhMs;
+    const vacCurve = dKm => (dKm / C_KMS) * 1000;
+
+    // Solve crossover D* where islCurve(D) == subseaFiberCurve(D)
+    const slopeIsl = (gridStretch / C_KMS) * 1000 + (gridStretch / typicalHopKm) * state.hopDelayMs;
+    const slopeFib = ((cableStretch * state.fiberN) / C_KMS) * 1000;
+    const interceptDiff = (accessMs + state.hopDelayMs) - state.fiberOhMs;
+    const dStarSubsea = slopeFib > slopeIsl ? Math.max(0, interceptDiff / (slopeFib - slopeIsl)) : Infinity;
+
+    const slopeIdeal = (state.fiberN / C_KMS) * 1000;
+    const dStarIdeal = slopeIdeal > slopeIsl ? Math.max(0, interceptDiff / (slopeIdeal - slopeIsl)) : Infinity;
+
+    return { islCurve, idealFiberCurve, subseaFiberCurve, vacCurve, dStarSubsea, dStarIdeal, gridStretch, cableStretch };
+  }
+
+  /* ============================================================
+   * 8. THEME & CANVAS HELPERS
+   * ============================================================ */
+  function themeColors() {
+    const isLight = state.theme === 'light';
+    return {
+      isLight,
+      bg: isLight ? '#fbfdff' : '#091020',
+      grid: isLight ? 'rgba(15,23,42,0.08)' : 'rgba(148,163,184,0.13)',
+      axis: isLight ? 'rgba(15,23,42,0.38)' : 'rgba(148,163,184,0.42)',
+      text: isLight ? '#0f172a' : '#e6eefb',
+      muted: isLight ? '#475a78' : '#93a7c7',
+      dim: isLight ? '#6f82a2' : '#647aa0',
+      cyan: isLight ? '#0284c7' : '#38bdf8',
+      amber: isLight ? '#ea580c' : '#fb923c',
+      emerald: isLight ? '#059669' : '#34d399',
+      violet: isLight ? '#7c3aed' : '#a78bfa',
+      rose: isLight ? '#e11d48' : '#fb7185',
+      gold: isLight ? '#ca8a04' : '#facc15',
+      oceanTop: isLight ? '#dbeafe' : '#0f2757',
+      oceanBot: isLight ? '#93c5fd' : '#071329',
+      landFill: isLight ? 'rgba(15,23,42,0.10)' : 'rgba(56,189,248,0.14)',
+      landStroke: isLight ? 'rgba(15,23,42,0.28)' : 'rgba(148,163,184,0.34)',
+      land3dFill: isLight ? 'rgba(255,255,255,0.34)' : 'rgba(52,211,153,0.17)',
+      land3dStroke: isLight ? 'rgba(15,23,42,0.26)' : 'rgba(56,189,248,0.30)'
+    };
+  }
+
+  function prepCanvas(canvas) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(10, Math.round(rect.width));
+    const h = Math.max(10, Math.round(rect.height));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  // Draw geographic polyline on 2D equirectangular map cleanly splitting across +/-180 deg dateline
+  function drawGeoPolyline2D(ctx, lonLatPts, lonToX, latToY) {
+    if (!lonLatPts || lonLatPts.length < 2) return;
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i < lonLatPts.length; i++) {
+      const [lon, lat] = lonLatPts[i];
+      if (!started) {
+        ctx.moveTo(lonToX(lon), latToY(lat));
+        started = true;
+      } else {
+        const [pLon, pLat] = lonLatPts[i - 1];
+        const dLon = lon - pLon;
+        if (Math.abs(dLon) > 180) {
+          // Interpolate dateline crossing
+          const edge1 = dLon > 0 ? -180 : 180;
+          const edge2 = -edge1;
+          const wrapSpan = dLon > 0 ? (360 - dLon) : (360 + dLon);
+          const frac = Math.abs(edge1 - pLon) / Math.max(wrapSpan, 1e-6);
+          const midLat = pLat + (lat - pLat) * frac;
+          ctx.lineTo(lonToX(edge1), latToY(midLat));
+          ctx.moveTo(lonToX(edge2), latToY(midLat));
+          ctx.lineTo(lonToX(lon), latToY(lat));
+        } else {
+          ctx.lineTo(lonToX(lon), latToY(lat));
+        }
+      }
+    }
+    ctx.stroke();
+  }
+
+  function getActiveInspectHop() {
+    const rt = state.route;
+    if (!rt || !rt.ok || rt.islHops.length === 0) return null;
+    if (state.selectedHopIdx >= 0 && state.selectedHopIdx < rt.islHops.length) {
+      return rt.islHops[state.selectedHopIdx];
+    }
+    return rt.maxPaaHop || rt.islHops[0];
+  }
+
+  /* ============================================================
+   * 9. 3D INTERACTIVE GLOBE RENDERER
+   * ============================================================ */
+  let hitSats3d = [];
+
+  function project3D(ecef, w, h) {
+    // Rotate ECEF so camera looks from (camLat, camLon)
+    const lonR = state.camLon * DEG;
+    const latR = state.camLat * DEG;
+    // Rotate around Z by -(lonR + pi/2) so camLon points toward +Z (viewer)
+    const aZ = -lonR - Math.PI / 2;
+    const cZ = Math.cos(aZ), sZ = Math.sin(aZ);
+    const x1 = ecef[0]*cZ - ecef[1]*sZ;
+    const y1 = ecef[0]*sZ + ecef[1]*cZ;
+    const z1 = ecef[2];
+    // Wait: at lon=0, ecef=(R,0,0). With aZ=-pi/2: x1=0, y1=-R. Let's make viewer at +Z cleanly:
+    // Forward axis F = (cos(lat)cos(lon), cos(lat)sin(lon), sin(lat))
+    // Right axis   R = (-sin(lon), cos(lon), 0)
+    // Up axis      U = (-sin(lat)cos(lon), -sin(lat)sin(lon), cos(lat))
+    const cL = Math.cos(lonR), sL = Math.sin(lonR);
+    const cP = Math.cos(latR), sP = Math.sin(latR);
+    const rx = -sL * ecef[0] + cL * ecef[1];
+    const ry = -sP * cL * ecef[0] - sP * sL * ecef[1] + cP * ecef[2];
+    const rz =  cP * cL * ecef[0] + cP * sL * ecef[1] + sP * ecef[2];
+
+    const baseR = Math.min(w, h) * 0.36 * state.camZoom;
+    const camDist = RE * 3.85;
+    const persp = camDist / Math.max(camDist - rz, RE * 0.6);
+    const scale = (baseR / RE) * persp;
+    return {
+      sx: w * 0.5 + rx * scale,
+      sy: h * 0.5 - ry * scale,
+      z: rz,
+      rx, ry, rz,
+      scale,
+      earthPxR: baseR
+    };
+  }
+
+  function focusCameraOnRoute() {
+    const c1 = CITIES[state.srcCity], c2 = CITIES[state.dstCity];
+    const u1 = latLonToEcef(c1.lat, c1.lon, 1);
+    const u2 = latLonToEcef(c2.lat, c2.lon, 1);
+    const mid = slerpUnit(u1, u2, 0.5);
+    const ll = ecefToLatLon(mid);
+    state.camLon = ll.lon;
+    state.camLat = clamp(ll.lat * 0.85, -72, 72);
+    state.camZoom = 1.18;
+  }
+
+  function render3D() {
+    const cv = document.getElementById('cv3d');
+    const { ctx, w, h } = prepCanvas(cv);
+    const tc = themeColors();
+    const snap = state.snap, route = state.route, fiber = state.fiber;
+    if (!snap || !fiber) return;
+
+    // Background & starfield
+    ctx.fillStyle = tc.bg;
+    ctx.fillRect(0, 0, w, h);
+    if (!tc.isLight) {
+      for (const st of STARS) {
+        ctx.fillStyle = `rgba(226,238,255,${st.a})`;
+        ctx.beginPath();
+        ctx.arc(st.x * w, st.y * h, st.r, 0, TWO_PI);
+        ctx.fill();
+      }
+    }
+
+    const cx = w * 0.5, cy = h * 0.5;
+    const baseR = Math.min(w, h) * 0.36 * state.camZoom;
+    // Perspective apparent horizon radius of sphere of radius RE at distance camDist=3.85*RE
+    const earthVisR = baseR * (3.85 / Math.sqrt(3.85 * 3.85 - 1));
+
+    // Helper: split back-hemisphere vs front-hemisphere objects (z < 0 vs z >= 0)
+    // 1) Back-side satellites & orbits
+    const projSats = snap.sats.map(s => project3D(s.ecef, w, h));
+
+    function drawOrbitRings(frontPass) {
+      if (!state.show3dOrbits) return;
+      ctx.lineWidth = 0.8;
+      ctx.strokeStyle = tc.isLight ? 'rgba(2,132,199,0.16)' : 'rgba(56,189,248,0.14)';
+      const step = Math.max(1, Math.floor(snap.P / 12));
+      for (let p = 0; p < snap.P; p += step) {
+        ctx.beginPath();
+        let drawing = false;
+        const segs = 64;
+        for (let k = 0; k <= segs; k++) {
+          const om = (state.walker === 'star' ? Math.PI : TWO_PI) * p / snap.P;
+          const u = (TWO_PI * k) / segs;
+          const inc = state.inc * DEG;
+          const eci = [
+            snap.r * (Math.cos(om)*Math.cos(u) - Math.sin(om)*Math.sin(u)*Math.cos(inc)),
+            snap.r * (Math.sin(om)*Math.cos(u) + Math.cos(om)*Math.sin(u)*Math.cos(inc)),
+            snap.r * (Math.sin(u)*Math.sin(inc))
+          ];
+          const pr = project3D(eciToEcef(eci, snap.thetaG), w, h);
+          const isFront = pr.z >= 0;
+          if (isFront === frontPass) {
+            if (!drawing) { ctx.moveTo(pr.sx, pr.sy); drawing = true; }
+            else ctx.lineTo(pr.sx, pr.sy);
+          } else {
+            drawing = false;
+          }
+        }
+        ctx.stroke();
+      }
+    }
+
+    drawOrbitRings(false);
+
+    // 2) Earth Sphere
+    const glow = ctx.createRadialGradient(cx, cy, earthVisR * 0.88, cx, cy, earthVisR * 1.18);
+    glow.addColorStop(0, tc.isLight ? 'rgba(2,132,199,0.16)' : 'rgba(56,189,248,0.22)');
+    glow.addColorStop(1, 'rgba(56,189,248,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx, cy, earthVisR * 1.18, 0, TWO_PI);
+    ctx.fill();
+
+    const earthGrad = ctx.createRadialGradient(cx - earthVisR * 0.32, cy - earthVisR * 0.32, earthVisR * 0.1, cx, cy, earthVisR);
+    earthGrad.addColorStop(0, tc.oceanTop);
+    earthGrad.addColorStop(1, tc.oceanBot);
+    ctx.fillStyle = earthGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, earthVisR, 0, TWO_PI);
+    ctx.fill();
+
+    // Clip to Earth disk for graticule + continents + subsea cables
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, earthVisR, 0, TWO_PI);
+    ctx.clip();
+
+    // Graticule
+    ctx.strokeStyle = tc.isLight ? 'rgba(15,23,42,0.08)' : 'rgba(148,163,184,0.11)';
+    ctx.lineWidth = 0.8;
+    for (let lat = -60; lat <= 60; lat += 30) {
+      ctx.beginPath();
+      let pen = false;
+      for (let lon = -180; lon <= 180; lon += 6) {
+        const pr = project3D(latLonToEcef(lat, lon, RE), w, h);
+        if (pr.z > 0) {
+          if (!pen) { ctx.moveTo(pr.sx, pr.sy); pen = true; } else ctx.lineTo(pr.sx, pr.sy);
+        } else pen = false;
+      }
+      ctx.stroke();
+    }
+    for (let lon = -180; lon < 180; lon += 30) {
+      ctx.beginPath();
+      let pen = false;
+      for (let lat = -84; lat <= 84; lat += 6) {
+        const pr = project3D(latLonToEcef(lat, lon, RE), w, h);
+        if (pr.z > 0) {
+          if (!pen) { ctx.moveTo(pr.sx, pr.sy); pen = true; } else ctx.lineTo(pr.sx, pr.sy);
+        } else pen = false;
+      }
+      ctx.stroke();
+    }
+
+    // Continents
+    ctx.fillStyle = tc.land3dFill;
+    ctx.strokeStyle = tc.land3dStroke;
+    ctx.lineWidth = 1.0;
+    for (const poly of WORLD_LAND) {
+      ctx.beginPath();
+      let anyFront = false;
+      let started = false;
+      for (let i = 0; i < poly.length; i++) {
+        const pr = project3D(latLonToEcef(poly[i][1], poly[i][0], RE), w, h);
+        if (pr.z > -RE * 0.08) {
+          anyFront = true;
+          if (!started) { ctx.moveTo(pr.sx, pr.sy); started = true; }
+          else ctx.lineTo(pr.sx, pr.sy);
+        } else {
+          started = false;
+        }
+      }
+      if (anyFront) { ctx.fill(); ctx.stroke(); }
+    }
+
+    // Great-Circle Vacuum Baseline on surface
+    if (state.show3dGc) {
+      ctx.save();
+      ctx.strokeStyle = tc.violet;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      let pen = false;
+      for (const p of fiber.gcPts) {
+        const pr = project3D(p.ecef, w, h);
+        if (pr.z > 0) { if (!pen) { ctx.moveTo(pr.sx, pr.sy); pen = true; } else ctx.lineTo(pr.sx, pr.sy); }
+        else pen = false;
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Subsea Fiber Cable Path on Earth Surface
+    if (state.show3dFiber) {
+      ctx.save();
+      ctx.strokeStyle = tc.amber;
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      let pen = false;
+      for (const p of fiber.pts) {
+        const pr = project3D(p.ecef, w, h);
+        if (pr.z > 0) {
+          if (!pen) { ctx.moveTo(pr.sx, pr.sy); pen = true; }
+          else ctx.lineTo(pr.sx, pr.sy);
+        } else pen = false;
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.restore(); // end Earth clip
+
+    // Earth rim stroke
+    ctx.strokeStyle = tc.isLight ? 'rgba(2,132,199,0.42)' : 'rgba(56,189,248,0.45)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, earthVisR, 0, TWO_PI);
+    ctx.stroke();
+
+    // 3) Front-side Orbits
+    drawOrbitRings(true);
+
+    // 4) +Grid ISL Mesh (Front-side or outside Earth limb)
+    const isVisibleIn3D = pr => pr.z > 0 || Math.hypot(pr.sx - cx, pr.sy - cy) > earthVisR;
+
+    if (state.show3dMesh) {
+      ctx.lineWidth = 0.75;
+      for (const e of snap.edges) {
+        const pA = projSats[e.i], pB = projSats[e.j];
+        if (!isVisibleIn3D(pA) || !isVisibleIn3D(pB)) continue;
+        ctx.strokeStyle = e.kind === 'intra'
+          ? (tc.isLight ? 'rgba(2,132,199,0.16)' : 'rgba(56,189,248,0.14)')
+          : e.isSeam
+            ? 'rgba(251,113,133,0.32)'
+            : (tc.isLight ? 'rgba(5,150,105,0.16)' : 'rgba(52,211,153,0.13)');
+        ctx.beginPath();
+        ctx.moveTo(pA.sx, pA.sy);
+        ctx.lineTo(pB.sx, pB.sy);
+        ctx.stroke();
+      }
+    }
+
+    // 5) Satellites
+    hitSats3d = [];
+    for (let i = 0; i < snap.sats.length; i++) {
+      const s = snap.sats[i];
+      const pr = projSats[i];
+      if (!isVisibleIn3D(pr)) continue;
+      const inPath = route && route.ok && route.satPathSet.has(i);
+      const isSel = i === state.selectedSatIdx;
+      const rDot = s.failed ? 4.2 : isSel ? 5.5 : inPath ? 4.4 : 2.1;
+      ctx.fillStyle = s.failed ? tc.rose : isSel ? tc.gold : inPath ? tc.cyan : (tc.isLight ? 'rgba(15,23,42,0.45)' : 'rgba(203,213,225,0.52)');
+      ctx.beginPath();
+      ctx.arc(pr.sx, pr.sy, rDot, 0, TWO_PI);
+      ctx.fill();
+      if (s.failed) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(pr.sx - 4, pr.sy - 4); ctx.lineTo(pr.sx + 4, pr.sy + 4);
+        ctx.moveTo(pr.sx + 4, pr.sy - 4); ctx.lineTo(pr.sx - 4, pr.sy + 4);
+        ctx.stroke();
+      } else if (inPath || isSel) {
+        ctx.strokeStyle = isSel ? tc.gold : '#ffffff';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+      hitSats3d.push({ idx: i, sx: pr.sx, sy: pr.sy, z: pr.z });
+    }
+
+    // 6) Active Dijkstra Optical ISL Route
+    const inspectHop = getActiveInspectHop();
+    if (route && route.ok) {
+      for (const h of route.hops) {
+        const pA = project3D(h.fromEcef, w, h);
+        const pB = project3D(h.toEcef, w, h);
+        if (!isVisibleIn3D(pA) && !isVisibleIn3D(pB)) continue;
+        const isInspected = inspectHop && h.hopNum === inspectHop.hopNum;
+        const isBroken = h.phys && h.phys.marginDb < 0;
+
+        ctx.save();
+        if (h.kind === 'uplink' || h.kind === 'downlink') {
+          ctx.strokeStyle = tc.gold;
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([4, 3]);
+        } else {
+          ctx.strokeStyle = isBroken ? tc.rose : isInspected ? tc.gold : (h.kind === 'intra' ? tc.cyan : tc.emerald);
+          ctx.lineWidth = isInspected ? 4.2 : 2.8;
+          if (!tc.isLight) {
+            ctx.shadowColor = ctx.strokeStyle;
+            ctx.shadowBlur = isInspected ? 12 : 7;
+          }
+        }
+        ctx.beginPath();
+        ctx.moveTo(pA.sx, pA.sy);
+        ctx.lineTo(pB.sx, pB.sy);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 7) Source & Destination City Pins
+    const drawCityPin = (city, label, color) => {
+      const pr = project3D(latLonToEcef(city.lat, city.lon, RE), w, h);
+      if (pr.z < -RE * 0.05) return;
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(pr.sx, pr.sy, 5.2, 0, TWO_PI);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.font = '700 11px var(--mono), monospace';
+      const tw = ctx.measureText(label).width;
+      ctx.fillStyle = tc.isLight ? 'rgba(255,255,255,0.9)' : 'rgba(8,13,26,0.85)';
+      ctx.fillRect(pr.sx + 7, pr.sy - 10, tw + 8, 17);
+      ctx.fillStyle = color;
+      ctx.fillText(label, pr.sx + 11, pr.sy + 2);
+      ctx.restore();
+    };
+    drawCityPin(fiber.src, `SRC ${fiber.src.short}`, tc.rose);
+    drawCityPin(fiber.dst, `DST ${fiber.dst.short}`, tc.gold);
+
+    // 8) Animated Racing Packets in 3D!
+    const { islMs, fiberMs, vacMs } = getRaceNormalizedElapsed();
+    // Optical ISL Laser Pulse
+    if (route && route.ok) {
+      const pIsl = sampleIslPacketState(route, islMs);
+      if (pIsl) {
+        const pr = project3D(pIsl.ecef, w, h);
+        if (isVisibleIn3D(pr)) {
+          ctx.save();
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = tc.cyan;
+          ctx.shadowBlur = 16;
+          ctx.beginPath();
+          ctx.arc(pr.sx, pr.sy, pIsl.inSwitch ? 7.5 : 6.0, 0, TWO_PI);
+          ctx.fill();
+          ctx.strokeStyle = tc.cyan;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+    // Subsea Fiber Pulse
+    if (state.show3dFiber) {
+      const fFrac = fiber.totalMs > 0 ? clamp(fiberMs / fiber.totalMs, 0, 1) : 1;
+      const pFib = sampleFiberPosAtFrac(fiber, fFrac);
+      const pr = project3D(pFib.ecef, w, h);
+      if (pr.z > 0) {
+        ctx.save();
+        ctx.fillStyle = tc.amber;
+        ctx.shadowColor = tc.amber;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(pr.sx, pr.sy, 5.8, 0, TWO_PI);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+    // Vacuum GC ghost pulse
+    if (state.show3dGc) {
+      const vFrac = fiber.vacGcMs > 0 ? clamp(vacMs / fiber.vacGcMs, 0, 1) : 1;
+      const u1 = latLonToEcef(fiber.src.lat, fiber.src.lon, 1);
+      const u2 = latLonToEcef(fiber.dst.lat, fiber.dst.lon, 1);
+      const pr = project3D(vScale(slerpUnit(u1, u2, vFrac), RE), w, h);
+      if (pr.z > 0) {
+        ctx.fillStyle = tc.violet;
+        ctx.beginPath();
+        ctx.arc(pr.sx, pr.sy, 4.2, 0, TWO_PI);
+        ctx.fill();
+      }
+    }
+  }
+
+  /* ============================================================
+   * 10. 2D WORLD RACE MAP & +GRID LOGICAL TORUS RENDERER
+   * ============================================================ */
+  let hitSats2d = [];
+
+  function render2D() {
+    if (state.view2d === 'world') render2DWorld();
+    else render2DTorus();
+  }
+
+  function render2DWorld() {
+    const cv = document.getElementById('cv2d');
+    const { ctx, w, h } = prepCanvas(cv);
+    const tc = themeColors();
+    const snap = state.snap, route = state.route, fiber = state.fiber;
+    if (!snap || !fiber) return;
+
+    ctx.fillStyle = tc.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 34, padR = 14, padT = 18, padB = 26;
+    const mw = w - padL - padR, mh = h - padT - padB;
+    const lonToX = lon => padL + ((lon + 180) / 360) * mw;
+    const latToY = lat => padT + ((90 - lat) / 180) * mh;
+
+    // Map ocean box
+    ctx.fillStyle = tc.isLight ? '#eef6ff' : '#0b152a';
+    ctx.fillRect(padL, padT, mw, mh);
+
+    // Graticule
+    ctx.strokeStyle = tc.grid;
+    ctx.lineWidth = 0.8;
+    ctx.font = '10px var(--mono), monospace';
+    ctx.fillStyle = tc.dim;
+    for (let lon = -180; lon <= 180; lon += 60) {
+      const x = lonToX(lon);
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + mh); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText(`${lon}°`, x, padT + mh + 15);
+    }
+    for (let lat = -60; lat <= 60; lat += 30) {
+      const y = latToY(lat);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + mw, y); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(`${lat}°`, padL - 5, y + 3);
+    }
+    // Polar cut shading if active
+    if (state.polarCut) {
+      ctx.fillStyle = 'rgba(251,113,133,0.08)';
+      ctx.fillRect(padL, padT, mw, latToY(70) - padT);
+      ctx.fillRect(padL, latToY(-70), mw, padT + mh - latToY(-70));
+    }
+
+    // Continents
+    ctx.fillStyle = tc.landFill;
+    ctx.strokeStyle = tc.landStroke;
+    ctx.lineWidth = 1.0;
+    for (const poly of WORLD_LAND) {
+      ctx.beginPath();
+      for (let i = 0; i < poly.length; i++) {
+        const x = lonToX(poly[i][0]), y = latToY(poly[i][1]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // +Grid ISL mesh
+    if (state.show2dMesh) {
+      ctx.lineWidth = 0.65;
+      for (const e of snap.edges) {
+        const a = snap.sats[e.i], b = snap.sats[e.j];
+        if (Math.abs(a.lon - b.lon) > 150) continue; // skip noisy wrap spans for background mesh
+        ctx.strokeStyle = e.kind === 'intra'
+          ? (tc.isLight ? 'rgba(2,132,199,0.16)' : 'rgba(56,189,248,0.13)')
+          : e.isSeam
+            ? 'rgba(251,113,133,0.36)'
+            : (tc.isLight ? 'rgba(5,150,105,0.16)' : 'rgba(52,211,153,0.13)');
+        ctx.beginPath();
+        ctx.moveTo(lonToX(a.lon), latToY(a.lat));
+        ctx.lineTo(lonToX(b.lon), latToY(b.lat));
+        ctx.stroke();
+      }
+    }
+
+    // Dijkstra Shortest-Path Tree (SPT) overlay
+    if (state.show2dSpt && route) {
+      ctx.strokeStyle = tc.isLight ? 'rgba(124,58,237,0.34)' : 'rgba(167,139,250,0.34)';
+      ctx.lineWidth = 1.1;
+      for (let i = 0; i < snap.sats.length; i++) {
+        const p = route.prev[i];
+        if (p >= 0 && p < snap.sats.length) {
+          const a = snap.sats[p], b = snap.sats[i];
+          if (Math.abs(a.lon - b.lon) > 160) continue;
+          ctx.beginPath();
+          ctx.moveTo(lonToX(a.lon), latToY(a.lat));
+          ctx.lineTo(lonToX(b.lon), latToY(b.lat));
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Great-Circle Vacuum reference
+    ctx.save();
+    ctx.strokeStyle = tc.isLight ? 'rgba(124,58,237,0.35)' : 'rgba(167,139,250,0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([3, 4]);
+    drawGeoPolyline2D(ctx, fiber.gcPts.map(p => [p.lon, p.lat]), lonToX, latToY);
+    ctx.restore();
+
+    // Subsea Fiber Cable Path
+    ctx.save();
+    ctx.strokeStyle = tc.amber;
+    ctx.lineWidth = 2.6;
+    ctx.setLineDash([7, 4]);
+    drawGeoPolyline2D(ctx, fiber.pts.map(p => [p.lon, p.lat]), lonToX, latToY);
+    ctx.restore();
+
+    // Active Dijkstra Optical ISL Route
+    const inspectHop = getActiveInspectHop();
+    if (route && route.ok) {
+      for (const h of route.hops) {
+        const isInspected = inspectHop && h.hopNum === inspectHop.hopNum;
+        const isBroken = h.phys && h.phys.marginDb < 0;
+        const uA = vUnit(h.fromEcef), uB = vUnit(h.toEcef);
+        const segPts = [];
+        for (let k = 0; k <= 10; k++) {
+          const ll = ecefToLatLon(slerpUnit(uA, uB, k / 10));
+          segPts.push([ll.lon, ll.lat]);
+        }
+        ctx.save();
+        if (h.kind === 'uplink' || h.kind === 'downlink') {
+          ctx.strokeStyle = tc.gold;
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([4, 3]);
+        } else {
+          ctx.strokeStyle = isBroken ? tc.rose : isInspected ? tc.gold : (h.kind === 'intra' ? tc.cyan : tc.emerald);
+          ctx.lineWidth = isInspected ? 4.2 : 2.9;
+        }
+        drawGeoPolyline2D(ctx, segPts, lonToX, latToY);
+        ctx.restore();
+      }
+    }
+
+    // Satellites colored by Dijkstra Distance Wave (optional)
+    hitSats2d = [];
+    let maxFinDist = 1;
+    if (state.show2dHeat && route) {
+      for (let i = 0; i < snap.sats.length; i++) {
+        if (isFinite(route.dist[i]) && route.dist[i] > maxFinDist) maxFinDist = route.dist[i];
+      }
+    }
+
+    for (let i = 0; i < snap.sats.length; i++) {
+      const s = snap.sats[i];
+      const x = lonToX(s.lon), y = latToY(s.lat);
+      const inPath = route && route.ok && route.satPathSet.has(i);
+      const isSel = i === state.selectedSatIdx;
+
+      let col = tc.isLight ? 'rgba(15,23,42,0.38)' : 'rgba(203,213,225,0.45)';
+      if (state.show2dHeat && route && isFinite(route.dist[i])) {
+        const f = clamp(route.dist[i] / Math.max(maxFinDist, 1), 0, 1);
+        const hue = 195 - f * 155; // cyan -> emerald -> amber -> rose
+        col = `hsla(${hue}, 82%, ${tc.isLight ? 42 : 62}%, 0.72)`;
+      }
+      if (inPath) col = tc.cyan;
+      if (isSel) col = tc.gold;
+      if (s.failed) col = tc.rose;
+
+      const rDot = s.failed ? 4.4 : isSel ? 5.6 : inPath ? 4.5 : 2.3;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(x, y, rDot, 0, TWO_PI);
+      ctx.fill();
+      if (s.failed) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(x-3.5, y-3.5); ctx.lineTo(x+3.5, y+3.5);
+        ctx.moveTo(x+3.5, y-3.5); ctx.lineTo(x-3.5, y+3.5);
+        ctx.stroke();
+      } else if (inPath || isSel) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+      }
+      hitSats2d.push({ idx: i, sx: x, sy: y });
+    }
+
+    // SRC & DST markers
+    const drawCity2D = (c, tag, col) => {
+      const x = lonToX(c.lon), y = latToY(c.lat);
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(x, y, 5.5, 0, TWO_PI); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.font = '700 11px var(--mono), monospace';
+      ctx.textAlign = 'left';
+      const tx = x > padL + mw - 95 ? x - 82 : x + 8;
+      ctx.fillStyle = tc.isLight ? 'rgba(255,255,255,0.92)' : 'rgba(8,13,26,0.88)';
+      ctx.fillRect(tx - 3, y - 10, 76, 16);
+      ctx.fillStyle = col;
+      ctx.fillText(tag, tx, y + 2);
+    };
+    drawCity2D(fiber.src, `SRC ${fiber.src.short}`, tc.rose);
+    drawCity2D(fiber.dst, `DST ${fiber.dst.short}`, tc.gold);
+
+    // Animated Racing Packets on 2D World Map!
+    const { islMs, fiberMs } = getRaceNormalizedElapsed();
+    if (route && route.ok) {
+      const pIsl = sampleIslPacketState(route, islMs);
+      if (pIsl) {
+        const x = lonToX(pIsl.lon), y = latToY(pIsl.lat);
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = tc.cyan;
+        ctx.shadowBlur = 14;
+        ctx.beginPath(); ctx.arc(x, y, pIsl.inSwitch ? 7.2 : 5.8, 0, TWO_PI); ctx.fill();
+        ctx.strokeStyle = tc.cyan; ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.restore();
+      }
+    }
+    const fFrac = fiber.totalMs > 0 ? clamp(fiberMs / fiber.totalMs, 0, 1) : 1;
+    const pFib = sampleFiberPosAtFrac(fiber, fFrac);
+    if (pFib) {
+      const x = lonToX(pFib.lon), y = latToY(pFib.lat);
+      ctx.save();
+      ctx.fillStyle = tc.amber;
+      ctx.shadowColor = tc.amber;
+      ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(x, y, 5.5, 0, TWO_PI); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.restore();
+    }
+
+    // Border frame
+    ctx.strokeStyle = tc.axis;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(padL, padT, mw, mh);
+  }
+
+  function render2DTorus() {
+    const cv = document.getElementById('cv2d');
+    const { ctx, w, h } = prepCanvas(cv);
+    const tc = themeColors();
+    const snap = state.snap, route = state.route;
+    if (!snap) return;
+
+    ctx.fillStyle = tc.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 48, padR = 24, padT = 30, padB = 34;
+    const gw = w - padL - padR, gh = h - padT - padB;
+    const P = snap.P, S = snap.S;
+    const pToX = p => padL + ((p + 0.5) / P) * gw;
+    const sToY = s => padT + ((S - 0.5 - s) / S) * gh;
+
+    // Axis labels
+    ctx.font = '700 11px var(--mono), monospace';
+    ctx.fillStyle = tc.muted;
+    ctx.textAlign = 'center';
+    ctx.fillText(`궤도면 인덱스 p (Plane 1 .. ${P}, ${state.walker === 'star' ? 'Walker ★ 180° — 좌/우 경계 Cross-Seam' : 'Walker Δ 360° — 좌/우 위상 F=' + snap.F + ' 래핑'})`, padL + gw / 2, padT - 12);
+
+    ctx.save();
+    ctx.translate(14, padT + gh / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(`면내 위성 인덱스 s (1 .. ${S}, Intra-Plane 링)`, 0, 0);
+    ctx.restore();
+
+    // Seam highlight for Walker Star
+    if (state.walker === 'star') {
+      ctx.fillStyle = state.seamCut ? 'rgba(251,113,133,0.12)' : 'rgba(52,211,153,0.10)';
+      ctx.fillRect(padL - 8, padT, 10, gh);
+      ctx.fillRect(padL + gw - 2, padT, 10, gh);
+      ctx.strokeStyle = state.seamCut ? tc.rose : tc.emerald;
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + gh);
+      ctx.moveTo(padL + gw, padT); ctx.lineTo(padL + gw, padT + gh);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Plane/Sat index ticks
+    ctx.font = '9.5px var(--mono), monospace';
+    ctx.fillStyle = tc.dim;
+    const pStep = Math.max(1, Math.ceil(P / 12));
+    for (let p = 0; p < P; p += pStep) {
+      ctx.textAlign = 'center';
+      ctx.fillText(`P${p+1}`, pToX(p), padT + gh + 16);
+    }
+    const sStep = Math.max(1, Math.ceil(S / 10));
+    for (let s = 0; s < S; s += sStep) {
+      ctx.textAlign = 'right';
+      ctx.fillText(`S${s+1}`, padL - 7, sToY(s) + 3);
+    }
+
+    // Draw +Grid Edges in logical torus space
+    if (state.show2dMesh) {
+      ctx.lineWidth = 0.9;
+      for (const e of snap.edges) {
+        const a = snap.sats[e.i], b = snap.sats[e.j];
+        const dp = Math.abs(a.p - b.p), ds = Math.abs(a.s - b.s);
+        ctx.strokeStyle = e.kind === 'intra'
+          ? (tc.isLight ? 'rgba(2,132,199,0.22)' : 'rgba(56,189,248,0.19)')
+          : e.isSeam ? 'rgba(251,113,133,0.45)'
+          : (tc.isLight ? 'rgba(5,150,105,0.22)' : 'rgba(52,211,153,0.19)');
+        if (dp <= 1 && ds <= 1) {
+          ctx.beginPath();
+          ctx.moveTo(pToX(a.p), sToY(a.s));
+          ctx.lineTo(pToX(b.p), sToY(b.s));
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Dijkstra SPT in torus space
+    if (state.show2dSpt && route) {
+      ctx.strokeStyle = tc.isLight ? 'rgba(124,58,237,0.45)' : 'rgba(167,139,250,0.45)';
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < snap.sats.length; i++) {
+        const pr = route.prev[i];
+        if (pr >= 0 && pr < snap.sats.length) {
+          const a = snap.sats[pr], b = snap.sats[i];
+          if (Math.abs(a.p - b.p) <= 1 && Math.abs(a.s - b.s) <= 1) {
+            ctx.beginPath();
+            ctx.moveTo(pToX(a.p), sToY(a.s));
+            ctx.lineTo(pToX(b.p), sToY(b.s));
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    // Active Dijkstra Path staircase in +Grid torus
+    const inspectHop = getActiveInspectHop();
+    if (route && route.ok) {
+      for (const h of route.islHops) {
+        const a = snap.sats[h.fromSat], b = snap.sats[h.toSat];
+        const x1 = pToX(a.p), y1 = sToY(a.s), x2 = pToX(b.p), y2 = sToY(b.s);
+        const isInspected = inspectHop && h.hopNum === inspectHop.hopNum;
+        const isBroken = h.phys && h.phys.marginDb < 0;
+        const isWrap = Math.abs(a.p - b.p) > 1 || Math.abs(a.s - b.s) > 1;
+        ctx.save();
+        ctx.strokeStyle = isBroken ? tc.rose : isInspected ? tc.gold : (h.kind === 'intra' ? tc.cyan : tc.emerald);
+        ctx.lineWidth = isInspected ? 4.4 : 3.2;
+        if (isWrap) ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Nodes with Dijkstra distance heat
+    let maxFinDist = 1;
+    if (route) {
+      for (let i = 0; i < snap.sats.length; i++) {
+        if (isFinite(route.dist[i]) && route.dist[i] > maxFinDist) maxFinDist = route.dist[i];
+      }
+    }
+
+    const ingressSat = route && route.ok && route.satNodes.length ? route.satNodes[0] : -1;
+    const egressSat = route && route.ok && route.satNodes.length ? route.satNodes[route.satNodes.length - 1] : -1;
+
+    hitSats2d = [];
+    const baseR = clamp(Math.min(gw / P, gh / S) * 0.28, 2.6, 6.2);
+    for (let i = 0; i < snap.sats.length; i++) {
+      const s = snap.sats[i];
+      const x = pToX(s.p), y = sToY(s.s);
+      const inPath = route && route.ok && route.satPathSet.has(i);
+      const isSel = i === state.selectedSatIdx;
+
+      let col = tc.isLight ? 'rgba(15,23,42,0.22)' : 'rgba(148,163,184,0.25)';
+      if (state.show2dHeat && route && isFinite(route.dist[i])) {
+        const f = clamp(route.dist[i] / Math.max(maxFinDist, 1), 0, 1);
+        const hue = 195 - f * 155;
+        col = `hsla(${hue}, 82%, ${tc.isLight ? 44 : 58}%, 0.78)`;
+      }
+      if (inPath) col = tc.cyan;
+      if (i === ingressSat) col = tc.rose;
+      if (i === egressSat) col = tc.gold;
+      if (s.failed) col = tc.rose;
+
+      const rDot = s.failed ? baseR + 1.8 : (inPath || isSel) ? baseR + 2.0 : baseR;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(x, y, rDot, 0, TWO_PI);
+      ctx.fill();
+
+      if (s.failed) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x-4, y-4); ctx.lineTo(x+4, y+4);
+        ctx.moveTo(x+4, y-4); ctx.lineTo(x-4, y+4);
+        ctx.stroke();
+      } else if (inPath || isSel) {
+        ctx.strokeStyle = isSel ? tc.gold : '#ffffff';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+
+      if (i === ingressSat || i === egressSat) {
+        ctx.font = '800 10px var(--mono), monospace';
+        ctx.fillStyle = i === ingressSat ? tc.rose : tc.gold;
+        ctx.textAlign = 'center';
+        ctx.fillText(i === ingressSat ? 'IN (SRC)' : 'OUT (DST)', x, y - rDot - 5);
+      }
+
+      hitSats2d.push({ idx: i, sx: x, sy: y });
+    }
+
+    // Animated packet moving along logical +Grid torus!
+    const { islMs } = getRaceNormalizedElapsed();
+    if (route && route.ok) {
+      const pIsl = sampleIslPacketState(route, islMs);
+      if (pIsl && pIsl.hop.fromSat >= 0 && pIsl.hop.toSat >= 0) {
+        const a = snap.sats[pIsl.hop.fromSat], b = snap.sats[pIsl.hop.toSat];
+        const x = pToX(a.p) + (pToX(b.p) - pToX(a.p)) * pIsl.flyFrac;
+        const y = sToY(a.s) + (sToY(b.s) - sToY(a.s)) * pIsl.flyFrac;
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = tc.cyan;
+        ctx.shadowBlur = 14;
+        ctx.beginPath(); ctx.arc(x, y, 6.2, 0, TWO_PI); ctx.fill();
+        ctx.strokeStyle = tc.cyan; ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    ctx.strokeStyle = tc.axis;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(padL, padT, gw, gh);
+  }
+
+  /* ============================================================
+   * 11. DEEP-DIVE CHART 1: PAA SPACE-TIME & 1550 nm TARGET SPOT
+   * ============================================================ */
+  function renderPaaLab() {
+    const cv = document.getElementById('cvPaa');
+    const { ctx, w, h } = prepCanvas(cv);
+    const tc = themeColors();
+    const hop = getActiveInspectHop();
+    const opt = state.snap ? state.snap.opt : computeOpticalParams();
+
+    ctx.fillStyle = tc.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    if (!hop || !hop.phys) {
+      ctx.fillStyle = tc.muted;
+      ctx.font = '600 13px var(--sans)';
+      ctx.textAlign = 'center';
+      ctx.fillText('활성 광 ISL 홉이 없습니다 (경로 단절 또는 단일 홉)', w / 2, h / 2);
+      return;
+    }
+
+    const p = hop.phys;
+    const splitX = Math.round(w * 0.56);
+
+    // Vertical divider
+    ctx.strokeStyle = tc.grid;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(splitX, 12); ctx.lineTo(splitX, h - 12); ctx.stroke();
+
+    /* --- LEFT HALF: Space-Time Aberration + Lead (Factor of 2) --- */
+    ctx.font = '700 11.5px var(--sans)';
+    ctx.fillStyle = tc.text;
+    ctx.textAlign = 'left';
+    ctx.fillText(`① 선행 지향각 시공간 기하학 (Hop ${hop.hopNum}: ${hop.fromLabel} → ${hop.toLabel})`, 14, 22);
+
+    const ax = 46, ay = h * 0.54;
+    const bx = splitX - 78;
+    const bNowY = ay;
+    // Generous vertical separation so B(t-tau), B(t0), B(t+tau) labels never collide
+    const maxVisDy = Math.min(78, h * 0.27);
+    const visDy = clamp((p.paaUrad / 40) * maxVisDy, 40, maxVisDy);
+    const bPastY = bNowY + visDy;   // B at t - tau (apparent beacon origin)
+    const bFutY  = bNowY - visDy;   // B at t + tau (future intercept point)
+
+    // B's transverse trajectory line
+    ctx.save();
+    ctx.strokeStyle = tc.axis;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(bx, bPastY + 22);
+    ctx.lineTo(bx, bFutY - 26);
+    ctx.stroke();
+    ctx.restore();
+
+    // Velocity arrow on B
+    ctx.strokeStyle = tc.emerald;
+    ctx.fillStyle = tc.emerald;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(bx + 18, bPastY - 6);
+    ctx.lineTo(bx + 18, bFutY - 12);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(bx + 18, bFutY - 18);
+    ctx.lineTo(bx + 13, bFutY - 9);
+    ctx.lineTo(bx + 23, bFutY - 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.font = '700 10.5px var(--mono), monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`v⊥`, bx + 24, bNowY - 3);
+    ctx.fillText(`${p.vTrans.toFixed(2)}`, bx + 24, bNowY + 9);
+    ctx.fillText(`km/s`, bx + 24, bNowY + 20);
+
+    // 1) Apparent incoming ray (from B(t-tau) to A)
+    ctx.save();
+    ctx.strokeStyle = tc.amber;
+    ctx.lineWidth = 2.0;
+    ctx.setLineDash([5, 3]);
+    ctx.beginPath(); ctx.moveTo(bx, bPastY); ctx.lineTo(ax, ay); ctx.stroke();
+    ctx.restore();
+
+    // 2) True instantaneous LOS at t0
+    ctx.save();
+    ctx.strokeStyle = tc.dim;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, bNowY); ctx.stroke();
+    ctx.restore();
+
+    // 3) Transmitted laser beam from A (PAA ON -> hits B(t+tau), PAA OFF -> aimed at B(t-tau)!)
+    const txTargetY = state.paaComp ? bFutY : bPastY;
+    ctx.save();
+    const beamGrad = ctx.createLinearGradient(ax, ay, bx, txTargetY);
+    beamGrad.addColorStop(0, state.paaComp ? 'rgba(56,189,248,0.65)' : 'rgba(251,113,133,0.65)');
+    beamGrad.addColorStop(1, state.paaComp ? 'rgba(52,211,153,0.18)' : 'rgba(251,113,133,0.12)');
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay - 2);
+    ctx.lineTo(bx, txTargetY - 9);
+    ctx.lineTo(bx, txTargetY + 9);
+    ctx.lineTo(ax, ay + 2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = state.paaComp ? tc.cyan : tc.rose;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, txTargetY); ctx.stroke();
+    ctx.restore();
+
+    // Angle arcs at A showing +v⊥/c and +v⊥/c = 2v⊥/c
+    const angPast = Math.atan2(bPastY - ay, bx - ax);
+    const angNow  = Math.atan2(bNowY - ay, bx - ax);
+    const angFut  = Math.atan2(bFutY - ay, bx - ax);
+    const arcR = Math.min(82, (bx - ax) * 0.42);
+
+    ctx.strokeStyle = tc.amber;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(ax, ay, arcR, angNow, angPast); ctx.stroke();
+
+    ctx.strokeStyle = tc.emerald;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(ax, ay, arcR + 7, angFut, angNow); ctx.stroke();
+
+    // Angle annotations
+    ctx.font = '700 10px var(--mono), monospace';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = tc.amber;
+    ctx.fillText(`+v⊥/c (${(p.paaUrad/2).toFixed(1)} µrad)`, ax + arcR * 0.62, ay + visDy * 0.52 + 12);
+    ctx.fillStyle = tc.emerald;
+    ctx.fillText(`+v⊥/c (${(p.paaUrad/2).toFixed(1)} µrad)`, ax + arcR * 0.62, ay - visDy * 0.52 - 5);
+
+    // Animated flying photons (incoming beacon from B_past -> A, outgoing laser A -> txTarget)
+    const ph = state.paaAnimPhase % 1;
+    // Incoming amber beacon photon
+    const inX = bx + (ax - bx) * ph;
+    const inY = bPastY + (ay - bPastY) * ph;
+    ctx.fillStyle = tc.amber;
+    ctx.beginPath(); ctx.arc(inX, inY, 4.2, 0, TWO_PI); ctx.fill();
+    // Outgoing cyan/rose TX photon
+    const outX = ax + (bx - ax) * ph;
+    const outY = ay + (txTargetY - ay) * ph;
+    ctx.fillStyle = state.paaComp ? tc.cyan : tc.rose;
+    ctx.beginPath(); ctx.arc(outX, outY, 4.5, 0, TWO_PI); ctx.fill();
+    // Simultaneous Sat B motion from t0 -> t+tau during outgoing photon flight
+    const bFlyY = bNowY + (bFutY - bNowY) * ph;
+    ctx.fillStyle = tc.gold;
+    ctx.beginPath(); ctx.arc(bx, bFlyY, 4.2, 0, TWO_PI); ctx.fill();
+
+    // Sat A & Sat B ghost/current/future nodes
+    const drawNode = (x, y, r, fill, stroke, lbl, lblYOff, col) => {
+      ctx.fillStyle = fill;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, TWO_PI); ctx.fill();
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+      ctx.font = '700 10px var(--mono), monospace';
+      ctx.fillStyle = col || tc.text;
+      ctx.textAlign = 'center';
+      ctx.fillText(lbl, x, y + lblYOff);
+    };
+    drawNode(ax, ay, 6.5, tc.cyan, '#fff', `A (${hop.fromLabel})`, 20, tc.cyan);
+    drawNode(bx, bPastY, 4.5, 'transparent', tc.amber, 'B(t−τ) 겉보기', 16, tc.amber);
+    // Draw B(t0) label neatly to the left so it never overlaps B(t+tau) or B(t-tau)
+    ctx.fillStyle = 'transparent';
+    ctx.beginPath(); ctx.arc(bx, bNowY, 4.5, 0, TWO_PI);
+    ctx.strokeStyle = tc.dim; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.font = '700 9.8px var(--mono), monospace';
+    ctx.fillStyle = tc.muted;
+    ctx.textAlign = 'right';
+    ctx.fillText('B(t₀) 현재', bx - 10, bNowY + 3);
+    drawNode(bx, bFutY, 5.8, tc.emerald, '#fff', 'B(t+τ) 요격점', -11, tc.emerald);
+
+    // Bottom formula summary in left pane
+    ctx.font = '700 10.8px var(--mono), monospace';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = state.paaComp ? tc.emerald : tc.rose;
+    ctx.fillText(
+      `총 θ_PAA = 2v⊥/c = ${p.paaUrad.toFixed(2)} µrad  |  τ = ${p.tauMs.toFixed(2)} ms  |  Δx = ${p.leadOffsetM.toFixed(1)} m`,
+      14, h - 14
+    );
+
+    /* --- RIGHT HALF: 2D Target Receiver Plane (1550 nm Beam Spot vs Receiver) --- */
+    ctx.font = '700 11.5px var(--sans)';
+    ctx.fillStyle = tc.text;
+    ctx.textAlign = 'left';
+    ctx.fillText(`② 수신 위성 단면 (${opt.isRf ? 'Ka-Band RF' : (opt.lam*1e9).toFixed(0)+' nm'} 빔 스폿)`, splitX + 14, 22);
+
+    const rcx = splitX + (w - splitX) * 0.5;
+    const rcy = h * 0.52;
+    const panelR = Math.min((w - splitX) * 0.41, h * 0.34);
+
+    // Scale meters-to-pixels so both beam spot AND uncompensated lead offset fit clearly
+    const maxMeters = Math.max(p.spotDiamM * 1.4, p.leadOffsetM * 1.35, 30);
+    const mToPx = panelR / maxMeters;
+
+    // Concentric meter rings
+    ctx.strokeStyle = tc.grid;
+    ctx.lineWidth = 1;
+    const ringStep = maxMeters > 120 ? 50 : maxMeters > 50 ? 25 : 10;
+    ctx.font = '9.5px var(--mono), monospace';
+    ctx.fillStyle = tc.dim;
+    ctx.textAlign = 'center';
+    for (let rm = ringStep; rm <= maxMeters * 1.02; rm += ringStep) {
+      const rp = rm * mToPx;
+      ctx.beginPath(); ctx.arc(rcx, rcy, rp, 0, TWO_PI); ctx.stroke();
+      ctx.fillText(`${rm}m`, rcx, rcy - rp - 2);
+    }
+    // Crosshairs at Sat B true intercept center (0,0)
+    ctx.beginPath();
+    ctx.moveTo(rcx - panelR - 6, rcy); ctx.lineTo(rcx + panelR + 6, rcy);
+    ctx.moveTo(rcx, rcy - panelR - 6); ctx.lineTo(rcx, rcy + panelR + 6);
+    ctx.stroke();
+
+    // Animated micro-jitter offset (in meters)
+    const jitM = p.distKm * 1000 * (state.jitterUrad * 1e-6);
+    const jAng = state.paaAnimPhase * TWO_PI * 1.7;
+    const jx = Math.cos(jAng) * jitM * mToPx;
+    const jy = Math.sin(jAng * 1.3) * jitM * mToPx;
+
+    // Beam center: at (0,0)+jitter when PAA ON, or displaced downward by leadOffsetM when PAA OFF!
+    const beamCx = rcx + jx;
+    const beamCy = rcy + (state.paaComp ? 0 : p.leadOffsetM * mToPx) + jy;
+    const spotRpx = Math.max(3.5, (p.spotDiamM * 0.5) * mToPx);
+
+    // Gaussian beam intensity glow
+    const spotGrad = ctx.createRadialGradient(beamCx, beamCy, 0, beamCx, beamCy, Math.min(panelR * 1.4, spotRpx * 1.9));
+    if (state.paaComp) {
+      spotGrad.addColorStop(0, 'rgba(56,189,248,0.85)');
+      spotGrad.addColorStop(0.52, 'rgba(52,211,153,0.42)');
+      spotGrad.addColorStop(1, 'rgba(52,211,153,0)');
+    } else {
+      spotGrad.addColorStop(0, 'rgba(251,113,133,0.85)');
+      spotGrad.addColorStop(0.52, 'rgba(251,146,60,0.35)');
+      spotGrad.addColorStop(1, 'rgba(251,113,133,0)');
+    }
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(splitX + 4, 30, w - splitX - 8, h - 62);
+    ctx.clip();
+    ctx.fillStyle = spotGrad;
+    ctx.beginPath();
+    ctx.arc(beamCx, beamCy, Math.min(panelR * 1.4, spotRpx * 1.9), 0, TWO_PI);
+    ctx.fill();
+
+    // FWHM (-3dB) beam contour
+    ctx.strokeStyle = state.paaComp ? tc.cyan : tc.rose;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(beamCx, beamCy, Math.min(panelR * 1.35, spotRpx), 0, TWO_PI);
+    ctx.stroke();
+
+    // Miss distance arrow when PAA OFF
+    if (!state.paaComp && p.leadOffsetM * mToPx > 6) {
+      ctx.strokeStyle = tc.rose;
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([3, 2]);
+      ctx.beginPath(); ctx.moveTo(rcx, rcy); ctx.lineTo(beamCx, beamCy); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+
+    // Receiver Satellite Aperture at (rcx, rcy)
+    ctx.fillStyle = tc.gold;
+    ctx.beginPath(); ctx.arc(rcx, rcy, 4.8, 0, TWO_PI); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.font = '700 10px var(--mono), monospace';
+    ctx.fillStyle = tc.gold;
+    ctx.textAlign = 'left';
+    ctx.fillText(`Rx (${state.apertureMm} mm)`, rcx + 8, rcy - 6);
+
+    // Status footer for right pane
+    const hitStatus = p.marginDb >= 0
+      ? `LOCKED · 마진 +${p.marginDb.toFixed(1)} dB`
+      : `LINK LOST · 손실 ${p.pointLossDb.toFixed(1)} dB`;
+    ctx.font = '700 10.8px var(--mono), monospace';
+    ctx.fillStyle = p.marginDb >= 0 ? tc.emerald : tc.rose;
+    ctx.textAlign = 'left';
+    ctx.fillText(`스폿 W=${p.spotDiamM.toFixed(1)}m · ${hitStatus}`, splitX + 14, h - 14);
+  }
+
+  /* ============================================================
+   * 12. DEEP-DIVE CHART 2: CROSSOVER DISTANCE CURVE (D*)
+   * ============================================================ */
+  function renderCrossoverChart() {
+    const cv = document.getElementById('cvCross');
+    const { ctx, w, h } = prepCanvas(cv);
+    const tc = themeColors();
+    const cm = computeCrossoverModel();
+    const fiber = state.fiber, route = state.route;
+
+    ctx.fillStyle = tc.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 52, padR = 18, padT = 22, padB = 38;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const maxD = 16000;
+    const maxMs = Math.max(95, cm.subseaFiberCurve(maxD) * 1.05);
+    const xOf = d => padL + (d / maxD) * pw;
+    const yOf = ms => padT + ph - (clamp(ms, 0, maxMs) / maxMs) * ph;
+
+    // Grid
+    ctx.strokeStyle = tc.grid;
+    ctx.lineWidth = 1;
+    ctx.font = '10px var(--mono), monospace';
+    ctx.fillStyle = tc.dim;
+    for (let d = 0; d <= maxD; d += 2000) {
+      const x = xOf(d);
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText(`${d / 1000}k`, x, padT + ph + 15);
+    }
+    const yStep = maxMs > 120 ? 30 : 20;
+    for (let ms = 0; ms <= maxMs; ms += yStep) {
+      const y = yOf(ms);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(`${ms}`, padL - 6, y + 3);
+    }
+
+    // Advantage shaded region where LEO ISL beats Subsea Fiber
+    if (isFinite(cm.dStarSubsea) && cm.dStarSubsea < maxD) {
+      ctx.fillStyle = tc.isLight ? 'rgba(5,150,105,0.08)' : 'rgba(52,211,153,0.08)';
+      ctx.beginPath();
+      const x0 = xOf(cm.dStarSubsea);
+      ctx.moveTo(x0, yOf(cm.islCurve(cm.dStarSubsea)));
+      for (let d = cm.dStarSubsea; d <= maxD; d += 400) ctx.lineTo(xOf(d), yOf(cm.subseaFiberCurve(d)));
+      ctx.lineTo(xOf(maxD), yOf(cm.subseaFiberCurve(maxD)));
+      for (let d = maxD; d >= cm.dStarSubsea; d -= 400) ctx.lineTo(xOf(d), yOf(cm.islCurve(d)));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Curves
+    const drawCurve = (fn, col, lw, dash = []) => {
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = lw;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      for (let k = 0; k <= 80; k++) {
+        const d = (maxD * k) / 80;
+        const x = xOf(d), y = yOf(fn(d));
+        if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    drawCurve(cm.vacCurve, tc.violet, 1.4, [4, 4]);
+    drawCurve(cm.idealFiberCurve, tc.amber, 1.5, [3, 3]);
+    drawCurve(cm.subseaFiberCurve, tc.amber, 2.5);
+    drawCurve(cm.islCurve, tc.cyan, 2.6);
+
+    // Crossover Marker D*
+    if (isFinite(cm.dStarSubsea) && cm.dStarSubsea < maxD) {
+      const cx = xOf(cm.dStarSubsea), cy = yOf(cm.islCurve(cm.dStarSubsea));
+      ctx.save();
+      ctx.strokeStyle = tc.emerald;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = tc.emerald;
+      ctx.beginPath(); ctx.arc(cx, cy, 5.2, 0, TWO_PI); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+      // Place badge neatly above curves with a solid backdrop pill
+      const badgeTxt = `교차점 D* ≈ ${Math.round(cm.dStarSubsea).toLocaleString()} km`;
+      ctx.font = '800 10.2px var(--mono), monospace';
+      const bw = ctx.measureText(badgeTxt).width + 10;
+      const bx = clamp(cx + 6, padL + 6, padL + pw - bw - 6);
+      const by = Math.min(cy - 28, padT + ph - 52);
+      ctx.fillStyle = tc.isLight ? 'rgba(255,255,255,0.92)' : 'rgba(8,13,26,0.88)';
+      ctx.fillRect(bx, by, bw, 17);
+      ctx.strokeStyle = tc.emerald; ctx.lineWidth = 1;
+      ctx.strokeRect(bx, by, bw, 17);
+      ctx.fillStyle = tc.emerald;
+      ctx.textAlign = 'left';
+      ctx.fillText(badgeTxt, bx + 5, by + 12);
+    }
+
+    // Plot Preset City Pairs (Subsea real values as small amber diamonds)
+    for (const rp of ROUTE_PRESETS) {
+      const fb = buildFiberRoute(rp.src, rp.dst);
+      if (fb.gcKm > maxD) continue;
+      const isCur = (rp.src === state.srcCity && rp.dst === state.dstCity) || (rp.dst === state.srcCity && rp.src === state.dstCity);
+      const x = xOf(fb.gcKm), y = yOf(fb.totalMs);
+      ctx.fillStyle = isCur ? tc.amber : (tc.isLight ? 'rgba(234,88,12,0.5)' : 'rgba(251,146,60,0.55)');
+      ctx.beginPath();
+      ctx.arc(x, y, isCur ? 5.5 : 3.0, 0, TWO_PI);
+      ctx.fill();
+      if (isCur) {
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+      }
+    }
+
+    // Active City Pair measured LEO Optical ISL point
+    if (fiber && route && route.ok && fiber.gcKm <= maxD) {
+      const x = xOf(fiber.gcKm);
+      const yIsl = yOf(route.totalMs);
+      const yFib = yOf(fiber.totalMs);
+      // Vertical delta bar
+      ctx.strokeStyle = route.totalMs < fiber.totalMs ? tc.emerald : tc.rose;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(x, yIsl); ctx.lineTo(x, yFib); ctx.stroke();
+
+      ctx.fillStyle = tc.cyan;
+      ctx.beginPath(); ctx.arc(x, yIsl, 5.8, 0, TWO_PI); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+
+      ctx.font = '800 10.5px var(--mono), monospace';
+      ctx.fillStyle = tc.text;
+      ctx.textAlign = x > padL + pw * 0.72 ? 'right' : 'left';
+      const off = x > padL + pw * 0.72 ? -8 : 8;
+      ctx.fillText(`${fiber.src.short}↔${fiber.dst.short} (${route.totalMs.toFixed(1)} vs ${fiber.totalMs.toFixed(1)} ms)`, x + off, Math.min(yIsl, yFib) - 6);
+    }
+
+    // Legend
+    ctx.font = '700 10px var(--mono), monospace';
+    ctx.textAlign = 'left';
+    const lx = padL + 10, ly = padT + 14;
+    ctx.fillStyle = tc.amber;  ctx.fillText(`━ 해저 광케이블 (${cm.cableStretch.toFixed(2)}×, ${(1/state.fiberN).toFixed(3)}c)`, lx, ly);
+    ctx.fillStyle = tc.cyan;   ctx.fillText(`━ LEO 광 ISL (h=${state.alt}km, ${cm.gridStretch.toFixed(2)}×)`, lx, ly + 15);
+    ctx.fillStyle = tc.violet; ctx.fillText('┄ 진공 대원 하한 (D_GC / c)', lx, ly + 30);
+
+    // Axis titles
+    ctx.fillStyle = tc.muted;
+    ctx.font = '600 10.5px var(--sans)';
+    ctx.textAlign = 'center';
+    ctx.fillText('대원거리 D_GC (km)', padL + pw / 2, h - 6);
+    ctx.save();
+    ctx.translate(13, padT + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('단방향 지연 (ms)', 0, 0);
+    ctx.restore();
+
+    ctx.strokeStyle = tc.axis; ctx.lineWidth = 1;
+    ctx.strokeRect(padL, padT, pw, ph);
+
+    const ro = document.getElementById('readoutCross');
+    ro.textContent = isFinite(cm.dStarSubsea)
+      ? `해저 교차 D* ≈ ${Math.round(cm.dStarSubsea).toLocaleString()} km · 이상광섬유 교차 ≈ ${isFinite(cm.dStarIdeal) ? Math.round(cm.dStarIdeal).toLocaleString()+' km' : '∞'}`
+      : '현재 설정에서 해저 광케이블 우세';
+  }
+
+  /* ============================================================
+   * 13. DEEP-DIVE CHART 3: DYNAMIC LATENCY JITTER vs ORBIT TIME
+   * ============================================================ */
+  function renderTimeSeriesChart() {
+    const cv = document.getElementById('cvTime');
+    const { ctx, w, h } = prepCanvas(cv);
+    const tc = themeColors();
+    const ser = state.series, fiber = state.fiber;
+
+    ctx.fillStyle = tc.bg;
+    ctx.fillRect(0, 0, w, h);
+    if (!ser || !fiber) return;
+
+    const padL = 52, padR = 18, padT = 22, padB = 38;
+    const pw = w - padL - padR, ph = h - padT - padB;
+
+    const vals = ser.pts.filter(p => p.ok).map(p => p.ms);
+    const loBase = Math.min(fiber.vacGcMs * 0.9, ...(vals.length ? vals : [fiber.totalMs * 0.6]), fiber.totalMs * 0.85);
+    const hiBase = Math.max(fiber.totalMs * 1.12, ...(vals.length ? vals : [fiber.totalMs * 1.1])) + 4;
+    const yMin = Math.max(0, Math.floor(loBase / 5) * 5);
+    const yMax = Math.ceil(hiBase / 5) * 5;
+
+    const xOf = t => padL + (t / ser.duration) * pw;
+    const yOf = ms => padT + ph - ((clamp(ms, yMin, yMax) - yMin) / Math.max(yMax - yMin, 1)) * ph;
+
+    // Grid
+    ctx.strokeStyle = tc.grid;
+    ctx.lineWidth = 1;
+    ctx.font = '10px var(--mono), monospace';
+    ctx.fillStyle = tc.dim;
+    for (let m = 0; m <= 45; m += 5) {
+      const x = xOf(m * 60);
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText(`${m}m`, x, padT + ph + 15);
+    }
+    const ySpan = yMax - yMin;
+    const yStep = ySpan > 80 ? 20 : ySpan > 35 ? 10 : 5;
+    for (let ms = yMin; ms <= yMax; ms += yStep) {
+      const y = yOf(ms);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(`${ms}`, padL - 6, y + 3);
+    }
+
+    // Reference lines: Vacuum GC & Subsea Fiber
+    ctx.save();
+    ctx.strokeStyle = tc.violet;
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 4]);
+    const yVac = yOf(fiber.vacGcMs);
+    ctx.beginPath(); ctx.moveTo(padL, yVac); ctx.lineTo(padL + pw, yVac); ctx.stroke();
+
+    ctx.strokeStyle = tc.amber;
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([7, 4]);
+    const yFib = yOf(fiber.totalMs);
+    ctx.beginPath(); ctx.moveTo(padL, yFib); ctx.lineTo(padL + pw, yFib); ctx.stroke();
+    ctx.restore();
+
+    // Fill area under LEO ISL curve
+    ctx.fillStyle = tc.isLight ? 'rgba(2,132,199,0.10)' : 'rgba(56,189,248,0.12)';
+    ctx.beginPath();
+    let started = false, lastX = padL;
+    for (const pt of ser.pts) {
+      if (!pt.ok) { started = false; continue; }
+      const x = xOf(pt.t), y = yOf(pt.ms);
+      if (!started) { ctx.moveTo(x, padT + ph); ctx.lineTo(x, y); started = true; }
+      else ctx.lineTo(x, y);
+      lastX = x;
+    }
+    if (started) { ctx.lineTo(lastX, padT + ph); ctx.closePath(); ctx.fill(); }
+
+    // LEO ISL time-series curve
+    ctx.strokeStyle = tc.cyan;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    started = false;
+    for (const pt of ser.pts) {
+      if (!pt.ok) { started = false; continue; }
+      const x = xOf(pt.t), y = yOf(pt.ms);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Current Orbit Time Cursor
+    const curT = state.orbitTime % ser.duration;
+    const cx = xOf(curT);
+    ctx.save();
+    ctx.strokeStyle = tc.gold;
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke();
+    ctx.restore();
+    if (state.route && state.route.ok) {
+      const cy = yOf(state.route.totalMs);
+      ctx.fillStyle = tc.gold;
+      ctx.beginPath(); ctx.arc(cx, cy, 5.2, 0, TWO_PI); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+    }
+
+    // Labels for reference lines
+    ctx.font = '700 10px var(--mono), monospace';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = tc.amber;
+    ctx.fillText(`해저 광케이블 ${fiber.totalMs.toFixed(1)} ms (Jitter 0)`, padL + pw - 6, Math.max(padT + 13, yFib - 6));
+    ctx.fillStyle = tc.violet;
+    ctx.fillText(`진공 대원 ${fiber.vacGcMs.toFixed(1)} ms`, padL + pw - 6, Math.min(padT + ph - 5, yVac - 5));
+
+    // Axis titles
+    ctx.fillStyle = tc.muted;
+    ctx.font = '600 10.5px var(--sans)';
+    ctx.textAlign = 'center';
+    ctx.fillText('궤도 경과 시간 t (분) — 클릭/드래그로 시점 탐색', padL + pw / 2, h - 6);
+    ctx.save();
+    ctx.translate(13, padT + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('단방향 지연 (ms)', 0, 0);
+    ctx.restore();
+
+    ctx.strokeStyle = tc.axis; ctx.lineWidth = 1;
+    ctx.strokeRect(padL, padT, pw, ph);
+
+    document.getElementById('readoutTime').textContent = isFinite(ser.meanMs)
+      ? `평균 ${ser.meanMs.toFixed(1)} ms · 지터 Δ=${ser.jitterMs.toFixed(1)} ms · P95 ${ser.p95Ms.toFixed(1)} ms · 경로전환 ${ser.switches}회`
+      : '경로 데이터 없음';
+  }
+
+  /* ============================================================
+   * 14. DEEP-DIVE CHART 4: PER-HOP PAA / WATERFALL / BEAMWIDTH
+   * ============================================================ */
+  function renderChart4() {
+    if (state.chart4Tab === 'hopPaa') renderHopPaaChart();
+    else if (state.chart4Tab === 'waterfall') renderWaterfallChart();
+    else renderBeamCompareChart();
+  }
+
+  function renderHopPaaChart() {
+    const cv = document.getElementById('cvLink');
+    const { ctx, w, h } = prepCanvas(cv);
+    const tc = themeColors();
+    const rt = state.route;
+    const opt = state.snap ? state.snap.opt : computeOpticalParams();
+
+    ctx.fillStyle = tc.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    if (!rt || !rt.ok || rt.islHops.length === 0) {
+      ctx.fillStyle = tc.muted; ctx.font = '600 13px var(--sans)'; ctx.textAlign = 'center';
+      ctx.fillText('광 ISL 홉이 없습니다', w / 2, h / 2);
+      return;
+    }
+
+    const padL = 50, padR = 50, padT = 26, padB = 40;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const hops = rt.islHops;
+    const maxPaa = Math.max(40, opt.theta3dBUrad * 1.4, ...hops.map(x => x.phys.paaUrad)) * 1.15;
+    const maxDop = Math.max(2.5, ...hops.map(x => Math.abs(x.phys.dopplerGHz))) * 1.25;
+
+    const yPaa = v => padT + ph - (clamp(v, 0, maxPaa) / maxPaa) * ph;
+    const yDop = v => padT + ph - (clamp(v, 0, maxDop) / maxDop) * ph;
+
+    // Grid
+    ctx.strokeStyle = tc.grid; ctx.lineWidth = 1;
+    ctx.font = '10px var(--mono), monospace';
+    for (let k = 0; k <= 4; k++) {
+      const y = padT + (ph * k) / 4;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+      ctx.fillStyle = tc.emerald; ctx.textAlign = 'right';
+      ctx.fillText(`${(maxPaa * (1 - k/4)).toFixed(0)}`, padL - 6, y + 3);
+      ctx.fillStyle = tc.amber; ctx.textAlign = 'left';
+      ctx.fillText(`${(maxDop * (1 - k/4)).toFixed(1)}`, padL + pw + 6, y + 3);
+    }
+
+    // Beamwidth reference threshold line (if PAA > theta_3dB, PAA is MANDATORY!)
+    if (opt.theta3dBUrad < maxPaa) {
+      const yb = yPaa(opt.theta3dBUrad);
+      ctx.save();
+      ctx.strokeStyle = tc.rose;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath(); ctx.moveTo(padL, yb); ctx.lineTo(padL + pw, yb); ctx.stroke();
+      ctx.restore();
+      // Place badge in upper clean zone so it NEVER overlaps bar values
+      const lbl = `┄ 빔폭 θ_3dB = ${opt.theta3dBUrad.toFixed(1)} µrad (초과 시 PAA 필수)`;
+      ctx.font = '700 10px var(--mono), monospace';
+      const lw = ctx.measureText(lbl).width + 10;
+      const lx = padL + pw - lw - 6, ly = padT + 6;
+      ctx.fillStyle = tc.isLight ? 'rgba(255,255,255,0.90)' : 'rgba(8,13,26,0.86)';
+      ctx.fillRect(lx, ly, lw, 16);
+      ctx.fillStyle = tc.rose;
+      ctx.textAlign = 'left';
+      ctx.fillText(lbl, lx + 5, ly + 11.5);
+    }
+
+    const inspectHop = getActiveInspectHop();
+    const slotW = pw / hops.length;
+    const barW = clamp(slotW * 0.56, 8, 34);
+
+    // Bars for PAA + markers for optical Doppler
+    ctx.beginPath();
+    hops.forEach((hp, idx) => {
+      const cx = padL + (idx + 0.5) * slotW;
+      const yTop = yPaa(hp.phys.paaUrad);
+      const isInsp = inspectHop && hp.hopNum === inspectHop.hopNum;
+
+      ctx.fillStyle = isInsp ? tc.gold : (hp.kind === 'intra' ? tc.cyan : tc.emerald);
+      ctx.globalAlpha = isInsp ? 0.95 : 0.78;
+      ctx.fillRect(cx - barW / 2, yTop, barW, padT + ph - yTop);
+      ctx.globalAlpha = 1;
+      if (isInsp) {
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx - barW / 2, yTop, barW, padT + ph - yTop);
+      }
+
+      ctx.font = '700 9.5px var(--mono), monospace';
+      ctx.fillStyle = tc.text;
+      ctx.textAlign = 'center';
+      ctx.fillText(hp.phys.paaUrad.toFixed(1), cx, Math.max(padT + 10, yTop - 4));
+
+      ctx.fillStyle = tc.dim;
+      ctx.fillText(`H${hp.hopNum}`, cx, padT + ph + 14);
+      ctx.fillStyle = hp.kind === 'intra' ? tc.cyan : tc.emerald;
+      ctx.fillText(hp.kind === 'intra' ? '면내' : '면간', cx, padT + ph + 26);
+    });
+
+    // Optical Doppler polyline
+    ctx.strokeStyle = tc.amber;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    hops.forEach((hp, idx) => {
+      const cx = padL + (idx + 0.5) * slotW;
+      const yd = yDop(Math.abs(hp.phys.dopplerGHz));
+      if (idx === 0) ctx.moveTo(cx, yd); else ctx.lineTo(cx, yd);
+    });
+    ctx.stroke();
+    hops.forEach((hp, idx) => {
+      const cx = padL + (idx + 0.5) * slotW;
+      const yd = yDop(Math.abs(hp.phys.dopplerGHz));
+      ctx.fillStyle = tc.amber;
+      ctx.beginPath(); ctx.arc(cx, yd, 3.8, 0, TWO_PI); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke();
+    });
+
+    // Axis titles
+    ctx.font = '700 10px var(--mono), monospace';
+    ctx.fillStyle = tc.emerald; ctx.textAlign = 'left'; ctx.fillText('좌축: θ_PAA (µrad)', padL, 14);
+    ctx.fillStyle = tc.amber;   ctx.textAlign = 'right'; ctx.fillText('우축: |Δf_opt| (GHz)', padL + pw, 14);
+
+    ctx.strokeStyle = tc.axis; ctx.lineWidth = 1;
+    ctx.strokeRect(padL, padT, pw, ph);
+  }
+
+  function renderWaterfallChart() {
+    const cv = document.getElementById('cvLink');
+    const { ctx, w, h } = prepCanvas(cv);
+    const tc = themeColors();
+    const hop = getActiveInspectHop();
+    const opt = state.snap ? state.snap.opt : computeOpticalParams();
+
+    ctx.fillStyle = tc.bg;
+    ctx.fillRect(0, 0, w, h);
+    if (!hop || !hop.phys) return;
+    const p = hop.phys;
+
+    // Cumulative power waterfall steps (dBm)
+    const steps = [
+      { label: 'P_tx',    val: opt.pTxDbm, delta: opt.pTxDbm, col: tc.cyan },
+      { label: '+G_tx',   val: opt.pTxDbm + opt.gTxDb, delta: opt.gTxDb, col: tc.emerald },
+      { label: '−FSPL',   val: opt.pTxDbm + opt.gTxDb - p.fsplDb, delta: -p.fsplDb, col: tc.rose },
+      { label: '−L_opt',  val: opt.pTxDbm + opt.gTxDb - p.fsplDb - opt.optLossDb, delta: -opt.optLossDb, col: tc.amber },
+      { label: '−L_pnt',  val: opt.pTxDbm + opt.gTxDb - p.fsplDb - opt.optLossDb - p.pointLossDb, delta: -p.pointLossDb, col: p.pointLossDb > 6 ? tc.rose : tc.amber },
+      { label: '+G_rx',   val: p.pRxDbm, delta: opt.gRxDb, col: tc.emerald },
+      { label: 'P_rx',    val: p.pRxDbm, delta: p.marginDb, col: p.marginDb >= 0 ? tc.cyan : tc.rose, isTotal: true }
+    ];
+
+    const padL = 52, padR = 16, padT = 28, padB = 38;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const allY = [...steps.map(s => s.val), opt.sensDbm, 0];
+    const yMin = Math.floor(Math.min(-160, ...allY) / 30) * 30;
+    const yMax = Math.ceil(Math.max(150, ...allY) / 30) * 30;
+    const yOf = db => padT + ph - ((clamp(db, yMin, yMax) - yMin) / Math.max(yMax - yMin, 1)) * ph;
+
+    // Grid
+    ctx.strokeStyle = tc.grid; ctx.lineWidth = 1;
+    ctx.font = '10px var(--mono), monospace'; ctx.fillStyle = tc.dim;
+    for (let db = yMin; db <= yMax; db += 60) {
+      const y = yOf(db);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(`${db}`, padL - 6, y + 3);
+    }
+
+    // Sensitivity threshold line
+    const ySens = yOf(opt.sensDbm);
+    ctx.save();
+    ctx.strokeStyle = tc.violet;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 3]);
+    ctx.beginPath(); ctx.moveTo(padL, ySens); ctx.lineTo(padL + pw, ySens); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = tc.violet;
+    ctx.font = '700 10px var(--mono), monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`수신 감도 (${state.rateGbps} Gbps): ${opt.sensDbm.toFixed(1)} dBm`, padL + 6, ySens - 5);
+
+    const slotW = pw / steps.length;
+    const barW = clamp(slotW * 0.58, 16, 46);
+    let prevVal = 0;
+    steps.forEach((st, idx) => {
+      const cx = padL + (idx + 0.5) * slotW;
+      const yStart = st.isTotal || idx === 0 ? yOf(0) : yOf(prevVal);
+      const yEnd = yOf(st.val);
+      const top = Math.min(yStart, yEnd);
+      const bh = Math.max(3, Math.abs(yEnd - yStart));
+
+      ctx.fillStyle = st.col;
+      ctx.globalAlpha = 0.82;
+      ctx.fillRect(cx - barW / 2, top, barW, bh);
+      ctx.globalAlpha = 1;
+
+      if (idx > 0 && !st.isTotal) {
+        ctx.strokeStyle = tc.dim;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx - slotW + barW / 2, yStart);
+        ctx.lineTo(cx - barW / 2, yStart);
+        ctx.stroke();
+      }
+
+      ctx.font = '700 9.5px var(--mono), monospace';
+      ctx.fillStyle = tc.text;
+      ctx.textAlign = 'center';
+      const txt = st.isTotal ? `${st.val.toFixed(1)}` : `${st.delta >= 0 ? '+' : ''}${st.delta.toFixed(1)}`;
+      ctx.fillText(txt, cx, top - 4);
+
+      ctx.fillStyle = tc.muted;
+      ctx.fillText(st.label, cx, padT + ph + 15);
+      prevVal = st.val;
+    });
+
+    ctx.font = '700 10.5px var(--mono), monospace';
+    ctx.fillStyle = p.marginDb >= 0 ? tc.emerald : tc.rose;
+    ctx.textAlign = 'left';
+    ctx.fillText(`Hop ${hop.hopNum} (L=${p.distKm.toFixed(0)} km) · 마진: ${p.marginDb >= 0 ? '+' : ''}${p.marginDb.toFixed(1)} dB (${state.paaComp ? 'PAA ON' : 'PAA OFF!'})`, padL, 16);
+
+    ctx.strokeStyle = tc.axis; ctx.lineWidth = 1;
+    ctx.strokeRect(padL, padT, pw, ph);
+  }
+
+  function renderBeamCompareChart() {
+    const cv = document.getElementById('cvLink');
+    const { ctx, w, h } = prepCanvas(cv);
+    const tc = themeColors();
+    const hop = getActiveInspectHop();
+    const D = state.apertureMm * 1e-3;
+
+    ctx.fillStyle = tc.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 54, padR = 18, padT = 26, padB = 38;
+    const pw = w - padL - padR, ph = h - padT - padB;
+
+    // X-axis: Pointing Error (0..80 urad), Y-axis: Pointing Loss (0..60 dB)
+    const maxErr = 80, maxLoss = 60;
+    const xOf = e => padL + (clamp(e, 0, maxErr) / maxErr) * pw;
+    const yOf = l => padT + ph - (clamp(l, 0, maxLoss) / maxLoss) * ph;
+
+    ctx.strokeStyle = tc.grid; ctx.lineWidth = 1;
+    ctx.font = '10px var(--mono), monospace'; ctx.fillStyle = tc.dim;
+    for (let e = 0; e <= maxErr; e += 10) {
+      const x = xOf(e);
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText(`${e}`, x, padT + ph + 15);
+    }
+    for (let l = 0; l <= maxLoss; l += 15) {
+      const y = yOf(l);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(`${l} dB`, padL - 6, y + 3);
+    }
+
+    const bands = [
+      { label: '1064 nm', lam: 1064e-9, col: tc.violet },
+      { label: '1550 nm', lam: 1550e-9, col: tc.cyan },
+      { label: '1550 nm (D×0.5)', lam: 1550e-9, dScale: 0.5, col: tc.emerald },
+      { label: '32 GHz Ka-RF', lam: C_MS / 32e9, col: tc.amber }
+    ];
+
+    bands.forEach((b, bi) => {
+      const th3 = (1.028 * b.lam / (D * (b.dScale || 1))) * 1e6;
+      ctx.strokeStyle = b.col;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let k = 0; k <= 80; k++) {
+        const e = (maxErr * k) / 80;
+        const loss = 12.0412 * Math.pow(e / th3, 2);
+        const x = xOf(e), y = yOf(loss);
+        if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = b.col;
+      ctx.font = '700 10px var(--mono), monospace';
+      ctx.textAlign = 'left';
+      const thTxt = th3 > 1000 ? `${(th3/1000).toFixed(1)} mrad` : `${th3.toFixed(1)} µrad`;
+      ctx.fillText(`━ ${b.label} (θ_3dB=${thTxt})`, padL + 8, padT + 14 + bi * 14);
+    });
+
+    // Vertical markers for current hop's Jitter (PAA ON) and Uncompensated PAA (PAA OFF)
+    if (hop && hop.phys) {
+      const xOn = xOf(state.jitterUrad);
+      const xOff = xOf(Math.min(maxErr, hop.phys.paaUrad));
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = tc.emerald; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(xOn, padT); ctx.lineTo(xOn, padT + ph); ctx.stroke();
+      ctx.strokeStyle = tc.rose; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(xOff, padT); ctx.lineTo(xOff, padT + ph); ctx.stroke();
+      ctx.restore();
+
+      ctx.font = '700 10px var(--mono), monospace';
+      ctx.fillStyle = tc.rose;
+      ctx.textAlign = xOff > padL + pw * 0.65 ? 'right' : 'left';
+      ctx.fillText(`PAA 미보상 (${hop.phys.paaUrad.toFixed(1)} µrad)`, xOff + (xOff > padL + pw * 0.65 ? -5 : 5), padT + ph - 8);
+    }
+
+    ctx.fillStyle = tc.muted; ctx.font = '600 10.5px var(--sans)';
+    ctx.textAlign = 'center';
+    ctx.fillText(`지향 오차 θ_err (µrad) — 구경 D = ${state.apertureMm} mm 기준`, padL + pw / 2, h - 6);
+    ctx.strokeStyle = tc.axis; ctx.lineWidth = 1;
+    ctx.strokeRect(padL, padT, pw, ph);
+  }
+
+  /* ============================================================
+   * 15. LIVE RACE TIMING & DOM UPDATES
+   * ============================================================ */
+  function getRaceNormalizedElapsed() {
+    const rt = state.route, fb = state.fiber;
+    const islOne = rt && rt.ok ? rt.totalMs : Infinity;
+    const fibOne = fb ? fb.totalMs : 50;
+    const vacOne = fb ? fb.vacGcMs : 30;
+    const mult = state.raceMode === 'rtt' ? 2 : 1;
+    const t = state.raceElapsedMs;
+
+    const fold = (elapsed, oneWay) => {
+      if (!isFinite(oneWay) || oneWay <= 0) return 0;
+      if (mult === 1) return Math.min(elapsed, oneWay);
+      if (elapsed <= oneWay) return elapsed;
+      if (elapsed <= 2 * oneWay) return 2 * oneWay - elapsed;
+      return 0;
+    };
+
+    return {
+      islMs: fold(t, islOne),
+      fiberMs: fold(t, fibOne),
+      vacMs: fold(t, vacOne),
+      islTotal: islOne * mult,
+      fiberTotal: fibOne * mult,
+      vacTotal: vacOne * mult
+    };
+  }
+
+  function updateRaceHUD() {
+    const rt = state.route, fb = state.fiber;
+    if (!fb) return;
+    const mult = state.raceMode === 'rtt' ? 2 : 1;
+    const islTot = rt && rt.ok ? rt.totalMs * mult : Infinity;
+    const fibTot = fb.totalMs * mult;
+    const vacTot = fb.vacGcMs * mult;
+    const t = state.raceElapsedMs;
+
+    const islProg = isFinite(islTot) ? clamp(t / Math.max(islTot, 0.1), 0, 1) : 0;
+    const fibProg = clamp(t / Math.max(fibTot, 0.1), 0, 1);
+    const vacProg = clamp(t / Math.max(vacTot, 0.1), 0, 1);
+
+    document.getElementById('raceFillIsl').style.width = `${(islProg * 100).toFixed(1)}%`;
+    document.getElementById('raceFillFiber').style.width = `${(fibProg * 100).toFixed(1)}%`;
+    document.getElementById('raceFillVac').style.width = `${(vacProg * 100).toFixed(1)}%`;
+
+    document.getElementById('raceFiberName').textContent = fb.cableName.split(' ')[0];
+    document.getElementById('raceIslText').textContent = isFinite(islTot)
+      ? `${Math.min(t, islTot).toFixed(1)} / ${islTot.toFixed(1)} ms${t >= islTot ? ' ✓도착' : ''}`
+      : '경로 단절';
+    document.getElementById('raceFiberText').textContent =
+      `${Math.min(t, fibTot).toFixed(1)} / ${fibTot.toFixed(1)} ms${t >= fibTot ? ' ✓도착' : ''}`;
+    document.getElementById('raceVacText').textContent =
+      `${Math.min(t, vacTot).toFixed(1)} / ${vacTot.toFixed(1)} ms`;
+
+    const verdict = document.getElementById('raceVerdict');
+    verdict.classList.remove('fiber-win', 'broken');
+    if (!rt || !rt.ok) {
+      verdict.classList.add('broken');
+      verdict.textContent = '⚠ 광 ISL 경로 단절';
+    } else if (rt.brokenOpticalCount > 0) {
+      verdict.classList.add('broken');
+      verdict.textContent = `⚠ PAA 미보상 두절 (${rt.brokenOpticalCount}홉)`;
+    } else {
+      const diff = fibTot - islTot;
+      const pct = (Math.abs(diff) / fibTot) * 100;
+      if (diff > 0) {
+        verdict.textContent = `🏆 LEO 광 ISL 승! −${diff.toFixed(1)} ms (${pct.toFixed(0)}% 단축)`;
+      } else {
+        verdict.classList.add('fiber-win');
+        verdict.textContent = `🏆 해저 광케이블 승! −${Math.abs(diff).toFixed(1)} ms`;
+      }
+    }
+  }
+
+  function updateKPIsAndTable() {
+    const snap = state.snap, rt = state.route, fb = state.fiber;
+    if (!snap || !fb) return;
+    const opt = snap.opt;
+
+    // Badges & alert banner
+    const vRatio = 1 / state.fiberN;
+    document.getElementById('badgeFiberSpeed').textContent = `v = ${vRatio.toFixed(3)}c`;
+    document.getElementById('kpiCableTag').textContent = `${vRatio.toFixed(3)}c · ${fb.stretch.toFixed(2)}×`;
+    document.getElementById('badgeFailCount').textContent = `장애 ${state.failedSats.size}기`;
+
+    const lblPaa = document.getElementById('lblPaaToggle');
+    lblPaa.classList.toggle('danger-off', !state.paaComp);
+
+    const banner = document.getElementById('alertBanner');
+    banner.classList.remove('show', 'rose');
+    if (!rt.ok) {
+      banner.classList.add('show', 'rose');
+      banner.textContent = '⚠ 현재 위성군/제약 조건에서 SRC ↔ DST 광 ISL 경로를 찾을 수 없습니다. (최대 ISL 거리를 늘리거나, 링크마진 제외/장애 노드를 해제하세요)';
+    } else if (rt.brokenOpticalCount > 0) {
+      banner.classList.add('show', 'rose');
+      banner.textContent = `⚠ 선행 지향각(PAA) 보상 해제 또는 링크 버짓 부족으로 활성 경로의 ${rt.brokenOpticalCount}개 1550 nm 광 홉이 수신 감도 미만(마진 < 0 dB)입니다! 타깃 위성 뒤로 레이저가 빗나가고 있습니다.`;
+    } else if (rt.accessFallbackUsed) {
+      banner.classList.add('show');
+      banner.textContent = `ℹ 현재 시점에서 설정된 최소 앙각(${state.minEl}°) 이상 위성이 부족해, 가시 최고 앙각 위성으로 자동 접속했습니다.`;
+    } else if (state.failedSats.size > 0) {
+      banner.classList.add('show');
+      banner.textContent = `⚡ 장애 위성 ${state.failedSats.size}기를 회피하여 Dijkstra가 자동으로 우회 경로(${rt.islHops.length} ISL 홉, ${rt.totalMs.toFixed(1)} ms)를 재계산했습니다.`;
+    }
+
+    // KPI 1: Optical ISL Delay
+    document.getElementById('kpiIslTag').textContent = `${state.diagMesh ? '6-LCT' : '4-LCT +Grid'} · ${snap.P}×${snap.S}`;
+    if (rt.ok) {
+      document.getElementById('kpiIslDelay').textContent = `${rt.totalMs.toFixed(1)} ms (RTT ${(rt.totalMs*2).toFixed(1)})`;
+      document.getElementById('kpiIslSub').textContent =
+        `ISL ${rt.islHops.length}홉 (면내 ${rt.intraCount} · 면간 ${rt.interCount}) · 총 ${Math.round(rt.totalDistKm).toLocaleString()} km (${rt.stretch.toFixed(2)}×)`;
+    } else {
+      document.getElementById('kpiIslDelay').textContent = '경로 단절';
+      document.getElementById('kpiIslSub').textContent = `가시 접속 위성: SRC ${rt.srcLinks.length}기 / DST ${rt.dstLinks.length}기`;
+    }
+
+    // KPI 2: Fiber vs Race Delta
+    if (rt.ok) {
+      const diff = fb.totalMs - rt.totalMs;
+      const pct = (Math.abs(diff) / fb.totalMs) * 100;
+      document.getElementById('kpiRaceDelta').textContent = diff >= 0
+        ? `ISL −${diff.toFixed(1)} ms (${pct.toFixed(1)}%↑)`
+        : `케이블 −${Math.abs(diff).toFixed(1)} ms`;
+      document.getElementById('kpiRaceDelta').style.color = diff >= 0 ? 'var(--emerald)' : 'var(--amber)';
+    } else {
+      document.getElementById('kpiRaceDelta').textContent = `${fb.totalMs.toFixed(1)} ms (케이블)`;
+      document.getElementById('kpiRaceDelta').style.color = 'var(--amber)';
+    }
+    document.getElementById('kpiFiberSub').textContent =
+      `${fb.totalMs.toFixed(1)} ms (RTT ${(fb.totalMs*2).toFixed(1)}) · ${Math.round(fb.fiberKm).toLocaleString()} km · ${fb.cableName}`;
+
+    // KPI 3: Max PAA & Optical Doppler
+    if (rt.ok && rt.maxPaaHop) {
+      const mp = rt.maxPaaHop.phys;
+      document.getElementById('kpiPaaMax').textContent = `${mp.paaUrad.toFixed(2)} µrad (Hop ${rt.maxPaaHop.hopNum})`;
+      document.getElementById('kpiPaaSub').textContent =
+        `v⊥ = ${mp.vTrans.toFixed(2)} km/s · 리드 Δx = ${mp.leadOffsetM.toFixed(1)} m · 최대 |Δf| = ${rt.maxDopplerGHz.toFixed(2)} GHz`;
+    } else {
+      document.getElementById('kpiPaaMax').textContent = '—';
+      document.getElementById('kpiPaaSub').textContent = '활성 광 ISL 홉 없음';
+    }
+
+    // KPI 4: 1550 nm Beam & Bottleneck Margin
+    const thTxt = opt.theta3dBUrad > 1000 ? `${(opt.theta3dBUrad/1000).toFixed(2)} mrad` : `${opt.theta3dBUrad.toFixed(2)} µrad`;
+    document.getElementById('kpiBeamTag').textContent = `θ_3dB = ${thTxt}`;
+    if (rt.ok && rt.minMarginHop) {
+      const mm = rt.minMarginHop.phys;
+      document.getElementById('kpiMarginMin').textContent = `${mm.marginDb >= 0 ? '+' : ''}${mm.marginDb.toFixed(1)} dB`;
+      document.getElementById('kpiMarginMin').style.color = mm.marginDb >= 0 ? 'var(--emerald)' : 'var(--rose)';
+      document.getElementById('kpiBeamSub').textContent =
+        `스폿 W=${mm.spotDiamM.toFixed(1)} m · P_rx=${mm.pRxDbm.toFixed(1)} dBm · PAA미보상 손실 ${mm.pointLossNoPaaDb.toFixed(1)} dB`;
+    } else {
+      document.getElementById('kpiMarginMin').textContent = '—';
+      document.getElementById('kpiMarginMin').style.color = 'var(--text)';
+      document.getElementById('kpiBeamSub').textContent = `G_tx = ${opt.gTxDb.toFixed(1)} dBi · 감도 ${opt.sensDbm.toFixed(1)} dBm`;
+    }
+
+    // Status strips
+    document.getElementById('status3dLeft').textContent =
+      `위성 ${snap.sats.length}기 · 활성 ISL ${snap.edges.length}개 · 대원거리 ${Math.round(fb.gcKm).toLocaleString()} km`;
+    document.getElementById('status2dLeft').textContent =
+      `Dijkstra 탐색 노드: ${rt.exploredCount}/${snap.sats.length + 2} · 궤도주기 ${(snap.periodSec/60).toFixed(1)}분 (v=${snap.v.toFixed(2)} km/s)`;
+    document.getElementById('status2dRight').textContent = state.view2d === 'world'
+      ? `SRC ${fb.src.short} → DST ${fb.dst.short}`
+      : `Walker ${state.walker === 'star' ? '★ 180°' : 'Δ 360°'} (${snap.P}×${snap.S}, F=${snap.F})`;
+
+    // Populate Hop Inspector Dropdown
+    const selHop = document.getElementById('selInspectHop');
+    const prevIdx = state.selectedHopIdx;
+    selHop.innerHTML = '';
+    if (rt.ok && rt.islHops.length > 0) {
+      const optAuto = document.createElement('option');
+      optAuto.value = '-1';
+      optAuto.textContent = `자동: 최대 PAA (Hop ${rt.maxPaaHop.hopNum}, ${rt.maxPaaHop.phys.paaUrad.toFixed(1)} µrad)`;
+      selHop.appendChild(optAuto);
+      rt.islHops.forEach((h, idx) => {
+        const o = document.createElement('option');
+        o.value = String(idx);
+        const typeStr = h.kind === 'intra' ? '면내' : h.isSeam ? 'Seam' : '면간';
+        o.textContent = `Hop ${h.hopNum}: ${h.fromLabel}→${h.toLabel} [${typeStr} · ${h.phys.paaUrad.toFixed(1)} µrad]`;
+        selHop.appendChild(o);
+      });
+      if (prevIdx >= -1 && prevIdx < rt.islHops.length) selHop.value = String(prevIdx);
+      else { state.selectedHopIdx = -1; selHop.value = '-1'; }
+    } else {
+      const o = document.createElement('option');
+      o.value = '-1'; o.textContent = '광 ISL 홉 없음';
+      selHop.appendChild(o);
+    }
+
+    const activeHop = getActiveInspectHop();
+    document.getElementById('readoutPaa').textContent = activeHop && activeHop.phys
+      ? `Hop ${activeHop.hopNum} · θ_PAA=${activeHop.phys.paaUrad.toFixed(2)} µrad · θ_3dB=${opt.theta3dBUrad.toFixed(1)} µrad`
+      : '—';
+
+    // Populate Hop-by-Hop Table
+    const tbody = document.getElementById('hopTableBody');
+    tbody.innerHTML = '';
+    if (!rt.ok) {
+      document.getElementById('tableSummary').textContent = '경로 없음';
+      return;
+    }
+    document.getElementById('tableSummary').textContent =
+      `총 ${rt.hops.length}구간 (전파 ${rt.propMs.toFixed(2)} ms + 스위칭 ${rt.switchMs.toFixed(2)} ms = ${rt.totalMs.toFixed(2)} ms)`;
+
+    for (const h of rt.hops) {
+      const tr = document.createElement('tr');
+      const isInsp = activeHop && h.hopNum === activeHop.hopNum;
+      const isBroken = h.phys && h.phys.marginDb < 0;
+      if (isInsp) tr.classList.add('active-row');
+      if (isBroken) tr.classList.add('fail-row');
+
+      let badge;
+      if (h.kind === 'uplink') badge = `<span class="pill-tag amber">UL 접속 (El ${h.el.toFixed(0)}°)</span>`;
+      else if (h.kind === 'downlink') badge = `<span class="pill-tag amber">DL 접속 (El ${h.el.toFixed(0)}°)</span>`;
+      else if (h.kind === 'intra') badge = `<span class="pill-tag cyan">면내 Intra</span>`;
+      else if (h.isSeam) badge = `<span class="pill-tag rose">Cross-Seam</span>`;
+      else if (h.kind === 'diag') badge = `<span class="pill-tag violet">대각 Diag</span>`;
+      else badge = `<span class="pill-tag emerald">면간 Inter</span>`;
+
+      if (h.phys) {
+        const p = h.phys;
+        tr.innerHTML = `
+          <td>H${h.hopNum}</td>
+          <td>${h.fromLabel} → ${h.toLabel}</td>
+          <td>${badge}</td>
+          <td>${p.distKm.toFixed(1)}</td>
+          <td>${(h.tauMs + h.switchMs).toFixed(2)}</td>
+          <td>${p.vTrans.toFixed(2)}</td>
+          <td><b>${p.paaUrad.toFixed(2)}</b></td>
+          <td>${p.leadOffsetM.toFixed(1)}</td>
+          <td>${p.dopplerGHz >= 0 ? '+' : ''}${p.dopplerGHz.toFixed(2)}</td>
+          <td>${p.spotDiamM.toFixed(1)}</td>
+          <td>${p.pRxDbm.toFixed(1)}</td>
+          <td style="color:${p.marginDb >= 0 ? 'var(--emerald)' : 'var(--rose)'};font-weight:700;">${p.marginDb >= 0 ? '+' : ''}${p.marginDb.toFixed(1)}</td>
+        `;
+        tr.addEventListener('click', () => {
+          state.selectedHopIdx = h.islIdx;
+          document.getElementById('selInspectHop').value = String(h.islIdx);
+          updateKPIsAndTable();
+          renderAllCanvases();
+        });
+      } else {
+        tr.innerHTML = `
+          <td>H${h.hopNum}</td>
+          <td>${h.fromLabel} → ${h.toLabel}</td>
+          <td>${badge}</td>
+          <td>${h.distKm.toFixed(1)}</td>
+          <td>${(h.tauMs + h.switchMs).toFixed(2)}</td>
+          <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>RF/Feeder</td><td>OK</td>
+        `;
+      }
+      tbody.appendChild(tr);
+    }
+
+    updateSatInspector();
+    updateRaceHUD();
+  }
+
+  function updateSatInspector() {
+    const box = document.getElementById('satInspector');
+    const snap = state.snap;
+    if (!snap || state.selectedSatIdx < 0 || state.selectedSatIdx >= snap.sats.length) {
+      box.classList.remove('show');
+      return;
+    }
+    const s = snap.sats[state.selectedSatIdx];
+    const links = snap.adj[s.idx];
+    const inPath = state.route && state.route.ok && state.route.satPathSet.has(s.idx);
+    let maxPaa = 0;
+    for (const l of links) if (l.edge.phys.paaUrad > maxPaa) maxPaa = l.edge.phys.paaUrad;
+
+    box.classList.add('show');
+    box.innerHTML = `
+      <div class="sat-inspector-head">
+        <span>🛰 ${s.name} ${s.failed ? '❌ 장애(OFF)' : inPath ? '⚡ 활성 경로' : '정상'}</span>
+        <button class="sat-inspector-close" id="btnCloseInsp" type="button">✕</button>
+      </div>
+      <div>위도/경도: ${s.lat.toFixed(1)}°, ${s.lon.toFixed(1)}° · 고도 ${state.alt} km</div>
+      <div>활성 LCT 링크: ${links.length}개 · 인접 최대 PAA: ${maxPaa.toFixed(1)} µrad</div>
+      <div style="margin-top:6px;display:flex;gap:6px;">
+        <button class="btn sm ${s.failed ? 'emerald' : 'rose'}" id="btnToggleSatFail" type="button">
+          ${s.failed ? '✓ 위성 복구' : '⚡ 장애 주입 (우회 테스트)'}
+        </button>
+      </div>
+    `;
+    document.getElementById('btnCloseInsp').addEventListener('click', () => {
+      state.selectedSatIdx = -1;
+      updateSatInspector();
+      render3D(); render2D();
+    });
+    document.getElementById('btnToggleSatFail').addEventListener('click', () => {
+      if (state.failedSats.has(s.idx)) state.failedSats.delete(s.idx);
+      else state.failedSats.add(s.idx);
+      recomputeAll(true);
+    });
+  }
+
+  /* ============================================================
+   * 16. FULL RECOMPUTE & ANIMATION LOOP
+   * ============================================================ */
+  function renderAllCanvases() {
+    render3D();
+    render2D();
+    renderPaaLab();
+    renderCrossoverChart();
+    renderTimeSeriesChart();
+    renderChart4();
+  }
+
+  function recomputeAll(includeSeries = true) {
+    state.F = clamp(state.F, 0, Math.max(0, state.P - 1));
+    const inpFR = document.getElementById('inpPhasingR');
+    const inpFN = document.getElementById('inpPhasingN');
+    inpFR.max = String(Math.max(0, state.P - 1));
+    inpFN.max = String(Math.max(0, state.P - 1));
+    inpFR.value = String(state.F);
+    inpFN.value = String(state.F);
+
+    state.fiber = buildFiberRoute(state.srcCity, state.dstCity);
+    state.snap = buildConstellationSnapshot(state.orbitTime);
+    state.route = runDijkstra(state.snap, CITIES[state.srcCity], CITIES[state.dstCity]);
+    if (includeSeries) {
+      state.series = computeTimeSeries();
+    }
+    updateKPIsAndTable();
+    renderAllCanvases();
+  }
+
+  function launchRace() {
+    state.raceElapsedMs = 0;
+    state.raceHoldSec = 0;
+    state.raceActive = true;
+    updateRaceHUD();
+  }
+
+  let lastFrameTs = 0;
+  function tick(ts) {
+    if (!lastFrameTs) lastFrameTs = ts;
+    const dt = Math.min(0.08, (ts - lastFrameTs) / 1000);
+    lastFrameTs = ts;
+
+    // 1) Animate PAA photons continuously
+    state.paaAnimPhase = (state.paaAnimPhase + dt * 0.42) % 1;
+
+    // 2) Advance Orbital Simulation if playing
+    if (state.orbitPlaying) {
+      state.orbitTime = (state.orbitTime + dt * state.orbitSpeed) % 5400;
+      document.getElementById('inpOrbitTime').value = String(Math.round(state.orbitTime));
+      document.getElementById('orbitClockLabel').textContent = fmtClock(state.orbitTime);
+      state.snap = buildConstellationSnapshot(state.orbitTime);
+      state.route = runDijkstra(state.snap, CITIES[state.srcCity], CITIES[state.dstCity]);
+      updateKPIsAndTable();
+      renderTimeSeriesChart();
+      renderCrossoverChart();
+      renderChart4();
+    }
+
+    // 3) Advance Transcontinental Packet Race
+    if (state.raceActive && state.fiber) {
+      const mult = state.raceMode === 'rtt' ? 2 : 1;
+      const islTot = state.route && state.route.ok ? state.route.totalMs * mult : 0;
+      const fibTot = state.fiber.totalMs * mult;
+      const maxTot = Math.max(islTot, fibTot, 10);
+
+      if (state.raceElapsedMs < maxTot) {
+        // Real ms progressed = (dt * 1000) / raceSlow
+        state.raceElapsedMs = Math.min(maxTot, state.raceElapsedMs + (dt * 1000) / state.raceSlow);
+      } else {
+        state.raceHoldSec += dt;
+        if (state.autoRace && state.raceHoldSec >= 1.45) {
+          state.raceElapsedMs = 0;
+          state.raceHoldSec = 0;
+        }
+      }
+      updateRaceHUD();
+    }
+
+    render3D();
+    render2D();
+    renderPaaLab();
+    requestAnimationFrame(tick);
+  }
+
+  /* ============================================================
+   * 17. CSV EXPORT
+   * ============================================================ */
+  function exportCsv() {
+    const rt = state.route, fb = state.fiber, ser = state.series;
+    const rows = [
+      ['# Optical ISL Routing & Transcontinental Race Export'],
+      ['Route', `${fb.src.name} -> ${fb.dst.name}`, 'GC_km', fb.gcKm.toFixed(2), 'Fiber_km', fb.fiberKm.toFixed(2), 'Fiber_ms', fb.totalMs.toFixed(3)],
+      ['Constellation', `Walker_${state.walker}`, 'Alt_km', state.alt, 'Inc_deg', state.inc, 'P', state.P, 'S', state.S, 'F', state.F],
+      ['Optical_Band', state.band, 'Aperture_mm', state.apertureMm, 'Ptx_W', state.ptxW, 'Jitter_urad', state.jitterUrad, 'PAA_Comp', state.paaComp],
+      [],
+      ['Hop', 'From', 'To', 'Type', 'Dist_km', 'Delay_ms', 'v_perp_kms', 'PAA_urad', 'Lead_m', 'Doppler_GHz', 'Spot_m', 'Prx_dBm', 'Margin_dB']
+    ];
+    if (rt && rt.ok) {
+      for (const h of rt.hops) {
+        if (h.phys) {
+          const p = h.phys;
+          rows.push([h.hopNum, h.fromLabel, h.toLabel, h.kind, p.distKm.toFixed(2), (h.tauMs+h.switchMs).toFixed(3),
+            p.vTrans.toFixed(3), p.paaUrad.toFixed(3), p.leadOffsetM.toFixed(2), p.dopplerGHz.toFixed(3),
+            p.spotDiamM.toFixed(2), p.pRxDbm.toFixed(2), p.marginDb.toFixed(2)]);
+        } else {
+          rows.push([h.hopNum, h.fromLabel, h.toLabel, h.kind, h.distKm.toFixed(2), (h.tauMs+h.switchMs).toFixed(3), '', '', '', '', '', '', '']);
+        }
+      }
+    }
+    if (ser && ser.pts.length) {
+      rows.push([], ['OrbitTime_s', 'LEO_ISL_ms', 'Fiber_ms', 'VacGC_ms', 'ISL_Hops', 'MaxPAA_urad']);
+      for (const p of ser.pts) {
+        rows.push([p.t.toFixed(0), p.ok ? p.ms.toFixed(3) : '', fb.totalMs.toFixed(3), fb.vacGcMs.toFixed(3), p.hops, p.maxPaa.toFixed(2)]);
+      }
+    }
+    const csv = rows.map(r => r.join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `optical-isl-${state.srcCity}-${state.dstCity}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  /* ============================================================
+   * 18. UI EVENT BINDINGS & INTERACTIVITY
+   * ============================================================ */
+  function bindRangePair(rangeId, numId, prop, { recalcSeries = true, post = null } = {}) {
+    const r = document.getElementById(rangeId);
+    const n = document.getElementById(numId);
+    const apply = val => {
+      const v = clamp(parseFloat(val), parseFloat(r.min), parseFloat(r.max));
+      if (!isFinite(v)) return;
+      state[prop] = v;
+      r.value = String(v);
+      n.value = String(v);
+      if (post) post(v);
+      recomputeAll(recalcSeries);
+    };
+    r.addEventListener('input', e => apply(e.target.value));
+    n.addEventListener('change', e => apply(e.target.value));
+  }
+
+  function syncAllInputsFromState() {
+    const map = [
+      ['inpAltR', 'inpAltN', 'alt'],
+      ['inpIncR', 'inpIncN', 'inc'],
+      ['inpPlanesR', 'inpPlanesN', 'P'],
+      ['inpSatsR', 'inpSatsN', 'S'],
+      ['inpPhasingR', 'inpPhasingN', 'F'],
+      ['inpMinElR', 'inpMinElN', 'minEl'],
+      ['inpAperR', 'inpAperN', 'apertureMm'],
+      ['inpPtxR', 'inpPtxN', 'ptxW'],
+      ['inpJitR', 'inpJitN', 'jitterUrad'],
+      ['inpMaxRangeR', 'inpMaxRangeN', 'maxRange'],
+      ['inpHopDelayR', 'inpHopDelayN', 'hopDelayMs'],
+      ['inpFiberNR', 'inpFiberNN', 'fiberN'],
+      ['inpFiberOhR', 'inpFiberOhN', 'fiberOhMs']
+    ];
+    for (const [r, n, k] of map) {
+      document.getElementById(r).value = String(state[k]);
+      document.getElementById(n).value = String(state[k]);
+    }
+    document.getElementById('selSrcCity').value = state.srcCity;
+    document.getElementById('selDstCity').value = state.dstCity;
+    document.getElementById('selBand').value = state.band;
+    document.getElementById('selRate').value = String(state.rateGbps);
+    document.getElementById('selCostMode').value = state.costMode;
+    document.getElementById('selFiberMode').value = state.fiberMode;
+    document.getElementById('chkPaaComp').checked = state.paaComp;
+    document.getElementById('chkSeamCut').checked = state.seamCut;
+    document.getElementById('chkPolarCut').checked = state.polarCut;
+    document.getElementById('chkMarginEnforce').checked = state.marginEnforce;
+    document.getElementById('chkDiagMesh').checked = state.diagMesh;
+    document.getElementById('btnWalkerDelta').classList.toggle('active', state.walker === 'delta');
+    document.getElementById('btnWalkerStar').classList.toggle('active', state.walker === 'star');
+  }
+
+  function initUI() {
+    // Populate City Dropdowns
+    const selSrc = document.getElementById('selSrcCity');
+    const selDst = document.getElementById('selDstCity');
+    for (const c of Object.values(CITIES)) {
+      const o1 = document.createElement('option'); o1.value = c.id; o1.textContent = c.name; selSrc.appendChild(o1);
+      const o2 = document.createElement('option'); o2.value = c.id; o2.textContent = c.name; selDst.appendChild(o2);
+    }
+    selSrc.value = state.srcCity;
+    selDst.value = state.dstCity;
+
+    const updateRouteChips = () => {
+      document.querySelectorAll('#routePresets .preset-chip').forEach(btn => {
+        const rp = ROUTE_PRESETS.find(x => x.key === btn.dataset.route);
+        const match = rp && ((rp.src === state.srcCity && rp.dst === state.dstCity) || (rp.dst === state.srcCity && rp.src === state.dstCity));
+        btn.classList.toggle('active', !!match);
+      });
+    };
+
+    document.querySelectorAll('#routePresets .preset-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rp = ROUTE_PRESETS.find(x => x.key === btn.dataset.route);
+        if (!rp) return;
+        state.srcCity = rp.src;
+        state.dstCity = rp.dst;
+        selSrc.value = rp.src;
+        selDst.value = rp.dst;
+        state.selectedHopIdx = -1;
+        updateRouteChips();
+        focusCameraOnRoute();
+        recomputeAll(true);
+        launchRace();
+      });
+    });
+
+    const onCityChange = () => {
+      if (selSrc.value === selDst.value) return;
+      state.srcCity = selSrc.value;
+      state.dstCity = selDst.value;
+      state.selectedHopIdx = -1;
+      updateRouteChips();
+      focusCameraOnRoute();
+      recomputeAll(true);
+      launchRace();
+    };
+    selSrc.addEventListener('change', onCityChange);
+    selDst.addEventListener('change', onCityChange);
+
+    document.getElementById('btnSwapCities').addEventListener('click', () => {
+      const tmp = state.srcCity;
+      state.srcCity = state.dstCity;
+      state.dstCity = tmp;
+      selSrc.value = state.srcCity;
+      selDst.value = state.dstCity;
+      recomputeAll(true);
+      launchRace();
+    });
+
+    // Constellation Presets
+    document.querySelectorAll('#constPresets .preset-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = CONST_PRESETS[btn.dataset.const];
+        if (!p) return;
+        Object.assign(state, p);
+        state.failedSats.clear();
+        state.selectedSatIdx = -1;
+        state.selectedHopIdx = -1;
+        document.querySelectorAll('#constPresets .preset-chip').forEach(b => b.classList.toggle('active', b === btn));
+        syncAllInputsFromState();
+        recomputeAll(true);
+        launchRace();
+      });
+    });
+
+    // Walker Type Buttons
+    document.getElementById('btnWalkerDelta').addEventListener('click', () => {
+      state.walker = 'delta';
+      syncAllInputsFromState();
+      recomputeAll(true);
+    });
+    document.getElementById('btnWalkerStar').addEventListener('click', () => {
+      state.walker = 'star';
+      syncAllInputsFromState();
+      recomputeAll(true);
+    });
+
+    // Range + Number inputs
+    bindRangePair('inpAltR', 'inpAltN', 'alt');
+    bindRangePair('inpIncR', 'inpIncN', 'inc');
+    bindRangePair('inpPlanesR', 'inpPlanesN', 'P', { post: () => state.failedSats.clear() });
+    bindRangePair('inpSatsR', 'inpSatsN', 'S', { post: () => state.failedSats.clear() });
+    bindRangePair('inpPhasingR', 'inpPhasingN', 'F');
+    bindRangePair('inpMinElR', 'inpMinElN', 'minEl');
+    bindRangePair('inpAperR', 'inpAperN', 'apertureMm', { recalcSeries: false });
+    bindRangePair('inpPtxR', 'inpPtxN', 'ptxW', { recalcSeries: false });
+    bindRangePair('inpJitR', 'inpJitN', 'jitterUrad', { recalcSeries: false });
+    bindRangePair('inpMaxRangeR', 'inpMaxRangeN', 'maxRange');
+    bindRangePair('inpHopDelayR', 'inpHopDelayN', 'hopDelayMs');
+    bindRangePair('inpFiberNR', 'inpFiberNN', 'fiberN', { recalcSeries: false });
+    bindRangePair('inpFiberOhR', 'inpFiberOhN', 'fiberOhMs', { recalcSeries: false });
+
+    // Dropdowns & Toggles
+    document.getElementById('selBand').addEventListener('change', e => { state.band = e.target.value; recomputeAll(state.marginEnforce); });
+    document.getElementById('selRate').addEventListener('change', e => { state.rateGbps = Number(e.target.value); recomputeAll(state.marginEnforce); });
+    document.getElementById('selCostMode').addEventListener('change', e => { state.costMode = e.target.value; recomputeAll(true); });
+    document.getElementById('selFiberMode').addEventListener('change', e => { state.fiberMode = e.target.value; recomputeAll(false); launchRace(); });
+
+    document.getElementById('chkPaaComp').addEventListener('change', e => { state.paaComp = e.target.checked; recomputeAll(state.marginEnforce); });
+    document.getElementById('chkSeamCut').addEventListener('change', e => { state.seamCut = e.target.checked; recomputeAll(true); });
+    document.getElementById('chkPolarCut').addEventListener('change', e => { state.polarCut = e.target.checked; recomputeAll(true); });
+    document.getElementById('chkMarginEnforce').addEventListener('change', e => { state.marginEnforce = e.target.checked; recomputeAll(true); });
+    document.getElementById('chkDiagMesh').addEventListener('change', e => { state.diagMesh = e.target.checked; recomputeAll(true); });
+
+    // Failure Injection
+    document.getElementById('btnInjectFail').addEventListener('click', () => {
+      if (!state.route || !state.route.ok || state.route.satNodes.length === 0) return;
+      const mid = state.route.satNodes[Math.floor(state.route.satNodes.length / 2)];
+      state.failedSats.add(mid);
+      state.selectedSatIdx = mid;
+      recomputeAll(true);
+    });
+    document.getElementById('btnClearFail').addEventListener('click', () => {
+      state.failedSats.clear();
+      recomputeAll(true);
+    });
+
+    // Race & Orbit Playback Controls
+    document.getElementById('btnLaunchRace').addEventListener('click', launchRace);
+    document.getElementById('chkAutoRace').addEventListener('change', e => { state.autoRace = e.target.checked; });
+    document.getElementById('selRaceSlow').addEventListener('change', e => { state.raceSlow = Number(e.target.value); });
+    document.querySelectorAll('#raceModePills .metric-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.raceMode = btn.dataset.rmode;
+        document.querySelectorAll('#raceModePills .metric-pill').forEach(b => b.classList.toggle('active', b === btn));
+        launchRace();
+      });
+    });
+
+    const btnOrb = document.getElementById('btnOrbitPlay');
+    btnOrb.addEventListener('click', () => {
+      state.orbitPlaying = !state.orbitPlaying;
+      btnOrb.textContent = state.orbitPlaying ? '⏸ 궤도 일시정지' : '▶ 궤도 재생';
+    });
+    document.getElementById('selOrbitSpeed').addEventListener('change', e => { state.orbitSpeed = Number(e.target.value); });
+    document.getElementById('inpOrbitTime').addEventListener('input', e => {
+      state.orbitTime = Number(e.target.value);
+      document.getElementById('orbitClockLabel').textContent = fmtClock(state.orbitTime);
+      recomputeAll(false);
+    });
+
+    // 3D Controls
+    document.getElementById('chk3dMesh').addEventListener('change', e => { state.show3dMesh = e.target.checked; });
+    document.getElementById('chk3dOrbits').addEventListener('change', e => { state.show3dOrbits = e.target.checked; });
+    document.getElementById('chk3dFiber').addEventListener('change', e => { state.show3dFiber = e.target.checked; });
+    document.getElementById('chk3dGc').addEventListener('change', e => { state.show3dGc = e.target.checked; });
+    document.getElementById('btnFocusRoute').addEventListener('click', focusCameraOnRoute);
+    document.getElementById('btnResetCam').addEventListener('click', () => { state.camLon = 180; state.camLat = 28; state.camZoom = 1.15; });
+
+    // 2D Controls
+    document.getElementById('chk2dMesh').addEventListener('change', e => { state.show2dMesh = e.target.checked; });
+    document.getElementById('chk2dSpt').addEventListener('change', e => { state.show2dSpt = e.target.checked; });
+    document.getElementById('chk2dHeat').addEventListener('change', e => { state.show2dHeat = e.target.checked; });
+    document.querySelectorAll('#view2dTabs .metric-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.view2d = btn.dataset.v2d;
+        document.querySelectorAll('#view2dTabs .metric-pill').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('panel2dTitle').textContent = state.view2d === 'world'
+          ? '2D 전지구 레이스 맵 · Dijkstra 탐색'
+          : '+Grid 논리 격자 토러스 (P × S) · 최단경로 계단';
+        updateKPIsAndTable();
+        render2D();
+      });
+    });
+
+    // Hop Inspector & Chart 4 Tabs
+    document.getElementById('selInspectHop').addEventListener('change', e => {
+      state.selectedHopIdx = Number(e.target.value);
+      updateKPIsAndTable();
+      renderAllCanvases();
+    });
+    document.getElementById('btnPickWorstPaa').addEventListener('click', () => {
+      state.selectedHopIdx = -1;
+      document.getElementById('selInspectHop').value = '-1';
+      updateKPIsAndTable();
+      renderAllCanvases();
+    });
+    document.querySelectorAll('#chart4Tabs .metric-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.chart4Tab = btn.dataset.c4;
+        document.querySelectorAll('#chart4Tabs .metric-pill').forEach(b => b.classList.toggle('active', b === btn));
+        renderChart4();
+      });
+    });
+
+    // 3D Canvas Drag, Zoom & Click Satellite
+    const cv3d = document.getElementById('cv3d');
+    const tip3d = document.getElementById('tip3d');
+    let drag3d = false, moved3d = false, lx = 0, ly = 0;
+
+    cv3d.addEventListener('pointerdown', e => {
+      drag3d = true; moved3d = false; lx = e.clientX; ly = e.clientY;
+      cv3d.setPointerCapture(e.pointerId);
+    });
+    cv3d.addEventListener('pointermove', e => {
+      const rect = cv3d.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      if (drag3d) {
+        const dx = e.clientX - lx, dy = e.clientY - ly;
+        if (Math.hypot(dx, dy) > 2) moved3d = true;
+        lx = e.clientX; ly = e.clientY;
+        state.camLon = ((state.camLon - dx * 0.35 + 540) % 360) - 180;
+        state.camLat = clamp(state.camLat + dy * 0.32, -82, 82);
+        tip3d.style.display = 'none';
+        return;
+      }
+      // Hover tooltip
+      let hit = null, bestD = 12;
+      for (const s of hitSats3d) {
+        const d = Math.hypot(s.sx - mx, s.sy - my);
+        if (d < bestD) { bestD = d; hit = s; }
+      }
+      if (hit && state.snap) {
+        const sat = state.snap.sats[hit.idx];
+        tip3d.style.display = 'block';
+        tip3d.style.left = `${Math.min(rect.width - 170, mx + 12)}px`;
+        tip3d.style.top = `${Math.max(8, my - 38)}px`;
+        tip3d.innerHTML = `<b>${sat.name}</b> ${sat.failed ? '(장애)' : ''}<br>lat ${sat.lat.toFixed(1)}°, lon ${sat.lon.toFixed(1)}°`;
+      } else {
+        tip3d.style.display = 'none';
+      }
+    });
+    cv3d.addEventListener('pointerup', e => {
+      if (drag3d && !moved3d) {
+        const rect = cv3d.getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        let hit = null, bestD = 14;
+        for (const s of hitSats3d) {
+          const d = Math.hypot(s.sx - mx, s.sy - my);
+          if (d < bestD) { bestD = d; hit = s; }
+        }
+        state.selectedSatIdx = hit ? hit.idx : -1;
+        updateSatInspector();
+      }
+      drag3d = false;
+    });
+    cv3d.addEventListener('wheel', e => {
+      e.preventDefault();
+      state.camZoom = clamp(state.camZoom * (e.deltaY > 0 ? 0.93 : 1.07), 0.72, 2.35);
+    }, { passive: false });
+
+    // 2D Canvas Click Satellite (Toggle Failure!) & Hover
+    const cv2d = document.getElementById('cv2d');
+    const tip2d = document.getElementById('tip2d');
+    cv2d.addEventListener('pointermove', e => {
+      const rect = cv2d.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      let hit = null, bestD = 11;
+      for (const s of hitSats2d) {
+        const d = Math.hypot(s.sx - mx, s.sy - my);
+        if (d < bestD) { bestD = d; hit = s; }
+      }
+      if (hit && state.snap) {
+        const sat = state.snap.sats[hit.idx];
+        const dVal = state.route && isFinite(state.route.dist[hit.idx]) ? `${state.route.dist[hit.idx].toFixed(1)} ms` : '∞';
+        tip2d.style.display = 'block';
+        tip2d.style.left = `${Math.min(rect.width - 190, mx + 12)}px`;
+        tip2d.style.top = `${Math.max(8, my - 46)}px`;
+        tip2d.innerHTML = `<b>${sat.name}</b> ${sat.failed ? '❌ 장애' : ''}<br>SRC 비용: ${dVal} · 클릭=장애 전환`;
+      } else {
+        tip2d.style.display = 'none';
+      }
+    });
+    cv2d.addEventListener('pointerleave', () => { tip2d.style.display = 'none'; });
+    cv2d.addEventListener('click', e => {
+      const rect = cv2d.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      let hit = null, bestD = 12;
+      for (const s of hitSats2d) {
+        const d = Math.hypot(s.sx - mx, s.sy - my);
+        if (d < bestD) { bestD = d; hit = s; }
+      }
+      if (hit) {
+        if (state.failedSats.has(hit.idx)) state.failedSats.delete(hit.idx);
+        else state.failedSats.add(hit.idx);
+        state.selectedSatIdx = hit.idx;
+        recomputeAll(true);
+      }
+    });
+
+    // Time-Series Chart Click/Drag to Scrub Orbit Time
+    const cvTime = document.getElementById('cvTime');
+    let scrubTime = false;
+    const applyTimeScrub = e => {
+      if (!state.series) return;
+      const rect = cvTime.getBoundingClientRect();
+      const padL = 52, padR = 18;
+      const f = clamp((e.clientX - rect.left - padL) / Math.max(rect.width - padL - padR, 10), 0, 1);
+      state.orbitTime = Math.round(f * state.series.duration);
+      document.getElementById('inpOrbitTime').value = String(state.orbitTime);
+      document.getElementById('orbitClockLabel').textContent = fmtClock(state.orbitTime);
+      recomputeAll(false);
+    };
+    cvTime.addEventListener('pointerdown', e => { scrubTime = true; applyTimeScrub(e); cvTime.setPointerCapture(e.pointerId); });
+    cvTime.addEventListener('pointermove', e => { if (scrubTime) applyTimeScrub(e); });
+    cvTime.addEventListener('pointerup', () => { scrubTime = false; });
+
+    // Header Actions: CSV, Reset, Theme
+    document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+    document.getElementById('btnReset').addEventListener('click', () => {
+      Object.assign(state, {
+        srcCity: 'icn', dstCity: 'nyc',
+        ...CONST_PRESETS.starlink550,
+        band: '1550', apertureMm: 125, ptxW: 2.0, jitterUrad: 1.2, rateGbps: 100,
+        hopDelayMs: 0.25, fiberN: 1.468, fiberOhMs: 2.0, costMode: 'delay', fiberMode: 'subsea',
+        paaComp: true, seamCut: true, polarCut: false, marginEnforce: false, diagMesh: false,
+        orbitTime: 0, orbitPlaying: false, selectedSatIdx: -1, selectedHopIdx: -1
+      });
+      state.failedSats.clear();
+      document.getElementById('inpOrbitTime').value = '0';
+      document.getElementById('orbitClockLabel').textContent = 'T+00:00';
+      document.getElementById('btnOrbitPlay').textContent = '▶ 궤도 재생';
+      document.querySelectorAll('#constPresets .preset-chip').forEach((b, i) => b.classList.toggle('active', i === 0));
+      updateRouteChips();
+      syncAllInputsFromState();
+      focusCameraOnRoute();
+      recomputeAll(true);
+      launchRace();
+    });
+
+    // Shared Theme Toggle (matches index.html & sibling simulators)
+    const btnTheme = document.getElementById('btnTheme');
+    let savedTheme = 'dark';
+    try {
+      const s = localStorage.getItem('satcom-sims-theme');
+      if (s === 'light' || s === 'dark') savedTheme = s;
+    } catch (_) {}
+    const applyTheme = t => {
+      state.theme = t;
+      document.documentElement.setAttribute('data-theme', t);
+      btnTheme.textContent = t === 'dark' ? '☀ 라이트 모드' : '🌙 다크 모드';
+      try { localStorage.setItem('satcom-sims-theme', t); } catch (_) {}
+      renderAllCanvases();
+    };
+    btnTheme.addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+    applyTheme(savedTheme);
+
+    // Resize redraw
+    window.addEventListener('resize', () => renderAllCanvases());
+
+    // Keyboard shortcut: Space launches race
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space' && !['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        launchRace();
+      }
+    });
+  }
+
+  // Boot
+  initUI();
+  syncAllInputsFromState();
+  focusCameraOnRoute();
+  recomputeAll(true);
+  launchRace();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
