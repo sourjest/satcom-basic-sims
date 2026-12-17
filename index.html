@@ -610,7 +610,7 @@
       </div>
       <div>
         <h1>SatCom Basic Sims</h1>
-        <p>위성통신(NTN)의 6대 케플러 궤도요소·좌표변환·J₂ 섭동·이클립스, 3D 궤도 기동, 다중 위성군, 전파 지연·도플러 기하학, 전자기파·편파·대기/전리층 감쇠, 다중경로 페이딩·섀도잉(LMS/NTN 채널), 다중 스폿빔 재사용·빔 호핑, RF 열잡음(G/T)·링크 버짓, 3GPP NTN PHY(OFDMA ICI·TA·HARQ), 1550 nm 광 ISL 라우팅 및 NGSO–GSO Clarke Belt 간섭 공존·EPFD를 브라우저에서 즉시 탐색하는 단일 HTML 시뮬레이터 모음</p>
+        <p>위성통신(NTN)의 6대 케플러 궤도요소·좌표변환·J₂ 섭동·이클립스, 3D 궤도 기동, 다중 위성군, 전파 지연·도플러 기하학, 전자기파·편파·대기/전리층 감쇠, 다중경로 페이딩·섀도잉(LMS/NTN 채널), 다중 스폿빔 재사용·빔 호핑, RF 열잡음(G/T)·링크 버짓, 3GPP NTN PHY(OFDMA ICI·TA·HARQ), NTN 전파지연과 TDD 불가능성, 1550 nm 광 ISL 라우팅 및 NGSO–GSO Clarke Belt 간섭 공존·EPFD를 브라우저에서 즉시 탐색하는 단일 HTML 시뮬레이터 모음</p>
       </div>
     </div>
     <div class="hero-actions">
@@ -621,7 +621,7 @@
 
   <!-- META STRIP -->
   <div class="meta-strip">
-    <span class="meta-pill"><span class="meta-dot"></span>시뮬레이터 12종 · 4대 영역 · 5대 유형</span>
+    <span class="meta-pill"><span class="meta-dot"></span>시뮬레이터 13종 · 4대 영역 · 5대 유형</span>
     <span class="meta-pill">3GPP TR 38.811 / 38.821 · ITU-R RR Art.22 / S.1428 / S.1503 / P.676/838/618/531</span>
     <span class="meta-pill">Zero-Dependency 단일 HTML · 오프라인 실행</span>
     <span class="meta-pill">CSV / PNG 내보내기 · 다크/라이트 테마</span>
@@ -645,18 +645,18 @@
           <option value="title">이름순 (가나다 / ABC)</option>
           <option value="file">파일명순 (A → Z)</option>
         </select>
-        <span class="catalog-count" id="visibleCount">12 / 12종</span>
+        <span class="catalog-count" id="visibleCount">13 / 13종</span>
       </div>
     </div>
 
     <div class="catalog-row">
       <div class="catalog-group-wrap" id="domainFilters">
         <span class="catalog-label">영역 필터</span>
-        <button class="filter-chip active" data-domain-filter="all" type="button">전체 <span class="chip-count">12</span></button>
+        <button class="filter-chip active" data-domain-filter="all" type="button">전체 <span class="chip-count">13</span></button>
         <button class="filter-chip" data-domain-filter="orbit" style="--chip-accent:var(--amber);--chip-soft:var(--amber-soft);" type="button">01 궤도·위성군 <span class="chip-count">3</span></button>
         <button class="filter-chip" data-domain-filter="channel" style="--chip-accent:var(--cyan);--chip-soft:var(--cyan-soft);" type="button">02 전자기·전파·채널 <span class="chip-count">4</span></button>
         <button class="filter-chip" data-domain-filter="rf" style="--chip-accent:var(--emerald);--chip-soft:var(--emerald-soft);" type="button">03 RF·링크·다중빔 <span class="chip-count">2</span></button>
-        <button class="filter-chip" data-domain-filter="network" style="--chip-accent:var(--violet);--chip-soft:var(--violet-soft);" type="button">04 NTN PHY·네트워크·공존 <span class="chip-count">3</span></button>
+        <button class="filter-chip" data-domain-filter="network" style="--chip-accent:var(--violet);--chip-soft:var(--violet-soft);" type="button">04 NTN PHY·네트워크·공존 <span class="chip-count">4</span></button>
       </div>
 
       <div class="catalog-group-wrap" id="typeFilters">
@@ -666,7 +666,7 @@
         <button class="filter-chip" data-type-filter="wave" type="button">파동·채널 물리 <span class="chip-count">2</span></button>
         <button class="filter-chip" data-type-filter="spatiotemporal" type="button">시공간 전파 기하 <span class="chip-count">2</span></button>
         <button class="filter-chip" data-type-filter="system" type="button">링크·시스템 분석 <span class="chip-count">2</span></button>
-        <button class="filter-chip" data-type-filter="protocol" type="button">PHY·네트워크 <span class="chip-count">3</span></button>
+        <button class="filter-chip" data-type-filter="protocol" type="button">PHY·네트워크 <span class="chip-count">4</span></button>
       </div>
     </div>
   </section>
@@ -1369,10 +1369,10 @@
           <span class="section-num">04</span>
           <div>
             <h2>3GPP NTN 물리계층 · 광 네트워크 &amp; 다중 궤도 공존 <span class="section-en">NTN PHY, Optical ISL &amp; NGSO–GSO Coexistence</span></h2>
-            <p class="section-flow">OFDMA 도플러 ICI·Timing Advance·장지연 HARQ → 1550 nm 광 ISL +Grid 라우팅 → Clarke Belt Inline 회피 &amp; EPFD</p>
+            <p class="section-flow">OFDMA 도플러 ICI·Timing Advance·장지연 HARQ → NTN 전파지연과 TDD 불가능성 → 1550 nm 광 ISL +Grid 라우팅 → Clarke Belt Inline 회피 &amp; EPFD</p>
           </div>
         </div>
-        <span class="section-count">3종</span>
+        <span class="section-count">4종</span>
       </div>
       <div class="sim-grid">
       <a class="sim-card" data-order="10" data-domain="network" data-type="protocol" data-type-label="PHY·네트워크" data-title="OFDMA 도플러 ICI·3GPP NTN TA·장지연 HARQ" data-file="ntn-ofdma-ta-harq-simulator.html" href="./ntn-ofdma-ta-harq-simulator.html" style="--accent: var(--violet); --badge-bg: var(--violet-soft); --badge-bd: rgba(167,139,250,0.42);">
@@ -1604,6 +1604,82 @@
               </div>
             </div>
           </a>
+
+      <a class="sim-card" data-order="13" data-domain="network" data-type="protocol" data-type-label="PHY·네트워크" data-title="NTN 전파지연과 TDD 불가능성 (GP 붕괴·TA 반이중 충돌·ΔRTT·상호성)" data-file="ntn-tdd-delay-simulator.html" href="./ntn-tdd-delay-simulator.html" style="--accent: var(--rose); --badge-bg: rgba(251,113,133,0.16); --badge-bd: rgba(251,113,133,0.42);">
+            <div class="sim-preview">
+              <span class="sim-badge">NTN TDD vs FDD · RTT · HD COLLISION</span>
+              <span class="sim-file">ntn-tdd-delay-simulator.html</span>
+              <svg viewBox="0 0 520 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="tddGlow" cx="34%" cy="52%" r="58%">
+                    <stop offset="0%" stop-color="#fb7185" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="520" height="196" fill="url(#tddGlow)"/>
+                <!-- Left: Spacetime DL/UL Crossing & UE HD Collision -->
+                <!-- Sat Rail -->
+                <rect x="28" y="42" width="268" height="18" rx="4" fill="#0f172a" stroke="#334a78" stroke-width="1.2"/>
+                <rect x="30" y="44" width="76" height="14" rx="2.5" fill="#38bdf8" fill-opacity="0.34" stroke="#38bdf8" stroke-width="1"/>
+                <rect x="116" y="44" width="38" height="14" rx="2.5" fill="#34d399" fill-opacity="0.34" stroke="#34d399" stroke-width="1"/>
+                <rect x="160" y="44" width="76" height="14" rx="2.5" fill="#38bdf8" fill-opacity="0.34" stroke="#38bdf8" stroke-width="1"/>
+                <rect x="246" y="44" width="38" height="14" rx="2.5" fill="#34d399" fill-opacity="0.34" stroke="#34d399" stroke-width="1"/>
+                <text x="68" y="54" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700">DL#0</text>
+                <text x="135" y="54" text-anchor="middle" fill="#34d399" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700">UL#0</text>
+                <text x="198" y="54" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700">DL#1</text>
+                <!-- Slanted DL & UL Wavefront Ribbons -->
+                <polygon points="30,60 106,60 176,136 100,136" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.1"/>
+                <polygon points="160,60 236,60 296,125 296,136 230,136" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1"/>
+                <polygon points="154,136 192,136 284,60 246,60" fill="#fb7185" fill-opacity="0.22" stroke="#fb7185" stroke-opacity="0.82" stroke-width="1.3"/>
+                <polygon points="34,136 72,136 154,60 116,60" fill="#34d399" fill-opacity="0.16" stroke="#34d399" stroke-opacity="0.6" stroke-width="1.1"/>
+                <!-- UE Rail with HD TX/RX Collision Block -->
+                <rect x="28" y="136" width="268" height="22" rx="4" fill="#0f172a" stroke="#334a78" stroke-width="1.2"/>
+                <rect x="100" y="138" width="76" height="18" rx="2.5" fill="#38bdf8" fill-opacity="0.28" stroke="#38bdf8" stroke-width="1"/>
+                <rect x="154" y="138" width="38" height="18" rx="2.5" fill="#34d399" fill-opacity="0.28" stroke="#34d399" stroke-width="1"/>
+                <!-- Overlap Highlight -->
+                <rect x="154" y="138" width="22" height="18" rx="2" fill="#fb7185" fill-opacity="0.65" stroke="#fb7185" stroke-width="1.6"/>
+                <line x1="156" y1="156" x2="174" y2="138" stroke="#ffffff" stroke-width="1.3"/>
+                <line x1="164" y1="156" x2="176" y2="144" stroke="#ffffff" stroke-width="1.3"/>
+                <text x="165" y="130" text-anchor="middle" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="9" font-weight="800">⚡ UE HD TX/RX 충돌!</text>
+                <!-- Right: Mini Modulo-P Phase Wheel -->
+                <rect x="318" y="42" width="176" height="122" rx="9" fill="#0f172a" fill-opacity="0.66" stroke="#334a78" stroke-width="1.3"/>
+                <text x="330" y="58" fill="var(--text-muted)" font-family="ui-monospace, monospace" font-size="9.2" font-weight="700">φ = RTT mod P 위상 원판</text>
+                <!-- Base Ring & DL Arc -->
+                <circle cx="406" cy="108" r="36" stroke="#233354" stroke-width="8" fill="none"/>
+                <path d="M406 72 A36 36 0 1 1 372 120" stroke="#38bdf8" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <!-- Narrow Safe GP Arc -->
+                <path d="M406 63 A45 45 0 0 1 426 67" stroke="#34d399" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <!-- Rotating Colliding UL Arc -->
+                <path d="M434 108 A28 28 0 0 1 384 124" stroke="#fb7185" stroke-width="6" fill="none" stroke-linecap="round"/>
+                <!-- ΔRTT Beam Spread Marker -->
+                <path d="M446 92 A45 45 0 0 1 436 140" stroke="#fb923c" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                <circle cx="445" cy="116" r="3.6" fill="#facc15"/>
+                <text x="406" y="103" text-anchor="middle" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="8.6" font-weight="800">COLLISION</text>
+                <text x="406" y="114" text-anchor="middle" fill="var(--text-muted)" font-family="ui-monospace, monospace" font-size="7.6">ΔRTT &gt; GP</text>
+                <text x="330" y="156" fill="var(--emerald)" font-family="ui-monospace, monospace" font-size="8.8" font-weight="700">GP 안전창</text>
+                <text x="424" y="156" fill="var(--amber)" font-family="ui-monospace, monospace" font-size="8.8" font-weight="700">ΔRTT 퍼짐</text>
+                <text x="28" y="182" fill="var(--rose)" font-family="ui-monospace, monospace" font-size="10.2" font-weight="700">RTT 4~540 ms · GP 붕괴 · Modulo-P HD 충돌 · T_c ≪ RTT · Rel-17 FDD</text>
+              </svg>
+            </div>
+            <div class="sim-body">
+              <div class="sim-kicker"><span class="sim-num">#13</span><span class="sim-type-chip">PHY·네트워크</span></div>
+              <h2>NTN 전파지연과 TDD 불가능성 (GP 붕괴 · 반이중 충돌 · FDD 비교)</h2>
+              <p>
+                위성 NTN의 장지연(RTT 4~540 ms)과 차동 지연(ΔRTT)이 5G NR TDD를 어떻게 붕괴시키는지 시공간 전파 다이어그램·Modulo-P 원형 위상 시계·스폿빔 반이중(HD) 충돌 지도로 실증하고, Rel-18/19 정렬 TDD의 한계(CLI·드리프트·채널 상호성 T_c 붕괴)와 Rel-17 FDD 채택 근거를 정량 비교합니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">시공간 다중 체공 프레임</span>
+                <span class="tag">GP 붕괴 · R_max≈40km</span>
+                <span class="tag">TA Modulo-P 단말 HD 충돌</span>
+                <span class="tag">ΔRTT 풋프린트 · TN-NTN CLI</span>
+                <span class="tag">상호성 RTT/T_c · Rel-17 FDD</span>
+              </div>
+              <div class="sim-footer">
+                <span class="sim-params">8 Scenarios · 4 Duplex Modes · Phase Wheel · 4 Charts</span>
+                <span class="sim-cta">시뮬레이터 열기 →</span>
+              </div>
+            </div>
+          </a>
       </div>
     </section>
   </main>
@@ -1660,7 +1736,7 @@
     {
       id: 'network', num: '04',
       title: '3GPP NTN 물리계층 · 광 네트워크 & 다중 궤도 공존', en: 'NTN PHY, Optical ISL & NGSO–GSO Coexistence',
-      flow: 'OFDMA 도플러 ICI·Timing Advance·장지연 HARQ → 1550 nm 광 ISL +Grid 라우팅 → Clarke Belt Inline 회피 & EPFD',
+      flow: 'OFDMA 도플러 ICI·Timing Advance·장지연 HARQ → NTN 전파지연과 TDD 불가능성 → 1550 nm 광 ISL +Grid 라우팅 → Clarke Belt Inline 회피 & EPFD',
       accent: 'var(--violet)', soft: 'var(--violet-soft)'
     }
   ];
@@ -1693,7 +1769,7 @@
     {
       id: 'protocol', num: 'T5',
       title: 'PHY · 네트워크 프로토콜 & 공존 시뮬레이터', en: '3GPP NTN PHY, Optical ISL & NGSO–GSO Coexistence',
-      flow: 'OFDMA Sinc ICI · TA · HARQ · +Grid 광 ISL 레이스 · Clarke Belt Inline 회피 & ITU EPFD',
+      flow: 'OFDMA Sinc ICI · TA · HARQ · NTN TDD 불가능성 · +Grid 광 ISL 레이스 · Clarke Belt Inline 회피 & ITU EPFD',
       accent: 'var(--violet)', soft: 'var(--violet-soft)'
     }
   ];

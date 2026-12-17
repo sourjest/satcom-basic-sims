@@ -1,0 +1,3909 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NTN 전파지연과 TDD 불가능성 시뮬레이터 — 3GPP Rel-17/18/19 Duplexing Physics</title>
+<style>
+  :root {
+    --bg: #080d1a;
+    --bg-elev: #0f172a;
+    --card: #111c33;
+    --card-2: #16233d;
+    --border: #233354;
+    --border-strong: #334a78;
+    --text: #e6eefb;
+    --text-muted: #93a7c7;
+    --text-dim: #647aa0;
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.16);
+    --amber: #fb923c;
+    --amber-soft: rgba(251, 146, 60, 0.16);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.16);
+    --violet: #a78bfa;
+    --violet-soft: rgba(167, 139, 250, 0.16);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.16);
+    --gold: #facc15;
+    --gold-soft: rgba(250, 204, 21, 0.16);
+    --canvas-bg: #091020;
+    --grid-line: rgba(148, 163, 184, 0.14);
+    --axis-line: rgba(148, 163, 184, 0.42);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, ui-monospace, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
+  }
+
+  [data-theme="light"] {
+    --bg: #f1f5fb;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafd;
+    --border: #d7e1f0;
+    --border-strong: #b6c7e2;
+    --text: #0f172a;
+    --text-muted: #475a78;
+    --text-dim: #6f82a2;
+    --cyan: #0284c7;
+    --cyan-soft: rgba(2, 132, 199, 0.11);
+    --amber: #ea580c;
+    --amber-soft: rgba(234, 88, 12, 0.11);
+    --emerald: #059669;
+    --emerald-soft: rgba(5, 150, 105, 0.11);
+    --violet: #7c3aed;
+    --violet-soft: rgba(124, 58, 237, 0.11);
+    --rose: #e11d48;
+    --rose-soft: rgba(225, 29, 72, 0.10);
+    --gold: #ca8a04;
+    --gold-soft: rgba(202, 138, 4, 0.12);
+    --canvas-bg: #fbfdff;
+    --grid-line: rgba(15, 23, 42, 0.08);
+    --axis-line: rgba(15, 23, 42, 0.35);
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 1620px;
+    margin: 0 auto;
+    padding: 18px 20px 52px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Header */
+  .app-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, var(--card) 0%, var(--card-2) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(251, 113, 133, 0.24), rgba(56, 189, 248, 0.22));
+    border: 1px solid var(--border-strong);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 18.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12.4px;
+    color: var(--text-muted);
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Buttons & Chips */
+  .btn {
+    appearance: none;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.4px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--cyan); background: var(--cyan-soft); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--cyan-soft); border-color: var(--cyan); color: var(--cyan); }
+  .btn.emerald { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); }
+  .btn.amber { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+  .btn.rose { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
+  .btn.violet { background: var(--violet-soft); border-color: var(--violet); color: var(--violet); }
+  .btn.sm { padding: 4px 9px; font-size: 11.4px; border-radius: 7px; }
+
+  /* Controls Card */
+  .controls-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .presets-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid var(--border);
+  }
+  .strip-label {
+    font-size: 11.3px;
+    font-weight: 750;
+    color: var(--text-dim);
+    margin-right: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .preset-chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--canvas-bg);
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8.5px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s;
+    white-space: nowrap;
+  }
+  .preset-chip:hover {
+    border-color: var(--cyan);
+    color: var(--text);
+    background: var(--cyan-soft);
+  }
+  .preset-chip.active {
+    background: var(--cyan-soft);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+  .preset-chip.emerald-active.active { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); }
+  .preset-chip.amber-active.active { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+  .preset-chip.rose-active.active { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
+  .preset-chip.violet-active.active { background: var(--violet-soft); border-color: var(--violet); color: var(--violet); }
+
+  /* Sub-panels inside controls */
+  .sub-panel {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sub-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sub-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.6px;
+    font-weight: 750;
+  }
+  .sub-panel-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .dot-badge {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .controls-grid.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (max-width: 1200px) {
+    .controls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .controls-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .controls-grid, .controls-grid.cols-3 { grid-template-columns: 1fr; }
+  }
+
+  .control-group {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .control-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .control-label {
+    font-size: 11.7px;
+    font-weight: 650;
+    color: var(--text-muted);
+  }
+  .control-value-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-family: var(--mono);
+    font-size: 11.4px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .control-value-box input[type="number"] {
+    width: 66px;
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11.4px;
+    font-weight: 700;
+    padding: 2px 5px;
+    text-align: right;
+  }
+  .control-value-box input[type="number"]:focus {
+    outline: none;
+    border-color: var(--cyan);
+  }
+  .control-sub-meta {
+    font-family: var(--mono);
+    font-size: 10.7px;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chart-select {
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11.4px;
+    font-weight: 600;
+    padding: 3.5px 8px;
+    cursor: pointer;
+  }
+  .chart-select:focus { outline: none; border-color: var(--cyan); }
+
+  input[type="range"] {
+    width: 100%;
+    height: 5px;
+    border-radius: 99px;
+    background: var(--border);
+    appearance: none;
+    cursor: pointer;
+    margin: 2px 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--cyan);
+    border: 2px solid var(--card);
+    box-shadow: 0 0 0 1px var(--cyan);
+    cursor: pointer;
+  }
+  input[type="range"].emerald-range::-webkit-slider-thumb { background: var(--emerald); box-shadow: 0 0 0 1px var(--emerald); }
+  input[type="range"].amber-range::-webkit-slider-thumb { background: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+  input[type="range"].rose-range::-webkit-slider-thumb { background: var(--rose); box-shadow: 0 0 0 1px var(--rose); }
+  input[type="range"].violet-range::-webkit-slider-thumb { background: var(--violet); box-shadow: 0 0 0 1px var(--violet); }
+
+  /* Mode Segmented Buttons */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .mode-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--canvas-bg);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11.2px;
+    font-weight: 700;
+    padding: 6.5px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.14s;
+    line-height: 1.3;
+  }
+  .mode-btn small {
+    display: block;
+    font-family: var(--mono);
+    font-size: 9.8px;
+    font-weight: 500;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+  .mode-btn:hover { border-color: var(--cyan); color: var(--text); }
+  .mode-btn.active[data-mode="tn_naive"] { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
+  .mode-btn.active[data-mode="ntn_ta_fixed"] { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+  .mode-btn.active[data-mode="ntn_aligned"] { background: var(--violet-soft); border-color: var(--violet); color: var(--violet); }
+  .mode-btn.active[data-mode="fdd"] { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); }
+  .mode-btn.active small { color: inherit; opacity: 0.85; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 1280px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 13px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; right: 0;
+    height: 3px;
+    background: var(--accent, var(--cyan));
+  }
+  .kpi-title {
+    font-size: 11.3px;
+    font-weight: 650;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .kpi-main {
+    margin-top: 5px;
+    font-family: var(--mono);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kpi-unit {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-left: 3px;
+  }
+  .kpi-sub {
+    margin-top: 4px;
+    font-family: var(--mono);
+    font-size: 10.6px;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .status-pill.safe { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(52,211,153,0.4); }
+  .status-pill.warn { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(251,146,60,0.4); }
+  .status-pill.fail { background: var(--rose-soft); color: var(--rose); border: 1px solid rgba(251,113,133,0.42); }
+  .status-pill.info { background: var(--cyan-soft); color: var(--cyan); border: 1px solid rgba(56,189,248,0.4); }
+
+  /* Alert Banner */
+  .verdict-banner {
+    background: linear-gradient(135deg, var(--card) 0%, var(--card-2) 100%);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--rose);
+    border-radius: 11px;
+    padding: 10px 15px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+  }
+  .verdict-banner.safe { border-left-color: var(--emerald); }
+  .verdict-banner.warn { border-left-color: var(--amber); }
+  .verdict-banner.fail { border-left-color: var(--rose); }
+  .verdict-text strong { font-weight: 800; }
+  .verdict-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  /* Primary Visual Panels */
+  .viz-main-grid {
+    display: grid;
+    grid-template-columns: 1.24fr 0.96fr;
+    gap: 16px;
+  }
+  @media (max-width: 1180px) { .viz-main-grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .panel-title-wrap {
+    min-width: 0;
+    flex: 1 1 280px;
+  }
+  .panel-title-wrap h2 {
+    margin: 0;
+    font-size: 14.2px;
+    font-weight: 750;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .panel-title-wrap p {
+    margin: 2px 0 0;
+    font-size: 11.4px;
+    color: var(--text-muted);
+  }
+  .panel-toolbar {
+    padding: 8px 14px;
+    background: var(--card-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+  .tab-pill {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--canvas-bg);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11.2px;
+    font-weight: 650;
+    padding: 4.5px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .tab-pill:hover { border-color: var(--cyan); color: var(--text); }
+  .tab-pill.active { background: var(--cyan-soft); border-color: var(--cyan); color: var(--cyan); }
+
+  .canvas-stage {
+    position: relative;
+    width: 100%;
+    height: 490px;
+    background: var(--canvas-bg);
+    user-select: none;
+    touch-action: none;
+  }
+  .canvas-stage canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+  .panel-status-strip {
+    padding: 7px 14px;
+    background: var(--canvas-bg);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 10.8px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .canvas-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(8, 13, 26, 0.94);
+    color: #f1f5f9;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-size: 11.1px;
+    font-family: var(--mono);
+    line-height: 1.52;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    z-index: 20;
+    display: none;
+    white-space: nowrap;
+  }
+  [data-theme="light"] .canvas-tooltip {
+    background: rgba(255, 255, 255, 0.96);
+    color: #0f172a;
+    border-color: #cbd5e1;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+  }
+
+  /* Section Bar */
+  .section-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .section-bar h2 { margin: 0; font-size: 14.8px; font-weight: 750; }
+  .section-meta {
+    margin-top: 2px;
+    font-size: 11.3px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Analytical 2x2 Charts */
+  .charts-2d-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 980px) { .charts-2d-grid { grid-template-columns: 1fr; } }
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .chart-card-head {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .chart-card-title {
+    font-size: 12.9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .chart-readout {
+    font-family: var(--mono);
+    font-size: 10.8px;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .chart-2d-stage {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    background: var(--canvas-bg);
+  }
+  .chart-2d-stage canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+
+  /* Bottom Grid */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1.38fr 0.92fr;
+    gap: 16px;
+  }
+  @media (max-width: 1140px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 500px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 11.1px;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    padding: 7.5px 8px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th {
+    position: sticky;
+    top: 0;
+    background: var(--card-2);
+    color: var(--text-muted);
+    font-family: var(--sans);
+    font-size: 11.1px;
+    font-weight: 700;
+    z-index: 2;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  tbody tr { cursor: pointer; transition: background 0.12s; }
+  tbody tr:hover { background: var(--cyan-soft); }
+  tbody tr.active-row { background: var(--violet-soft); font-weight: 700; }
+
+  .pill-tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-family: var(--sans);
+    font-size: 10.1px;
+    font-weight: 700;
+  }
+  .pill-tag.cyan { background: var(--cyan-soft); color: var(--cyan); }
+  .pill-tag.emerald { background: var(--emerald-soft); color: var(--emerald); }
+  .pill-tag.amber { background: var(--amber-soft); color: var(--amber); }
+  .pill-tag.rose { background: var(--rose-soft); color: var(--rose); }
+  .pill-tag.violet { background: var(--violet-soft); color: var(--violet); }
+
+  .formula-body {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .eq-box {
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8.5px 11px;
+    font-family: var(--mono);
+    font-size: 10.8px;
+    color: var(--text);
+    overflow-x: auto;
+    line-height: 1.62;
+    white-space: pre-wrap;
+  }
+  .eq-note {
+    font-size: 11.3px;
+    color: var(--text-dim);
+    line-height: 1.56;
+  }
+
+  .sim-footer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 4px 0;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11.2px;
+    color: var(--text-dim);
+  }
+  .sim-footer-bar a { color: var(--cyan); text-decoration: none; }
+  .sim-footer-bar a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <!-- Satellite top -->
+          <rect x="11" y="3" width="6" height="3.5" rx="1" fill="#38bdf8"/>
+          <line x1="6.5" y1="4.75" x2="11" y2="4.75" stroke="#93a7c7" stroke-width="1.5"/>
+          <line x1="17" y1="4.75" x2="21.5" y2="4.75" stroke="#93a7c7" stroke-width="1.5"/>
+          <!-- Crossing DL/UL wavefronts -->
+          <line x1="11" y1="7.5" x2="6" y2="20" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="17" y1="7.5" x2="22" y2="20" stroke="#34d399" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="19" y1="20" x2="10.5" y2="8.5" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="2.5 2"/>
+          <!-- Collision burst -->
+          <circle cx="14.5" cy="14" r="3.4" fill="rgba(251,113,133,0.35)" stroke="#fb7185" stroke-width="1.4"/>
+          <!-- Bottom TDD slots -->
+          <rect x="3" y="22" width="7" height="3.4" rx="1" fill="#38bdf8"/>
+          <rect x="10.8" y="22" width="5.4" height="3.4" rx="1" fill="#fb7185"/>
+          <rect x="17" y="22" width="8" height="3.4" rx="1" fill="#34d399"/>
+        </svg>
+      </div>
+      <div>
+        <h1>NTN 전파지연과 TDD 불가능성 시뮬레이터</h1>
+        <p>3GPP Rel-17/18/19 NTN 이중화(Duplexing) 물리 한계 — 장지연(RTT) · 가드 구간(GP) 붕괴 · TA 단말 반이중(HD) 충돌 · 차동 지연(ΔRTT) · 채널 상호성 붕괴 &amp; FDD 비교</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="btn" href="./index.html" title="시뮬레이터 목록으로 돌아가기">← 목록</a>
+      <button class="btn" id="btnExportCsv" type="button" title="현재 NTN TDD 분석 수치·비교 테이블 CSV 저장">⬇ CSV 저장</button>
+      <button class="btn" id="btnReset" type="button" title="기본 LEO TA 반이중 충돌 프리셋으로 초기화">↺ 초기화</button>
+      <button class="btn primary" id="btnTheme" type="button" title="다크/라이트 테마 전환">☀ 라이트 모드</button>
+    </div>
+  </header>
+
+  <!-- CONTROLS CARD -->
+  <section class="controls-card" aria-label="NTN 전파지연 및 TDD 프레임 파라미터 제어">
+
+    <!-- 8 Curated Scenario Presets -->
+    <div class="presets-strip" id="scenarioPresets">
+      <span class="strip-label">대표 시나리오:</span>
+      <button class="preset-chip emerald-active" data-preset="tnStandard" type="button">지상 5G NR TDD (TN 5km · 정상)</button>
+      <button class="preset-chip rose-active" data-preset="leoNaive" type="button">LEO 600 TDD (No TA · GP 붕괴!)</button>
+      <button class="preset-chip amber-active active" data-preset="leoTaCollision" type="button">LEO 600 + TA TDD (단말 HD 충돌!)</button>
+      <button class="preset-chip violet-active" data-preset="leoAlignedSmall" type="button">LEO 정렬 TDD · 소형 50km 빔 (조건부)</button>
+      <button class="preset-chip rose-active" data-preset="leoAlignedWide" type="button">LEO 정렬 TDD · 광역 500km 빔 (ΔRTT 붕괴)</button>
+      <button class="preset-chip amber-active" data-preset="leoLongPeriod" type="button">LEO 초장주기 TDD (P=40ms · 고지연)</button>
+      <button class="preset-chip rose-active" data-preset="geoImpossible" type="button">GEO 35,786km 투명 TDD (RTT 540ms)</button>
+      <button class="preset-chip emerald-active" data-preset="ntnFdd" type="button">3GPP Rel-17 NTN FDD 표준 (충돌 0%)</button>
+    </div>
+
+    <!-- SUB-PANEL 1: ORBIT, FOOTPRINT & PROPAGATION DELAY -->
+    <div class="sub-panel">
+      <div class="sub-panel-head">
+        <div class="sub-panel-title">
+          <span class="dot-badge" style="background:var(--cyan);"></span>
+          <span>1. 위성 궤도 · 스폿빔 풋프린트 &amp; 동적 전파지연 기하 (3GPP TR 38.821)</span>
+        </div>
+        <div class="sub-panel-meta" id="panel1Meta">—</div>
+      </div>
+
+      <div class="controls-grid">
+        <!-- Orbit Altitude & Payload -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label">궤도 고도 (h) · 중계 구조</label>
+            <select class="chart-select" id="payloadSel" title="재생(위성 탑재 gNB) vs 투명(지상 게이트웨이 gNB, 피더링크 추가)">
+              <option value="regenerative">재생 (OBP gNB)</option>
+              <option value="transparent" selected>투명 (Transparent)</option>
+            </select>
+          </div>
+          <div class="preset-row" id="orbitChips">
+            <button class="preset-chip emerald-active" data-alt="0" type="button">TN 0</button>
+            <button class="preset-chip emerald-active" data-alt="340" type="button">VLEO 340</button>
+            <button class="preset-chip emerald-active active" data-alt="600" type="button">LEO 600</button>
+            <button class="preset-chip emerald-active" data-alt="1200" type="button">LEO 1200</button>
+            <button class="preset-chip emerald-active" data-alt="8062" type="button">MEO 8062</button>
+            <button class="preset-chip emerald-active" data-alt="35786" type="button">GEO 35786</button>
+          </div>
+          <div class="control-label-row" style="margin-top:1px;">
+            <label class="control-label" for="elR">셀 중심 앙각 (θ_el)</label>
+            <div class="control-value-box">
+              <input type="number" id="elN" min="10" max="90" step="1" value="30" />
+              <span>°</span>
+            </div>
+          </div>
+          <input type="range" id="elR" class="emerald-range" min="10" max="90" step="1" value="30" />
+          <div class="control-sub-meta" id="metaOrbit">—</div>
+        </div>
+
+        <!-- Spot-Beam Cell Diameter & Gateway Elevation -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="cellDiamR">스폿빔 셀 직경 (D_cell)</label>
+            <div class="control-value-box">
+              <input type="number" id="cellDiamN" min="2" max="1000" step="2" value="200" />
+              <span>km</span>
+            </div>
+          </div>
+          <input type="range" id="cellDiamR" class="amber-range" min="2" max="1000" step="2" value="200" />
+          <div class="preset-row" id="cellChips">
+            <button class="preset-chip amber-active" data-diam="10" type="button">10km</button>
+            <button class="preset-chip amber-active" data-diam="50" type="button">50km</button>
+            <button class="preset-chip amber-active active" data-diam="200" type="button">200km</button>
+            <button class="preset-chip amber-active" data-diam="500" type="button">500km</button>
+            <button class="preset-chip amber-active" data-diam="1000" type="button">1000km</button>
+          </div>
+          <div class="control-label-row" style="margin-top:1px;">
+            <label class="control-label" for="gwElR">게이트웨이 앙각 (투명 피더)</label>
+            <div class="control-value-box">
+              <input type="number" id="gwElN" min="10" max="90" step="1" value="35" />
+              <span>°</span>
+            </div>
+          </div>
+          <input type="range" id="gwElR" min="10" max="90" step="1" value="35" />
+          <div class="control-sub-meta" id="metaCell">—</div>
+        </div>
+
+        <!-- Carrier Frequency & Reciprocity -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="fcN">반송파 주파수 (f_c · 상호성 분석)</label>
+            <div class="control-value-box">
+              <input type="number" id="fcN" min="0.7" max="30" step="0.1" value="2.0" />
+              <span>GHz</span>
+            </div>
+          </div>
+          <div class="preset-row" id="fcChips">
+            <button class="preset-chip active" data-fc="2.0" type="button">S 2G</button>
+            <button class="preset-chip" data-fc="3.5" type="button">3.5G TDD</button>
+            <button class="preset-chip" data-fc="12.0" type="button">Ku 12G</button>
+            <button class="preset-chip" data-fc="20.0" type="button">Ka 20G</button>
+            <button class="preset-chip" data-fc="28.0" type="button">28G</button>
+          </div>
+          <div class="control-label-row" style="margin-top:2px;">
+            <label class="control-label" for="ueSpeedR">단말 이동속도 (v_UE · TN 기준)</label>
+            <div class="control-value-box">
+              <input type="number" id="ueSpeedN" min="0" max="300" step="5" value="30" />
+              <span>km/h</span>
+            </div>
+          </div>
+          <input type="range" id="ueSpeedR" class="violet-range" min="0" max="300" step="5" value="30" />
+          <div class="control-sub-meta" id="metaRecip">—</div>
+        </div>
+
+        <!-- LEO Dynamic Pass Time & Phase Drift Tracking -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="passTimeR">LEO 궤도 통과 시각 (t_pass)</label>
+            <div class="control-value-box">
+              <input type="number" id="passTimeN" min="-240" max="240" step="1" value="0" />
+              <span>s</span>
+            </div>
+          </div>
+          <input type="range" id="passTimeR" class="rose-range" min="-240" max="240" step="1" value="0" />
+          <div class="control-label-row" style="margin-top:2px;">
+            <button class="btn sm rose" id="btnPassPlay" type="button" title="LEO 위성이 하늘을 통과하며 RTT 위상이 연속 드리프트하는 현상을 재생">▶ 궤도 드리프트 재생</button>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--text-muted);cursor:pointer;">
+              <input type="checkbox" id="chkTrackAlign" checked /> 동적 추적
+            </label>
+          </div>
+          <div class="control-sub-meta" id="metaDrift">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-PANEL 2: 5G NR TDD FRAME & DUPLEXING MODE -->
+    <div class="sub-panel">
+      <div class="sub-panel-head">
+        <div class="sub-panel-title">
+          <span class="dot-badge" style="background:var(--rose);"></span>
+          <span>2. 이중화 방식(TDD vs FDD) · 5G NR 프레임 주기(P) &amp; 가드 구간(GP)</span>
+        </div>
+        <div class="sub-panel-meta" id="panel2Meta">—</div>
+      </div>
+
+      <div class="controls-grid cols-3">
+        <!-- Duplexing Mode -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label">이중화·타이밍 제어 모드</label>
+            <span class="control-sub-meta" id="metaModeTag" style="color:var(--amber);font-weight:700;">NTN TA TDD</span>
+          </div>
+          <div class="mode-grid" id="modeBtns">
+            <button class="mode-btn" data-mode="tn_naive" type="button">① TN식 TDD (No TA)<small>GP 내 왕복 대기 · gNB 충돌</small></button>
+            <button class="mode-btn active" data-mode="ntn_ta_fixed" type="button">② NTN TA TDD (고정)<small>UL 정렬 · 단말 HD 충돌</small></button>
+            <button class="mode-btn" data-mode="ntn_aligned" type="button">③ 프레임정렬 TDD (R18)<small>중심 정렬 · ΔRTT/CLI 한계</small></button>
+            <button class="mode-btn" data-mode="fdd" type="button">④ FDD (Rel-17 표준)<small>f_DL/f_UL 분리 · 충돌 0%</small></button>
+          </div>
+        </div>
+
+        <!-- TDD Period & DL Duty Ratio -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="periodR">TDD 전환 주기 (Periodicity P)</label>
+            <div class="control-value-box">
+              <input type="number" id="periodN" min="1.0" max="100" step="0.5" value="5.0" />
+              <span>ms</span>
+            </div>
+          </div>
+          <input type="range" id="periodR" min="1.0" max="100" step="0.5" value="5.0" />
+          <div class="preset-row" id="periodChips">
+            <button class="preset-chip" data-p="2.5" type="button">2.5ms</button>
+            <button class="preset-chip active" data-p="5.0" type="button">5ms NR</button>
+            <button class="preset-chip" data-p="10.0" type="button">10ms</button>
+            <button class="preset-chip" data-p="20.0" type="button">20ms</button>
+            <button class="preset-chip" data-p="40.0" type="button">40ms</button>
+            <button class="preset-chip" data-p="100.0" type="button">100ms</button>
+          </div>
+          <div class="control-label-row" style="margin-top:2px;">
+            <label class="control-label" for="dlRatioR">DL/UL 비율 (DL 비중 · DDDSU≈70%)</label>
+            <div class="control-value-box">
+              <input type="number" id="dlRatioN" min="25" max="85" step="5" value="70" />
+              <span>%</span>
+            </div>
+          </div>
+          <input type="range" id="dlRatioR" min="25" max="85" step="5" value="70" />
+        </div>
+
+        <!-- Guard Periods & RF Switching -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="gpDuR">DL→UL 가드 구간 (T_GP,DU)</label>
+            <div class="control-value-box">
+              <input type="number" id="gpDuN" min="0.05" max="25" step="0.01" value="0.29" />
+              <span>ms</span>
+            </div>
+          </div>
+          <input type="range" id="gpDuR" class="rose-range" min="0.05" max="15" step="0.01" value="0.29" />
+          <div class="preset-row" id="gpChips">
+            <button class="preset-chip rose-active" data-gp="0.14" type="button">0.14ms</button>
+            <button class="preset-chip rose-active active" data-gp="0.29" type="button">0.29ms(NR)</button>
+            <button class="preset-chip rose-active" data-gp="0.60" type="button">0.60ms</button>
+            <button class="preset-chip rose-active" data-gp="1.50" type="button">1.5ms</button>
+            <button class="preset-chip rose-active" data-gp="3.50" type="button">3.5ms</button>
+            <button class="preset-chip rose-active" data-gp="10.0" type="button">10ms</button>
+          </div>
+          <div class="control-label-row" style="margin-top:2px;">
+            <label class="control-label" for="gpUdR">UL→DL 가드 (T_GP,UD · N_TA,off)</label>
+            <div class="control-value-box">
+              <input type="number" id="gpUdN" min="0.00" max="5.0" step="0.01" value="0.02" />
+              <span>ms</span>
+            </div>
+          </div>
+          <input type="range" id="gpUdR" class="amber-range" min="0.00" max="5.0" step="0.01" value="0.02" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VERDICT BANNER -->
+  <div class="verdict-banner fail" id="verdictBanner" role="status">
+    <div class="verdict-text" id="verdictText">계산 중…</div>
+    <div class="verdict-badges" id="verdictBadges"></div>
+  </div>
+
+  <!-- 6-CARD KPI STRIP -->
+  <section class="kpi-grid" aria-label="핵심 NTN TDD 물리 지표">
+    <div class="kpi-card" id="kpiCard1" style="--accent: var(--rose);">
+      <div class="kpi-title"><span>TDD 운용 판정</span><span class="status-pill fail" id="kpi1Pill">불가능</span></div>
+      <div class="kpi-main" id="kpi1Val">—</div>
+      <div class="kpi-sub" id="kpi1Sub">—</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--cyan);">
+      <div class="kpi-title"><span>왕복 전파지연 (RTT)</span><span class="status-pill info" id="kpi2Pill">체공 프레임</span></div>
+      <div class="kpi-main" id="kpi2Val">—</div>
+      <div class="kpi-sub" id="kpi2Sub">—</div>
+    </div>
+    <div class="kpi-card" id="kpiCard3" style="--accent: var(--amber);">
+      <div class="kpi-title"><span>셀 내 무충돌 단말 비율</span><span class="status-pill warn" id="kpi3Pill">ΔRTT</span></div>
+      <div class="kpi-main" id="kpi3Val">—</div>
+      <div class="kpi-sub" id="kpi3Sub">—</div>
+    </div>
+    <div class="kpi-card" id="kpiCard4" style="--accent: var(--emerald);">
+      <div class="kpi-title"><span>유효 시간 효율 (η_eff)</span><span class="status-pill safe" id="kpi4Pill">vs FDD</span></div>
+      <div class="kpi-main" id="kpi4Val">—</div>
+      <div class="kpi-sub" id="kpi4Sub">—</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--violet);">
+      <div class="kpi-title"><span>RTT 위상 드리프트 속도</span><span class="status-pill warn" id="kpi5Pill">LEO 이동</span></div>
+      <div class="kpi-main" id="kpi5Val">—</div>
+      <div class="kpi-sub" id="kpi5Sub">—</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--rose);">
+      <div class="kpi-title"><span>채널 상호성 비 (RTT/T_c)</span><span class="status-pill fail" id="kpi6Pill">상호성 붕괴</span></div>
+      <div class="kpi-main" id="kpi6Val">—</div>
+      <div class="kpi-sub" id="kpi6Sub">—</div>
+    </div>
+  </section>
+
+  <!-- PRIMARY VISUAL STAGE -->
+  <section class="viz-main-grid">
+
+    <!-- LEFT PANEL: SPACETIME WAVEFRONT & SLOT COLLISION DIAGRAM -->
+    <article class="panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <h2><span class="dot-badge" style="background:var(--cyan);"></span>시공간 전파 다이어그램 (Spacetime DL/UL Wavefronts &amp; Slot Collision)</h2>
+          <p>위성(gNB) ↔ 지상 단말(Near/Center/Far UE) 사이를 비행하는 다중 프레임과 가드구간 붕괴 · 반이중 TX/RX 충돌 실시간 시각화</p>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn sm primary" id="btnAnimToggle" type="button">⏸ 일시정지</button>
+          <button class="btn sm" id="btnPngSpace" type="button">📷 PNG</button>
+        </div>
+      </div>
+
+      <div class="panel-toolbar">
+        <div class="toolbar-group" id="speedBtns">
+          <span class="strip-label" style="margin-right:2px;">재생 속도</span>
+          <button class="tab-pill" data-speed="0.25" type="button">0.25×</button>
+          <button class="tab-pill active" data-speed="0.6" type="button">0.6×</button>
+          <button class="tab-pill" data-speed="1.2" type="button">1.2×</button>
+          <button class="tab-pill" data-speed="2.5" type="button">2.5×</button>
+        </div>
+        <div class="toolbar-group" id="ueFocusBtns">
+          <span class="strip-label" style="margin-right:2px;">단말 트랙</span>
+          <button class="tab-pill active" data-ueview="all3" type="button">Near · Center · Far 3종</button>
+          <button class="tab-pill" data-ueview="probe" type="button">선택 프로브 집중</button>
+        </div>
+      </div>
+
+      <div class="canvas-stage" id="spaceStage">
+        <canvas id="spaceCanvas"></canvas>
+        <div class="canvas-tooltip" id="spaceTooltip"></div>
+      </div>
+
+      <div class="panel-status-strip" id="spaceStatus">
+        <span>—</span>
+        <span>마우스 오버: 시공간 슬롯·충돌 세부 정보</span>
+      </div>
+    </article>
+
+    <!-- RIGHT PANEL: MODULO-P PHASE WHEEL, SPOT-BEAM FOOTPRINT & CLI -->
+    <article class="panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <h2><span class="dot-badge" style="background:var(--rose);"></span>Modulo-P 위상 휠 · 스폿빔 반이중(HD) 충돌 지도 &amp; CLI</h2>
+          <p>φ = RTT mod P 안전창 이탈과 빔 풋프린트 충돌 분포 (클릭·드래그로 UE 탐침)</p>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn sm" id="btnPngPhase" type="button">📷 PNG</button>
+        </div>
+      </div>
+
+      <div class="panel-toolbar">
+        <div class="toolbar-group" id="rightTabBtns">
+          <button class="tab-pill active" data-rtab="split" type="button">위상 휠 + 풋프린트</button>
+          <button class="tab-pill" data-rtab="wheel" type="button">위상 휠 확대</button>
+          <button class="tab-pill" data-rtab="footprint" type="button">풋프린트 확대</button>
+          <button class="tab-pill" data-rtab="cli" type="button">TN–NTN CLI 간섭</button>
+        </div>
+        <span class="control-sub-meta" id="probeMeta">프로브: 셀 중심</span>
+      </div>
+
+      <div class="canvas-stage" id="phaseStage">
+        <canvas id="phaseCanvas"></canvas>
+        <div class="canvas-tooltip" id="phaseTooltip"></div>
+      </div>
+
+      <div class="panel-status-strip" id="phaseStatus">
+        <span>—</span>
+        <span>풋프린트 클릭/드래그 → 임의 UE 위치 지연·충돌 실시간 탐침</span>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- ANALYTICAL CHARTS SECTION BAR -->
+  <div class="section-bar">
+    <div>
+      <h2>정량적 물리 한계 분석 차트 (4대 TDD 불가능성 근거)</h2>
+      <div class="section-meta" id="chartsMeta">고도/앙각별 효율 붕괴 · LEO 동적 통과 드리프트 · 주기(P)×빔직경(D_cell) 실현 가능성 지도 · 채널 상호성(T_c vs RTT)</div>
+    </div>
+    <div class="toolbar-group">
+      <button class="btn sm" id="btnToggleC1Axis" type="button">차트1 X축: 궤도 고도 (전환→앙각)</button>
+    </div>
+  </div>
+
+  <!-- 2x2 ANALYTICAL CHARTS GRID -->
+  <section class="charts-2d-grid">
+
+    <!-- Chart 1: Efficiency vs Orbit Altitude / Elevation -->
+    <article class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title"><span class="dot-badge" style="background:var(--cyan);"></span><span id="c1Title">1. 궤도 고도별 TDD 유효 효율 vs FDD (GP 오버헤드 붕괴)</span></div>
+        <div class="chart-readout">
+          <span id="c1Readout">—</span>
+          <button class="btn sm" data-png="chart1Canvas" type="button">📷</button>
+        </div>
+      </div>
+      <div class="chart-2d-stage">
+        <canvas id="chart1Canvas"></canvas>
+        <div class="canvas-tooltip" id="chart1Tooltip"></div>
+      </div>
+    </article>
+
+    <!-- Chart 2: LEO Pass Dynamic RTT Drift & Safe Fraction -->
+    <article class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title"><span class="dot-badge" style="background:var(--amber);"></span><span>2. 위성 통과 중 RTT 위상 드리프트 &amp; 셀 무충돌 비율 (클릭→시각 이동)</span></div>
+        <div class="chart-readout">
+          <span id="c2Readout">—</span>
+          <button class="btn sm" data-png="chart2Canvas" type="button">📷</button>
+        </div>
+      </div>
+      <div class="chart-2d-stage">
+        <canvas id="chart2Canvas"></canvas>
+        <div class="canvas-tooltip" id="chart2Tooltip"></div>
+      </div>
+    </article>
+
+    <!-- Chart 3: Feasibility Heatmap (P vs D_cell) -->
+    <article class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title"><span class="dot-badge" style="background:var(--violet);"></span><span>3. TDD 실현 가능성 맵: 주기(P) × 빔 직경(D_cell) (클릭→즉시 적용)</span></div>
+        <div class="chart-readout">
+          <span id="c3Readout">—</span>
+          <button class="btn sm" data-png="chart3Canvas" type="button">📷</button>
+        </div>
+      </div>
+      <div class="chart-2d-stage">
+        <canvas id="chart3Canvas"></canvas>
+        <div class="canvas-tooltip" id="chart3Tooltip"></div>
+      </div>
+    </article>
+
+    <!-- Chart 4: Channel Reciprocity Breakdown (RTT vs T_c) -->
+    <article class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title"><span class="dot-badge" style="background:var(--rose);"></span><span>4. TDD 채널 상호성 붕괴: RTT vs 가간섭 시간 T_c (f_c 스윕)</span></div>
+        <div class="chart-readout">
+          <span id="c4Readout">—</span>
+          <button class="btn sm" data-png="chart4Canvas" type="button">📷</button>
+        </div>
+      </div>
+      <div class="chart-2d-stage">
+        <canvas id="chart4Canvas"></canvas>
+        <div class="canvas-tooltip" id="chart4Tooltip"></div>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- BOTTOM GRID: SCENARIO COMPARISON TABLE & FORMULAS -->
+  <section class="bottom-grid">
+    <!-- Scenario Comparison Table -->
+    <article class="panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <h2><span class="dot-badge" style="background:var(--emerald);"></span>지상망(TN) vs NTN 궤도·이중화 방식 정량 비교 (행 클릭 → 프리셋 즉시 로드)</h2>
+          <p>모든 수치는 공통 물리 상수 및 Exact Modulo-P 반이중 정리로 실시간 계산됩니다</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>시나리오</th>
+              <th>이중화</th>
+              <th>RTT (ms)</th>
+              <th>ΔRTT (ms)</th>
+              <th>체공 프레임</th>
+              <th>필요 GP</th>
+              <th>안전 단말</th>
+              <th>유효 효율</th>
+              <th>RTT/T_c</th>
+              <th>판정</th>
+            </tr>
+          </thead>
+          <tbody id="compareTableBody"></tbody>
+        </table>
+      </div>
+    </article>
+
+    <!-- Exact Mathematical Formulations & 3GPP Summary -->
+    <article class="panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <h2><span class="dot-badge" style="background:var(--violet);"></span>핵심 물리 수식 &amp; 3GPP Rel-17/18/19 표준 결론</h2>
+          <p>왜 3GPP Rel-17 NTN은 FDD 전용을 채택했으며, TDD는 어떤 조건에서만 제한적으로 가능한가?</p>
+        </div>
+      </div>
+      <div class="formula-body">
+        <div class="eq-box"><strong>① 구면 지구 경사거리 · 공통 RTT · 차동 지연(ΔRTT)</strong>
+d(θ) = √(R_E² sin²θ + h² + 2 R_E h) − R_E sinθ
+RTT_i = 2·(τ_feeder + d_i / c),   ΔRTT = 2·(d_far − d_near) / c
+ḋ = ± v_orb · (R_E / (R_E+h)) · cosθ,   |d(RTT)/dt| = 2|ḋ| / c</div>
+
+        <div class="eq-box"><strong>② TN식 TDD (No TA) 가드 구간 한계</strong>
+R_max,TDD = c · (T_GP,DU − t_sw) / 2
+(5G NR T_GP=0.29ms → R_max ≈ 40 km ≪ LEO 600~1,900 km!)
+RTT > T_GP,DU ⇒ 상향링크가 위성(gNB) 다음 DL 송신 슬롯에 직격(자기간섭)</div>
+
+        <div class="eq-box"><strong>③ NTN TA 적용 시 Modulo-P 단말 반이중(HD) 충돌 정리</strong>
+gNB UL 정렬을 위해 UE가 T_TA = RTT_i만큼 앞당겨 송신하면,
+UE 국소 시계에서 UL TX 구간은 φ_i = RTT_i mod P 만큼 후퇴:
+  무충돌 필요충분조건:  φ_i ∈ [0, T_GP,DU] ∪ [P − T_GP,UD, P)
+  셀 전체 무충돌 조건:  T_GP,DU + T_GP,UD ≥ ΔRTT + 2·t_sw
+(고정 프레임에서는 LEO가 ~40 μs/s 드리프트하며 안전 위상창을 즉시 이탈!)</div>
+
+        <div class="eq-box"><strong>④ 채널 상호성(Reciprocity) 붕괴 &amp; 3GPP 표준 결론</strong>
+f_D = (f_c/c)|ḋ|,  T_c ≈ 0.423 / f_D   (LEO 2GHz: T_c ≈ 10 μs ≪ RTT ~10 ms)
+위성 1 RTT 이동거리 Δs = v_orb · RTT ≈ 50~180 m (> 300~10,000 λ)
+• Rel-17 NTN: FDD 전용 (n255/n256) — 지연·ΔRTT와 무관, GP=0, HD 충돌 0%
+• Rel-18/19 TDD 연구: 소형 스폿빔 + 동적 프레임 정렬 + 대형 GP/장주기 또는
+  단말별 반이중 스케줄링(HD-TDD) 시 제한적 운용(CLI·지연·효율 페널티 수반)</div>
+
+        <div class="eq-note">
+          ※ 물리 상수: R_E = 6,371.0 km, μ = 398,600.4418 km³/s², c = 299,792.458 km/s, RF 스위칭 시간 t_sw = 13 μs (3GPP TS 38.133 / N_TA,offset 기준).
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="sim-footer-bar">
+    <span>NTN Propagation Delay &amp; TDD Impossibility Simulator · Zero-Dependency Canvas 2D · 3GPP TR 38.821 / Rel-17·18·19</span>
+    <span><a href="./index.html">← SatCom Basic Sims 목록으로</a> · <a href="./ntn-ofdma-ta-harq-simulator.html">연계: 3GPP NTN TA·HARQ 시뮬레이터 →</a></span>
+  </footer>
+
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ================= PHYSICAL CONSTANTS ================= */
+  const RE = 6371.0;          // Earth mean radius [km]
+  const MU = 398600.4418;     // Earth GM [km^3/s^2]
+  const C_KMS = 299792.458;   // Speed of light [km/s]
+  const C_KM_MS = C_KMS / 1000.0; // km per ms (~299.792458)
+  const DEG = Math.PI / 180;
+  const RAD = 180 / Math.PI;
+  const T_SW_MS = 0.013;      // 5G NR RF TX/RX switch guard (~13 us)
+
+  /* ================= STATE & PRESETS ================= */
+  const PRESETS = {
+    tnStandard: {
+      name: '지상 5G NR TDD (TN 5km)',
+      altKm: 0, payload: 'regenerative', elDeg: 45, gwElDeg: 45, cellDiamKm: 10,
+      fcGHz: 3.5, ueSpeedKmh: 30, passTimeS: 0, trackAlign: true,
+      mode: 'ntn_ta_fixed', periodMs: 5.0, dlRatioPct: 70, gpDuMs: 0.29, gpUdMs: 0.02
+    },
+    leoNaive: {
+      name: 'LEO 600 TDD (No TA · GP 붕괴)',
+      altKm: 600, payload: 'regenerative', elDeg: 30, gwElDeg: 35, cellDiamKm: 200,
+      fcGHz: 2.0, ueSpeedKmh: 30, passTimeS: 0, trackAlign: true,
+      mode: 'tn_naive', periodMs: 5.0, dlRatioPct: 70, gpDuMs: 0.29, gpUdMs: 0.02
+    },
+    leoTaCollision: {
+      name: 'LEO 600 + TA TDD (단말 HD 충돌)',
+      altKm: 600, payload: 'transparent', elDeg: 30, gwElDeg: 35, cellDiamKm: 200,
+      fcGHz: 2.0, ueSpeedKmh: 30, passTimeS: 0, trackAlign: true,
+      mode: 'ntn_ta_fixed', periodMs: 5.0, dlRatioPct: 70, gpDuMs: 0.29, gpUdMs: 0.02
+    },
+    leoAlignedSmall: {
+      name: 'LEO 정렬 TDD · 소형 50km 빔',
+      altKm: 600, payload: 'regenerative', elDeg: 45, gwElDeg: 45, cellDiamKm: 50,
+      fcGHz: 2.0, ueSpeedKmh: 30, passTimeS: 0, trackAlign: true,
+      mode: 'ntn_aligned', periodMs: 5.0, dlRatioPct: 70, gpDuMs: 0.45, gpUdMs: 0.05
+    },
+    leoAlignedWide: {
+      name: 'LEO 정렬 TDD · 광역 500km 빔',
+      altKm: 600, payload: 'transparent', elDeg: 25, gwElDeg: 30, cellDiamKm: 500,
+      fcGHz: 2.0, ueSpeedKmh: 30, passTimeS: 0, trackAlign: true,
+      mode: 'ntn_aligned', periodMs: 5.0, dlRatioPct: 70, gpDuMs: 0.50, gpUdMs: 0.05
+    },
+    leoLongPeriod: {
+      name: 'LEO 초장주기 TDD (P=40ms)',
+      altKm: 600, payload: 'transparent', elDeg: 25, gwElDeg: 30, cellDiamKm: 500,
+      fcGHz: 2.0, ueSpeedKmh: 30, passTimeS: 0, trackAlign: true,
+      mode: 'ntn_aligned', periodMs: 40.0, dlRatioPct: 70, gpDuMs: 3.60, gpUdMs: 0.20
+    },
+    geoImpossible: {
+      name: 'GEO 35,786km 투명 TDD',
+      altKm: 35786, payload: 'transparent', elDeg: 30, gwElDeg: 35, cellDiamKm: 500,
+      fcGHz: 2.0, ueSpeedKmh: 30, passTimeS: 0, trackAlign: true,
+      mode: 'ntn_ta_fixed', periodMs: 5.0, dlRatioPct: 70, gpDuMs: 0.29, gpUdMs: 0.02
+    },
+    ntnFdd: {
+      name: '3GPP Rel-17 NTN FDD 표준',
+      altKm: 600, payload: 'transparent', elDeg: 30, gwElDeg: 35, cellDiamKm: 500,
+      fcGHz: 2.0, ueSpeedKmh: 30, passTimeS: 0, trackAlign: true,
+      mode: 'fdd', periodMs: 5.0, dlRatioPct: 70, gpDuMs: 0.29, gpUdMs: 0.02
+    }
+  };
+
+  const state = {
+    activePreset: 'leoTaCollision',
+    ...PRESETS.leoTaCollision,
+    // Interactive UI state
+    animPlaying: true,
+    animSpeed: 0.6,
+    simClockMs: 0,
+    passPlaying: false,
+    ueView: 'all3',     // 'all3' | 'probe'
+    rightTab: 'split',  // 'split' | 'wheel' | 'footprint' | 'cli'
+    c1Axis: 'alt',      // 'alt' | 'el'
+    probeNormX: 0,      // [-1, 1] radial along footprint (-1=Near, +1=Far)
+    probeNormY: 0,      // [-1, 1] cross-radial
+    draggingProbe: false
+  };
+
+  /* ================= THEME HANDLING ================= */
+  const btnTheme = document.getElementById('btnTheme');
+  let theme = 'dark';
+  try {
+    const saved = localStorage.getItem('satcom-sims-theme');
+    if (saved === 'light' || saved === 'dark') theme = saved;
+  } catch (_) {}
+
+  function applyTheme(t) {
+    theme = t;
+    document.documentElement.setAttribute('data-theme', t);
+    btnTheme.textContent = t === 'dark' ? '☀ 라이트 모드' : '🌙 다크 모드';
+    try { localStorage.setItem('satcom-sims-theme', t); } catch (_) {}
+    renderAll();
+  }
+  btnTheme.addEventListener('click', () => applyTheme(theme === 'dark' ? 'light' : 'dark'));
+
+  function getPalette() {
+    const isLight = theme === 'light';
+    return {
+      isLight,
+      bg: isLight ? '#fbfdff' : '#091020',
+      card: isLight ? '#ffffff' : '#111c33',
+      card2: isLight ? '#f4f8fe' : '#16233d',
+      text: isLight ? '#0f172a' : '#e6eefb',
+      muted: isLight ? '#475a78' : '#93a7c7',
+      dim: isLight ? '#6f82a2' : '#647aa0',
+      grid: isLight ? 'rgba(15, 23, 42, 0.09)' : 'rgba(148, 163, 184, 0.14)',
+      axis: isLight ? 'rgba(15, 23, 42, 0.36)' : 'rgba(148, 163, 184, 0.42)',
+      border: isLight ? '#d7e1f0' : '#233354',
+      cyan: isLight ? '#0284c7' : '#38bdf8',
+      cyanFill: isLight ? 'rgba(2, 132, 199, 0.22)' : 'rgba(56, 189, 248, 0.26)',
+      emerald: isLight ? '#059669' : '#34d399',
+      emeraldFill: isLight ? 'rgba(5, 150, 105, 0.22)' : 'rgba(52, 211, 153, 0.26)',
+      amber: isLight ? '#ea580c' : '#fb923c',
+      amberFill: isLight ? 'rgba(234, 88, 12, 0.22)' : 'rgba(251, 146, 60, 0.25)',
+      rose: isLight ? '#e11d48' : '#fb7185',
+      roseFill: isLight ? 'rgba(225, 29, 72, 0.28)' : 'rgba(251, 113, 133, 0.34)',
+      violet: isLight ? '#7c3aed' : '#a78bfa',
+      violetFill: isLight ? 'rgba(124, 58, 237, 0.20)' : 'rgba(167, 139, 250, 0.25)',
+      gold: isLight ? '#ca8a04' : '#facc15',
+      gpFill: isLight ? 'rgba(100, 116, 139, 0.18)' : 'rgba(148, 163, 184, 0.16)'
+    };
+  }
+
+  /* ================= EXACT PHYSICS ENGINE ================= */
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function posMod(a, m) { return ((a % m) + m) % m; }
+
+  // Spherical Earth slant range [km] from altitude h [km] and elevation angle elDeg [deg]
+  function slantRangeKm(hKm, elDeg) {
+    if (hKm <= 0) return 0;
+    const el = clamp(elDeg, 0, 90) * DEG;
+    const sinE = Math.sin(el);
+    return Math.sqrt(RE * RE * sinE * sinE + hKm * hKm + 2 * RE * hKm) - RE * sinE;
+  }
+
+  // Geocentric central angle psi [rad] from nadir to ground point at elevation elDeg
+  function centralAngleRad(hKm, elDeg) {
+    if (hKm <= 0) return 0;
+    const el = clamp(elDeg, 0, 90) * DEG;
+    const cosArg = clamp((RE / (RE + hKm)) * Math.cos(el), -1, 1);
+    return Math.max(0, Math.acos(cosArg) - el);
+  }
+
+  // Exact slant range from central angle psi [rad]
+  function slantRangeFromPsi(hKm, psiRad) {
+    const rs = RE + hKm;
+    return Math.sqrt(Math.max(0, RE * RE + rs * rs - 2 * RE * rs * Math.cos(psiRad)));
+  }
+
+  // Elevation angle [deg] from central angle psi [rad]
+  function elDegFromPsi(hKm, psiRad) {
+    if (hKm <= 0) return 0;
+    const rs = RE + hKm;
+    const num = rs * Math.cos(psiRad) - RE;
+    const den = rs * Math.sin(Math.abs(psiRad));
+    return Math.atan2(num, den) * RAD;
+  }
+
+  // Exact circular arc overlap on [0, P)
+  // Returns { overlapMs, segments: [[a, b], ...] }
+  function circularOverlap(startA, lenA, startB, lenB, P) {
+    if (lenA <= 1e-9 || lenB <= 1e-9 || P <= 1e-9) return { overlapMs: 0, segments: [] };
+    const sA = posMod(startA, P);
+    const sB = posMod(startB, P);
+    const segA = (sA + lenA <= P + 1e-9)
+      ? [[sA, Math.min(P, sA + lenA)]]
+      : [[sA, P], [0, sA + lenA - P]];
+    const segB = (sB + lenB <= P + 1e-9)
+      ? [[sB, Math.min(P, sB + lenB)]]
+      : [[sB, P], [0, sB + lenB - P]];
+    let total = 0;
+    const segments = [];
+    for (const a of segA) {
+      for (const b of segB) {
+        const lo = Math.max(a[0], b[0]);
+        const hi = Math.min(a[1], b[1]);
+        if (hi - lo > 1e-9) {
+          total += (hi - lo);
+          segments.push([lo, hi]);
+        }
+      }
+    }
+    return { overlapMs: total, segments };
+  }
+
+  // Compute effective dynamic elevation & radial velocity given passTimeS
+  // When passTimeS === 0, elevation equals user's elDeg (nominal snapshot).
+  // When passTimeS != 0 (for LEO/MEO), satellite moves along ground track from nominal psi0.
+  function computeDynamicGeometry(cfg) {
+    const h = cfg.altKm;
+    if (h <= 0) {
+      // Terrestrial network (TN): cell radius = cellDiamKm / 2
+      const rCell = Math.max(0.5, cfg.cellDiamKm / 2);
+      const dNear = Math.min(0.15, rCell * 0.05);
+      const dCenter = rCell * 0.5;
+      const dFar = rCell;
+      return {
+        isTN: true,
+        hKm: 0,
+        vOrbKmS: 0,
+        omegaRadS: 0,
+        elCenterDeg: 0,
+        psiCenterRad: 0,
+        psiHorizonRad: 0,
+        dNearKm: dNear,
+        dCenterKm: dCenter,
+        dFarKm: dFar,
+        dFeederKm: 0,
+        tauFeederMs: 0,
+        tauNearMs: dNear / C_KM_MS,
+        tauCenterMs: dCenter / C_KM_MS,
+        tauFarMs: dFar / C_KM_MS,
+        rttNearMs: 2 * dNear / C_KM_MS,
+        rttCenterMs: 2 * dCenter / C_KM_MS,
+        rttFarMs: 2 * dFar / C_KM_MS,
+        rttCenterNominalMs: 2 * dCenter / C_KM_MS,
+        deltaRttMs: 2 * (dFar - dNear) / C_KM_MS,
+        vRadialKmS: 0,
+        rttDriftUsPerS: 0,
+        dopplerHz: (cfg.fcGHz * 1e9) * ((cfg.ueSpeedKmh / 3.6) / (C_KMS * 1000)),
+        satMovePerRttM: 0
+      };
+    }
+
+    const rs = RE + h;
+    const vOrbKmS = Math.sqrt(MU / rs);
+    // For GEO (35786 km), Earth co-rotates -> relative orbital angular rate = 0
+    const isGeo = Math.abs(h - 35786) < 200;
+    const omegaRadS = isGeo ? 0 : (vOrbKmS / rs);
+
+    const psiHor = Math.acos(clamp(RE / rs, -1, 1));
+    const psiMaxSafe = Math.max(0.001, psiHor - 10 * DEG * 0.02); // allow down to ~5 deg during pass
+    const psi0 = centralAngleRad(h, cfg.elDeg);
+
+    // Dynamic pass along-track position: starts at psi0 when passTimeS = 0
+    // Moving toward nadir then past nadir: signed central angle psiSigned
+    const psiSigned = psi0 - omegaRadS * (cfg.passTimeS || 0);
+    const psiC = clamp(Math.abs(psiSigned), 0, centralAngleRad(h, 5));
+    const elNowDeg = clamp(elDegFromPsi(h, psiC), 5, 90);
+
+    const rbKm = Math.max(1, cfg.cellDiamKm / 2);
+    const dPsiBeam = rbKm / RE;
+    const psiNear = Math.max(0, psiC - dPsiBeam);
+    const psiFar = Math.min(psiHor - 0.0005, psiC + dPsiBeam);
+
+    const dNearKm = slantRangeFromPsi(h, psiNear);
+    const dCenterKm = slantRangeFromPsi(h, psiC);
+    const dFarKm = slantRangeFromPsi(h, psiFar);
+
+    const dCenterNominalKm = slantRangeFromPsi(h, psi0);
+    const dFeederKm = (cfg.payload === 'transparent') ? slantRangeKm(h, cfg.gwElDeg) : 0;
+    const tauFeederMs = dFeederKm / C_KM_MS;
+
+    const tauNearMs = tauFeederMs + dNearKm / C_KM_MS;
+    const tauCenterMs = tauFeederMs + dCenterKm / C_KM_MS;
+    const tauFarMs = tauFeederMs + dFarKm / C_KM_MS;
+    const tauCenterNomMs = tauFeederMs + dCenterNominalKm / C_KM_MS;
+
+    // Range rate |d_dot| = v_orb * (RE/rs) * cos(el) for non-GEO
+    const signMove = (psiSigned >= 0) ? -1 : 1; // approaching (-), receding (+)
+    const vRadialKmS = isGeo ? 0 : (signMove * vOrbKmS * (RE / rs) * Math.cos(elNowDeg * DEG));
+    const rttDriftUsPerS = Math.abs(2 * vRadialKmS / C_KMS) * 1e6; // us / s
+
+    // Doppler for reciprocity analysis: orbital motion + local UE mobility
+    const fOrbDoppler = isGeo ? 0 : (cfg.fcGHz * 1e9) * (Math.abs(vRadialKmS) / C_KMS);
+    const fUeDoppler = (cfg.fcGHz * 1e9) * ((cfg.ueSpeedKmh / 3.6) / (C_KMS * 1000));
+    const dopplerHz = Math.max(1, fOrbDoppler + fUeDoppler);
+
+    const rttCenterMs = 2 * tauCenterMs;
+    const satMovePerRttM = (isGeo ? 0 : vOrbKmS * 1000) * (rttCenterMs / 1000);
+
+    return {
+      isTN: false,
+      isGeo,
+      hKm: h,
+      rs,
+      vOrbKmS,
+      omegaRadS,
+      elCenterDeg: elNowDeg,
+      psiCenterRad: psiC,
+      psiNominalRad: psi0,
+      psiHorizonRad: psiHor,
+      dNearKm,
+      dCenterKm,
+      dFarKm,
+      dFeederKm,
+      tauFeederMs,
+      tauNearMs,
+      tauCenterMs,
+      tauFarMs,
+      rttNearMs: 2 * tauNearMs,
+      rttCenterMs,
+      rttFarMs: 2 * tauFarMs,
+      rttCenterNominalMs: 2 * tauCenterNomMs,
+      deltaRttMs: 2 * (tauFarMs - tauNearMs),
+      vRadialKmS,
+      rttDriftUsPerS,
+      dopplerHz,
+      fOrbDoppler,
+      fUeDoppler,
+      satMovePerRttM
+    };
+  }
+
+  // Compute exact slant range & RTT for a 2D point (normX, normY) in unit disk of spot beam
+  function uePointDelay(cfg, geom, normX, normY) {
+    const r2 = normX * normX + normY * normY;
+    const scale = r2 > 1 ? 1 / Math.sqrt(r2) : 1;
+    const nx = normX * scale;
+    const ny = normY * scale;
+
+    if (geom.isTN) {
+      const rCell = Math.max(0.5, cfg.cellDiamKm / 2);
+      const dKm = Math.max(0.1, Math.hypot(nx, ny) * rCell);
+      const tauMs = dKm / C_KM_MS;
+      return { dKm, tauMs, rttMs: 2 * tauMs, elDeg: 0, nx, ny };
+    }
+
+    const rbKm = Math.max(1, cfg.cellDiamKm / 2);
+    const dxRad = (nx * rbKm) / RE;
+    const dyRad = (ny * rbKm) / RE;
+    const cosPsi = clamp(Math.cos(geom.psiCenterRad + dxRad) * Math.cos(dyRad), -1, 1);
+    const psi = Math.min(geom.psiHorizonRad - 0.0005, Math.acos(cosPsi));
+    const dKm = slantRangeFromPsi(geom.hKm, psi);
+    const elDeg = clamp(elDegFromPsi(geom.hKm, psi), 0, 90);
+    const tauMs = geom.tauFeederMs + dKm / C_KM_MS;
+    return { dKm, tauMs, rttMs: 2 * tauMs, elDeg, nx, ny };
+  }
+
+  // Compute TDD frame structure
+  function computeFrame(cfg) {
+    const P = Math.max(0.5, cfg.periodMs);
+    const gpDu = Math.max(0, cfg.gpDuMs);
+    const gpUd = Math.max(0, cfg.gpUdMs);
+    const gpTotal = gpDu + gpUd;
+    const gpOverflowFrame = gpTotal >= P - 0.04;
+    const activeMs = Math.max(0, P - gpTotal);
+    const dlFrac = clamp(cfg.dlRatioPct / 100, 0.15, 0.90);
+    const tDL = activeMs * dlFrac;
+    const tUL = activeMs * (1 - dlFrac);
+    const etaRaw = P > 0 ? activeMs / P : 0;
+    return { P, gpDu, gpUd, gpTotal, gpOverflowFrame, activeMs, tDL, tUL, etaRaw };
+  }
+
+  // Evaluate single UE collision status given frame, geom, mode, and UE's RTT
+  function evalUeStatus(cfg, geom, frame, rttUeMs) {
+    const { P, gpDu, gpUd, gpTotal, gpOverflowFrame, tDL, tUL } = frame;
+
+    if (cfg.mode === 'fdd') {
+      return {
+        safe: true,
+        warn: false,
+        collisionMs: 0,
+        collisionPct: 0,
+        reason: 'FDD 직교 주파수 분리',
+        phiMs: posMod(rttUeMs, P),
+        ueRxStart: 0,
+        ueRxLen: tDL,
+        ueTxStart: tDL + gpDu,
+        ueTxLen: tUL,
+        overlapSegments: [],
+        gnbCollisionMs: 0
+      };
+    }
+
+    if (gpOverflowFrame) {
+      return {
+        safe: false,
+        warn: false,
+        collisionMs: P,
+        collisionPct: 100,
+        reason: 'GP ≥ 프레임 주기 P',
+        phiMs: posMod(rttUeMs, P),
+        ueRxStart: 0,
+        ueRxLen: 0,
+        ueTxStart: 0,
+        ueTxLen: 0,
+        overlapSegments: [[0, P]],
+        gnbCollisionMs: P
+      };
+    }
+
+    if (cfg.mode === 'tn_naive') {
+      // No NTN TA: UE receives DL [tau, tau+tDL], waits t_sw, transmits UL [tau+tDL+t_sw, tau+tDL+t_sw+tUL]
+      // UL arrives at gNB at [rtt + tDL + t_sw, rtt + tDL + t_sw + tUL]
+      const arrivalStart = rttUeMs + tDL + T_SW_MS;
+      const gnbDlOv = circularOverlap(0, tDL, arrivalStart, tUL, P);
+      const excessOverGp = Math.max(0, rttUeMs + T_SW_MS - gpDu);
+      const inWindow = (rttUeMs + T_SW_MS <= gpDu + 1e-6);
+      const warnMargin = inWindow && (gpDu - (rttUeMs + T_SW_MS) < T_SW_MS);
+      const collisionMs = inWindow ? 0 : Math.max(gnbDlOv.overlapMs, Math.min(tUL, excessOverGp));
+      const collisionPct = tUL > 1e-6 ? clamp((collisionMs / tUL) * 100, 0, 100) : 100;
+      return {
+        safe: inWindow && !warnMargin,
+        warn: warnMargin,
+        collisionMs,
+        collisionPct,
+        reason: inWindow ? 'GP 내 정상 수신' : (gnbDlOv.overlapMs > 1e-4 ? 'gNB DL 자기간섭 충돌' : 'gNB UL 슬롯 이탈'),
+        phiMs: posMod(rttUeMs, P),
+        ueRxStart: 0,
+        ueRxLen: tDL,
+        ueTxStart: posMod(tDL + T_SW_MS, P),
+        ueTxLen: tUL,
+        gnbUlArrivalStart: posMod(arrivalStart, P),
+        overlapSegments: gnbDlOv.segments,
+        gnbCollisionMs: gnbDlOv.overlapMs
+      };
+    }
+
+    // Mode 2 (ntn_ta_fixed) or Mode 3 (ntn_aligned):
+    // gNB UL arrives perfectly aligned at gNB [tDL+gpDu, P-gpUd].
+    // At UE local frame (DL RX = [0, tDL]), UL TX shifts backward by phiEff!
+    let phiEff;
+    if (cfg.mode === 'ntn_ta_fixed') {
+      phiEff = posMod(rttUeMs, P);
+    } else {
+      // Mode 3: Frame-Aligned Pipelined TDD (Rel-18/19)
+      // Aligns center UE (dynamic if trackAlign ON, or nominal t_pass=0 if OFF) to center of GP window
+      const refRtt = cfg.trackAlign ? geom.rttCenterMs : geom.rttCenterNominalMs;
+      const gpCenterShift = (gpDu - gpUd) / 2;
+      phiEff = posMod((rttUeMs - refRtt) + gpCenterShift, P);
+    }
+
+    const ueTxStart = posMod(tDL + gpDu - phiEff, P);
+    const ov = circularOverlap(0, tDL, ueTxStart, tUL, P);
+
+    // Check switching margins on both DL->UL and UL->DL sides
+    const signedPhi = phiEff <= P / 2 ? phiEff : phiEff - P;
+    const gapDu = gpDu - signedPhi;
+    const gapUd = gpUd + signedPhi;
+    const hardCollide = ov.overlapMs > 1e-5;
+    const switchTight = !hardCollide && (gapDu < T_SW_MS - 1e-5 || gapUd < T_SW_MS - 1e-5);
+
+    const minSlot = Math.max(1e-6, Math.min(tDL, tUL));
+    const collisionPct = clamp((ov.overlapMs / minSlot) * 100, 0, 100);
+    return {
+      safe: !hardCollide && !switchTight,
+      warn: switchTight,
+      collisionMs: ov.overlapMs,
+      collisionPct,
+      reason: hardCollide ? '단말 반이중(TX/RX) 충돌' : (switchTight ? 'RF 스위칭 마진 부족' : '단말 반이중 안전'),
+      phiMs: phiEff,
+      signedPhiMs: signedPhi,
+      gapDu,
+      gapUd,
+      ueRxStart: 0,
+      ueRxLen: tDL,
+      ueTxStart,
+      ueTxLen: tUL,
+      overlapSegments: ov.segments,
+      gnbCollisionMs: 0
+    };
+  }
+
+  // Full System Evaluation for any config
+  function evaluateSystem(cfg, probeNX = 0, probeNY = 0) {
+    const geom = computeDynamicGeometry(cfg);
+    const frame = computeFrame(cfg);
+
+    const nearEval = evalUeStatus(cfg, geom, frame, geom.rttNearMs);
+    const centerEval = evalUeStatus(cfg, geom, frame, geom.rttCenterMs);
+    const farEval = evalUeStatus(cfg, geom, frame, geom.rttFarMs);
+
+    const probePt = uePointDelay(cfg, geom, probeNX, probeNY);
+    const probeEval = evalUeStatus(cfg, geom, frame, probePt.rttMs);
+
+    // Sample circular footprint (uniform area grid inside unit circle) to get exact cell-wide safe UE fraction
+    let totalPts = 0, safePts = 0, warnPts = 0, collSumFrac = 0;
+    const N = 15;
+    for (let ix = -N; ix <= N; ix++) {
+      for (let iy = -N; iy <= N; iy++) {
+        const nx = ix / N, ny = iy / N;
+        if (nx * nx + ny * ny > 1.0001) continue;
+        totalPts++;
+        const pt = uePointDelay(cfg, geom, nx, ny);
+        const ev = evalUeStatus(cfg, geom, frame, pt.rttMs);
+        if (ev.safe) safePts++;
+        else if (ev.warn) warnPts++;
+        collSumFrac += (ev.collisionPct / 100);
+      }
+    }
+    const safeFraction = totalPts > 0 ? safePts / totalPts : 0;
+    const warnFraction = totalPts > 0 ? warnPts / totalPts : 0;
+    const avgCollisionFrac = totalPts > 0 ? collSumFrac / totalPts : 0;
+
+    // Effective collision-free efficiency (vs FDD = 100%)
+    let effEta = 1.0;
+    if (cfg.mode !== 'fdd') {
+      if (frame.gpOverflowFrame) {
+        effEta = 0;
+      } else if (cfg.mode === 'tn_naive') {
+        effEta = frame.etaRaw * safeFraction;
+      } else {
+        // Under TA TDD, colliding symbols must be muted (or fail): effective collision-free duty across cell
+        const cellUsableRatio = Math.max(0, 1 - avgCollisionFrac);
+        effEta = frame.etaRaw * (0.4 * safeFraction + 0.6 * cellUsableRatio) * (safeFraction > 0 || avgCollisionFrac < 0.99 ? 1 : 0);
+        if (safeFraction >= 0.999) effEta = frame.etaRaw;
+      }
+    }
+
+    // Required GP for this mode
+    let reqGpMs = 0;
+    if (cfg.mode === 'tn_naive') reqGpMs = geom.rttFarMs + T_SW_MS;
+    else if (cfg.mode === 'ntn_ta_fixed' || cfg.mode === 'ntn_aligned') reqGpMs = geom.deltaRttMs + 2 * T_SW_MS;
+    else reqGpMs = 0;
+
+    // Coherence time Tc [ms] & Reciprocity Ratio RTT / Tc
+    const tcMs = (0.423 / geom.dopplerHz) * 1000;
+    const recipRatio = geom.rttCenterMs / Math.max(1e-6, tcMs);
+
+    // Phase window dwell time under LEO drift [s]
+    const safeWindowMs = (cfg.mode === 'fdd') ? Infinity : Math.max(0, frame.gpTotal - geom.deltaRttMs);
+    const dwellTimeS = (geom.rttDriftUsPerS > 0.05 && cfg.mode !== 'fdd')
+      ? (frame.gpTotal * 1000) / geom.rttDriftUsPerS
+      : Infinity;
+
+    // TN-NTN Cross-Link Interference (CLI) risk (exact shared calculation with drawCliView):
+    // Ground TN TDD is GPS-synchronized to t=0 (DL [0, tDL], UL [tDL+gpDu, P-gpUd]).
+    // In Mode 1/2, Sat transmits DL at GPS t=0 -> arrives at ground shifted by +tauCenterMs.
+    // In Mode 3, Sat shifts its frame timing by alignShift = -(refRtt - (gpDu-gpUd)/2) -> arrives at ground shifted by tauCenterMs + alignShift.
+    let cliRisk = '낮음';
+    let cliOverlapPct = 0;
+    let cliNtnDlShift = geom.tauCenterMs;
+    if (cfg.mode !== 'fdd' && !geom.isTN && !frame.gpOverflowFrame) {
+      const refRtt = cfg.trackAlign ? geom.rttCenterMs : geom.rttCenterNominalMs;
+      const alignShift = (cfg.mode === 'ntn_aligned') ? -(refRtt - (frame.gpDu - frame.gpUd) / 2) : 0;
+      cliNtnDlShift = posMod(geom.tauCenterMs + alignShift, frame.P);
+      const cliOv = circularOverlap(frame.tDL + frame.gpDu, frame.tUL, cliNtnDlShift, frame.tDL, frame.P);
+      cliOverlapPct = frame.tUL > 1e-6 ? clamp((cliOv.overlapMs / frame.tUL) * 100, 0, 100) : 0;
+      if (cliOverlapPct > 15) cliRisk = '높음 (CLI 충돌)';
+      else if (cliOverlapPct > 1 || cfg.mode === 'ntn_aligned') cliRisk = '주의 (비동기 CLI)';
+    }
+
+    // Overall Feasibility Verdict
+    let verdictLevel = 'fail'; // 'safe' | 'warn' | 'fail'
+    let verdictShort = '불가능';
+    let verdictHeadline = '';
+    let bottleneck = '';
+
+    if (cfg.mode === 'fdd') {
+      verdictLevel = 'safe';
+      verdictShort = '표준 적합';
+      bottleneck = '주파수 직교 (충돌 0%)';
+      verdictHeadline = `FDD는 DL/UL 주파수 대역을 분리하므로 RTT=${geom.rttCenterMs.toFixed(2)} ms·ΔRTT=${geom.deltaRttMs.toFixed(2)} ms에서도 가드 구간(0 ms)과 반이중 충돌이 전혀 발생하지 않습니다 (3GPP Rel-17 NTN 채택).`;
+    } else if (frame.gpOverflowFrame) {
+      verdictLevel = 'fail';
+      verdictShort = '완전 불가능';
+      bottleneck = 'GP ≥ 프레임 주기 P';
+      verdictHeadline = `가드 구간(${frame.gpTotal.toFixed(2)} ms)이 TDD 전환 주기(${frame.P.toFixed(1)} ms)를 초과하여 데이터 전송 시간 자체가 0%로 소멸했습니다.`;
+    } else if (geom.isTN && safeFraction >= 0.99) {
+      verdictLevel = 'safe';
+      verdictShort = '정상 운용';
+      bottleneck = 'RTT ≪ GP (여유 충분)';
+      verdictHeadline = `지상망(TN)은 최대 RTT=${geom.rttFarMs.toFixed(3)} ms가 표준 GP(${frame.gpDu.toFixed(2)} ms)보다 훨씬 작고 T_c=${tcMs.toFixed(2)} ms ≫ RTT이므로 TDD와 채널 상호성이 완벽히 동작합니다.`;
+    } else if (cfg.mode === 'tn_naive') {
+      if (safeFraction >= 0.99) {
+        verdictLevel = 'safe'; verdictShort = '가능 (초근거리)'; bottleneck = 'RTT ≤ GP';
+        verdictHeadline = `최대 RTT(${geom.rttFarMs.toFixed(2)} ms)가 GP(${frame.gpDu.toFixed(2)} ms) 이내로 수렴합니다.`;
+      } else {
+        verdictLevel = 'fail'; verdictShort = '완전 불가능'; bottleneck = `RTT ${ (geom.rttCenterMs / Math.max(0.01, frame.gpDu)).toFixed(1) }× GP 초과`;
+        verdictHeadline = `TN식 TDD(No TA)는 왕복 지연 RTT=${geom.rttCenterMs.toFixed(2)} ms가 GP(${frame.gpDu.toFixed(2)} ms)를 ${(geom.rttCenterMs / Math.max(0.01, frame.gpDu)).toFixed(1)}배 초과하여 상향링크가 위성(gNB)의 다음 DL 송신 슬롯에 직격(자기간섭)합니다.`;
+      }
+    } else if (cfg.mode === 'ntn_ta_fixed') {
+      if (safeFraction < 0.95) {
+        verdictLevel = 'fail';
+        verdictShort = '불가능 (HD 충돌)';
+        bottleneck = `φ = RTT mod P 이탈`;
+        verdictHeadline = `NTN TA로 위성 UL을 정렬해도 단말 측 UL 송신이 φ = RTT mod P = ${centerEval.phiMs.toFixed(2)} ms만큼 앞당겨져 자신의 DL 수신과 정면 충돌합니다 (셀 내 안전 단말 ${(safeFraction*100).toFixed(1)}%, LEO 드리프트 ${geom.rttDriftUsPerS.toFixed(1)} μs/s).`;
+      } else {
+        verdictLevel = 'warn';
+        verdictShort = '순간 정렬 (불안정)';
+        bottleneck = `드리프트 ${dwellTimeS.toFixed(1)}s 후 붕괴`;
+        verdictHeadline = `현재 시각에는 우연히 RTT mod P가 GP 안전창 안에 들었지만, LEO 이동(${geom.rttDriftUsPerS.toFixed(1)} μs/s)으로 약 ${isFinite(dwellTimeS) ? dwellTimeS.toFixed(1) + '초' : '장시간'} 내에 반이중 충돌 영역으로 이탈합니다.`;
+      }
+    } else {
+      // Mode 3: ntn_aligned (Rel-18/19)
+      if (safeFraction < 0.95) {
+        verdictLevel = 'fail';
+        verdictShort = '불가능 (ΔRTT 초과)';
+        bottleneck = `필요 GP ${reqGpMs.toFixed(2)}ms > ${frame.gpTotal.toFixed(2)}ms`;
+        verdictHeadline = `프레임 정렬 TDD로 셀 중심을 맞춰도 스폿빔 차동 지연 ΔRTT=${geom.deltaRttMs.toFixed(2)} ms가 총 가드 구간(${frame.gpTotal.toFixed(2)} ms)을 초과해 셀 외곽 단말에서 반이중 충돌이 발생합니다 (안전 단말 ${(safeFraction*100).toFixed(1)}%).`;
+      } else if (frame.P >= 15 || effEta < 0.78 || !geom.isTN) {
+        verdictLevel = 'warn';
+        verdictShort = '조건부 제한 가능';
+        bottleneck = frame.P >= 15 ? `초장주기 지연 (P=${frame.P}ms)` : `동적추적·CLI·상호성 상실`;
+        verdictHeadline = `프레임 정렬 + GP(${frame.gpTotal.toFixed(2)} ms) ≥ ΔRTT(${geom.deltaRttMs.toFixed(2)} ms)로 셀 내 반이중 충돌은 회피했으나, 유효 효율 ${(effEta*100).toFixed(1)}% · 동적 위상추적 필수 · 인접 TN/위성 CLI 간섭 · 채널 상호성 완전 붕괴(${recipRatio >= 10 ? Math.round(recipRatio) + '×' : recipRatio.toFixed(1) + '×'}) 한계가 남습니다.`;
+      } else {
+        verdictLevel = 'safe'; verdictShort = '가능'; bottleneck = '조건 충족';
+        verdictHeadline = `현재 조건에서 셀 내 반이중 충돌 없이 동작합니다.`;
+      }
+    }
+
+    return {
+      geom, frame,
+      nearEval, centerEval, farEval, probePt, probeEval,
+      safeFraction, warnFraction, avgCollisionFrac,
+      effEta, reqGpMs, tcMs, recipRatio,
+      inFlightFrames: geom.rttCenterMs / frame.P,
+      maxTnRadiusKm: Math.max(0, C_KM_MS * Math.max(0, frame.gpDu - T_SW_MS) / 2),
+      dwellTimeS, safeWindowMs,
+      cliRisk, cliOverlapPct, cliNtnDlShift,
+      verdictLevel, verdictShort, verdictHeadline, bottleneck
+    };
+  }
+
+  /* ================= CANVAS SETUP HELPER ================= */
+  function setupCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(10, Math.round(rect.width));
+    const h = Math.max(10, Math.round(rect.height));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function drawHatchRect(ctx, x, y, w, h, strokeColor, step = 7) {
+    if (w <= 0.5 || h <= 0.5) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (let d = -h; d < w + h; d += step) {
+      ctx.moveTo(x + d, y);
+      ctx.lineTo(x + d - h, y + h);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  /* ================= PANEL 1: SPACETIME DIAGRAM ================= */
+  const spaceCanvas = document.getElementById('spaceCanvas');
+  const spaceTooltip = document.getElementById('spaceTooltip');
+  let spaceMeta = null;
+
+  function drawSpacetime(res) {
+    const { ctx, w, h } = setupCanvas(spaceCanvas);
+    const pal = getPalette();
+    const { geom, frame } = res;
+    const P = frame.P;
+
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Choose time span visible on X-axis so both frames and propagation slope are unmistakable!
+    // Show max(3*P, 1.5*rttFar + 1.5*P), capped nicely for GEO (use modular/compressed indicator for GEO > 12*P)
+    let visibleFrames = Math.max(3.2, Math.min(8.5, Math.ceil((geom.rttFarMs / P) * 1.45 + 2.2)));
+    const compressedPipe = (geom.rttCenterMs / P) > 7.0;
+    if (compressedPipe) visibleFrames = 5.5;
+    const tSpan = visibleFrames * P;
+    const tStart = state.simClockMs;
+    const tEnd = tStart + tSpan;
+
+    const padL = 82, padR = 20, padT = 38, padB = 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const tToX = t => padL + ((t - tStart) / tSpan) * plotW;
+
+    // Track vertical coordinates
+    const satY = padT + 14;
+    const satH = 26;
+    const spaceTop = satY + satH + 8;
+
+    const ueTracks = (state.ueView === 'probe')
+      ? [{ label: 'Probe UE', sub: `RTT ${res.probePt.rttMs.toFixed(2)}ms`, tau: res.probePt.tauMs, rtt: res.probePt.rttMs, ev: res.probeEval, color: pal.gold }]
+      : [
+          { label: 'Near UE', sub: `${geom.rttNearMs.toFixed(2)}ms`, tau: geom.tauNearMs, rtt: geom.rttNearMs, ev: res.nearEval, color: pal.cyan },
+          { label: 'Center UE', sub: `${geom.rttCenterMs.toFixed(2)}ms`, tau: geom.tauCenterMs, rtt: geom.rttCenterMs, ev: res.centerEval, color: pal.violet },
+          { label: 'Far UE', sub: `${geom.rttFarMs.toFixed(2)}ms`, tau: geom.tauFarMs, rtt: geom.rttFarMs, ev: res.farEval, color: pal.amber }
+        ];
+
+    const trackH = (state.ueView === 'probe') ? 38 : 26;
+    const trackGap = (state.ueView === 'probe') ? 0 : 10;
+    const ueBlockH = ueTracks.length * trackH + (ueTracks.length - 1) * trackGap;
+    const ueStartY = h - padB - ueBlockH - 6;
+    const spaceBot = ueStartY - 12;
+
+    spaceMeta = { padL, padR, padT, padB, plotW, plotH, tStart, tEnd, tSpan, satY, satH, spaceTop, spaceBot, ueStartY, trackH, trackGap, ueTracks, P, compressedPipe };
+
+    // Subtle vertical frame grid lines
+    const firstK = Math.floor(tStart / P) - Math.ceil(geom.rttFarMs / P) - 2;
+    const lastK = Math.ceil(tEnd / P) + 2;
+
+    ctx.save();
+    ctx.strokeStyle = pal.grid;
+    ctx.lineWidth = 1;
+    for (let k = Math.floor(tStart / P); k <= Math.ceil(tEnd / P); k++) {
+      const x = tToX(k * P);
+      if (x >= padL && x <= w - padR) {
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, h - padB);
+        ctx.stroke();
+        ctx.fillStyle = pal.dim;
+        ctx.font = '600 10px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+        ctx.textAlign = 'center';
+        ctx.fillText(`#${k} (${(k * P).toFixed(P < 5 ? 1 : 0)}ms)`, x, h - 10);
+      }
+    }
+    ctx.restore();
+
+    // Background space vacuum band
+    ctx.save();
+    const vacGrad = ctx.createLinearGradient(0, spaceTop, 0, spaceBot);
+    vacGrad.addColorStop(0, pal.isLight ? 'rgba(2,132,199,0.04)' : 'rgba(56,189,248,0.04)');
+    vacGrad.addColorStop(0.5, pal.isLight ? 'rgba(15,23,42,0.01)' : 'rgba(9,16,32,0.0)');
+    vacGrad.addColorStop(1, pal.isLight ? 'rgba(5,150,105,0.04)' : 'rgba(52,211,153,0.04)');
+    ctx.fillStyle = vacGrad;
+    ctx.fillRect(padL, spaceTop, plotW, spaceBot - spaceTop);
+    ctx.restore();
+
+    // Clip main plot area horizontally for ribbons & bars
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(padL, padT - 4, plotW, h - padT - padB + 8);
+    ctx.clip();
+
+    // Alignment offset for Mode 3 (shifts satellite frame timing so center UE aligns with GP center)
+    let alignShift = 0;
+    if (state.mode === 'ntn_aligned') {
+      const refRtt = state.trackAlign ? geom.rttCenterMs : geom.rttCenterNominalMs;
+      alignShift = -(refRtt - (frame.gpDu - frame.gpUd) / 2);
+    }
+
+    // For display clarity when RTT >> visible span (e.g. GEO 540ms), draw visually scaled propagation delay tauVis
+    // while preserving the EXACT modulo-P phase & showing a "Space Pipe Break (k frames in flight)" badge!
+    const getVisualTau = (tauMs) => {
+      if (!compressedPipe) return tauMs;
+      // Preserve exact fractional phase mod P plus 2 full periods so slope & collision alignment stay 100% EXACT!
+      return 2 * P + posMod(tauMs, P);
+    };
+
+    const refTrack = ueTracks[Math.min(1, ueTracks.length - 1)]; // Center UE or Probe
+    const refUeTopY = ueStartY + (state.ueView === 'probe' ? 0 : (trackH + trackGap));
+    const tauVisRef = getVisualTau(refTrack.tau);
+
+    // 1) Draw animated slanted RF Wavefront Ribbons in space between Sat and Reference UE
+    for (let k = firstK; k <= lastK; k++) {
+      const f0 = k * P;
+      if (state.mode === 'fdd') {
+        // FDD: Continuous orthogonal DL (cyan) & UL (emerald) ribbons with frame markers
+        const dlS0 = f0, dlS1 = f0 + P * 0.92;
+        const x1 = tToX(dlS0), x2 = tToX(dlS1);
+        const x3 = tToX(dlS1 + tauVisRef), x4 = tToX(dlS0 + tauVisRef);
+        if (Math.max(x1, x2, x3, x4) >= padL && Math.min(x1, x2, x3, x4) <= w - padR) {
+          ctx.fillStyle = pal.isLight ? 'rgba(2,132,199,0.10)' : 'rgba(56,189,248,0.11)';
+          ctx.beginPath();
+          ctx.moveTo(x1, satY + satH); ctx.lineTo(x2, satY + satH);
+          ctx.lineTo(x3, spaceBot); ctx.lineTo(x4, spaceBot);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = pal.cyan; ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(x1, satY + satH); ctx.lineTo(x4, spaceBot); ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        // UL ribbon on f_UL (going UP)
+        const ulG0 = f0 - tauVisRef, ulG1 = f0 + P * 0.92 - tauVisRef;
+        const ux1 = tToX(ulG0), ux2 = tToX(ulG1);
+        const ux3 = tToX(f0 + P * 0.92), ux4 = tToX(f0);
+        if (Math.max(ux1, ux2, ux3, ux4) >= padL && Math.min(ux1, ux2, ux3, ux4) <= w - padR) {
+          ctx.fillStyle = pal.isLight ? 'rgba(5,150,105,0.09)' : 'rgba(52,211,153,0.10)';
+          ctx.beginPath();
+          ctx.moveTo(ux1, spaceBot); ctx.lineTo(ux2, spaceBot);
+          ctx.lineTo(ux3, satY + satH); ctx.lineTo(ux4, satY + satH);
+          ctx.closePath(); ctx.fill();
+        }
+        continue;
+      }
+
+      if (frame.gpOverflowFrame) continue;
+
+      // DL Ribbon going DOWN from Sat [f0, f0 + tDL] -> UE [f0 + tau, f0 + tau + tDL]
+      const dlS0 = f0;
+      const dlS1 = f0 + frame.tDL;
+      const dx1 = tToX(dlS0), dx2 = tToX(dlS1);
+      const dx3 = tToX(dlS1 + tauVisRef), dx4 = tToX(dlS0 + tauVisRef);
+      if (Math.max(dx1, dx2, dx3, dx4) >= padL && Math.min(dx1, dx2, dx3, dx4) <= w - padR) {
+        ctx.fillStyle = pal.isLight ? 'rgba(2,132,199,0.12)' : 'rgba(56,189,248,0.13)';
+        ctx.beginPath();
+        ctx.moveTo(dx1, satY + satH); ctx.lineTo(dx2, satY + satH);
+        ctx.lineTo(dx3, spaceBot); ctx.lineTo(dx4, spaceBot);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = pal.cyan; ctx.globalAlpha = 0.52; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(dx1, satY + satH); ctx.lineTo(dx4, spaceBot); ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Frame number label mid-flight
+        const midX = (dx1 + dx2 + dx3 + dx4) / 4;
+        const midY = (satY + satH + spaceBot) * 0.42;
+        if (midX > padL + 16 && midX < w - padR - 16) {
+          ctx.fillStyle = pal.cyan;
+          ctx.font = '700 10px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+          ctx.textAlign = 'center';
+          ctx.fillText(`DL#${k}`, midX, midY);
+        }
+      }
+
+      // UL Ribbon going UP from UE -> Sat
+      let ulGround0, ulGround1, ulSat0, ulSat1;
+      if (state.mode === 'tn_naive') {
+        // UE transmits right after receiving DL + t_sw
+        ulGround0 = f0 + tauVisRef + frame.tDL + T_SW_MS;
+        ulGround1 = ulGround0 + frame.tUL;
+        ulSat0 = ulGround0 + tauVisRef;
+        ulSat1 = ulGround1 + tauVisRef;
+      } else {
+        // TA modes: arrives aligned at Sat UL window [f0 + tDL + gpDu, f0 + P - gpUd]
+        // (for Mode 3, Sat UL window timing relative to DL has alignShift absorbed at UE)
+        const tauEff = (state.mode === 'ntn_aligned')
+          ? (tauVisRef + alignShift * 0.5)
+          : tauVisRef;
+        ulSat0 = f0 + frame.tDL + frame.gpDu;
+        ulSat1 = ulSat0 + frame.tUL;
+        ulGround0 = ulSat0 - tauEff;
+        ulGround1 = ulSat1 - tauEff;
+      }
+
+      const ux1 = tToX(ulGround0), ux2 = tToX(ulGround1);
+      const ux3 = tToX(ulSat1), ux4 = tToX(ulSat0);
+      if (Math.max(ux1, ux2, ux3, ux4) >= padL && Math.min(ux1, ux2, ux3, ux4) <= w - padR) {
+        const isBad = !refTrack.ev.safe;
+        ctx.fillStyle = isBad
+          ? (pal.isLight ? 'rgba(225,29,72,0.12)' : 'rgba(251,113,133,0.14)')
+          : (pal.isLight ? 'rgba(5,150,105,0.12)' : 'rgba(52,211,153,0.13)');
+        ctx.beginPath();
+        ctx.moveTo(ux1, spaceBot); ctx.lineTo(ux2, spaceBot);
+        ctx.lineTo(ux3, satY + satH); ctx.lineTo(ux4, satY + satH);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = isBad ? pal.rose : pal.emerald;
+        ctx.globalAlpha = 0.55; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(ux1, spaceBot); ctx.lineTo(ux4, satY + satH); ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        const midX = (ux1 + ux2 + ux3 + ux4) / 4;
+        const midY = (satY + satH + spaceBot) * 0.62;
+        if (midX > padL + 16 && midX < w - padR - 16) {
+          ctx.fillStyle = isBad ? pal.rose : pal.emerald;
+          ctx.font = '700 10px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+          ctx.textAlign = 'center';
+          ctx.fillText(`UL#${k}`, midX, midY);
+        }
+      }
+    }
+
+    // 2) Draw Satellite / gNB Top Rail
+    ctx.fillStyle = pal.card2;
+    ctx.fillRect(padL, satY, plotW, satH);
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(padL, satY, plotW, satH);
+
+    for (let k = firstK; k <= lastK; k++) {
+      const f0 = k * P;
+      if (state.mode === 'fdd') {
+        // Split top rail into f_DL (top half) and f_UL (bottom half)
+        const x0 = tToX(f0), x1 = tToX(f0 + P);
+        const bw = Math.max(0, x1 - x0 - 1.5);
+        ctx.fillStyle = pal.cyanFill;
+        ctx.fillRect(x0 + 0.5, satY + 1, bw, satH / 2 - 1.5);
+        ctx.strokeStyle = pal.cyan; ctx.lineWidth = 1;
+        ctx.strokeRect(x0 + 0.5, satY + 1, bw, satH / 2 - 1.5);
+        ctx.fillStyle = pal.emeraldFill;
+        ctx.fillRect(x0 + 0.5, satY + satH / 2 + 0.5, bw, satH / 2 - 1.5);
+        ctx.strokeStyle = pal.emerald;
+        ctx.strokeRect(x0 + 0.5, satY + satH / 2 + 0.5, bw, satH / 2 - 1.5);
+        if (bw > 44) {
+          ctx.fillStyle = pal.text;
+          ctx.font = '700 9.5px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+          ctx.textAlign = 'center';
+          ctx.fillText(`f_DL #${k}`, x0 + bw / 2, satY + 10.5);
+          ctx.fillText(`f_UL #${k}`, x0 + bw / 2, satY + satH - 3.5);
+        }
+      } else if (!frame.gpOverflowFrame) {
+        // DL TX block
+        const xDl0 = tToX(f0), xDl1 = tToX(f0 + frame.tDL);
+        ctx.fillStyle = pal.cyanFill;
+        ctx.fillRect(xDl0, satY + 1, Math.max(0, xDl1 - xDl0), satH - 2);
+        ctx.strokeStyle = pal.cyan; ctx.lineWidth = 1.1;
+        ctx.strokeRect(xDl0, satY + 1, Math.max(0, xDl1 - xDl0), satH - 2);
+        if (xDl1 - xDl0 > 28) {
+          ctx.fillStyle = pal.cyan;
+          ctx.font = '700 10px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+          ctx.textAlign = 'center';
+          ctx.fillText('DL TX', (xDl0 + xDl1) / 2, satY + 16.5);
+        }
+        // GP block
+        const xGp1 = tToX(f0 + frame.tDL + frame.gpDu);
+        ctx.fillStyle = pal.gpFill;
+        ctx.fillRect(xDl1, satY + 1, Math.max(0, xGp1 - xDl1), satH - 2);
+        // Expected UL RX block
+        const xUl1 = tToX(f0 + P - frame.gpUd);
+        ctx.fillStyle = pal.emeraldFill;
+        ctx.fillRect(xGp1, satY + 1, Math.max(0, xUl1 - xGp1), satH - 2);
+        ctx.strokeStyle = pal.emerald;
+        ctx.strokeRect(xGp1, satY + 1, Math.max(0, xUl1 - xGp1), satH - 2);
+        if (xUl1 - xGp1 > 28) {
+          ctx.fillStyle = pal.emerald;
+          ctx.font = '700 10px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+          ctx.textAlign = 'center';
+          ctx.fillText('UL RX', (xGp1 + xUl1) / 2, satY + 16.5);
+        }
+
+        // In Mode 1 (tn_naive): overlay arriving UL burst from Center UE on Sat rail -> shows gNB self-interference!
+        if (state.mode === 'tn_naive' && !refTrack.ev.safe) {
+          const arr0 = f0 + 2 * tauVisRef + frame.tDL + T_SW_MS;
+          const arr1 = arr0 + frame.tUL;
+          const xa0 = tToX(arr0), xa1 = tToX(arr1);
+          ctx.fillStyle = pal.roseFill;
+          ctx.fillRect(xa0, satY + 2, Math.max(0, xa1 - xa0), satH - 4);
+          drawHatchRect(ctx, xa0, satY + 2, Math.max(0, xa1 - xa0), satH - 4, pal.rose, 6);
+          ctx.strokeStyle = pal.rose; ctx.lineWidth = 1.6;
+          ctx.strokeRect(xa0, satY + 2, Math.max(0, xa1 - xa0), satH - 4);
+          if (xa1 - xa0 > 46) {
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 9.5px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+            ctx.textAlign = 'center';
+            ctx.fillText('gNB 충돌!', (xa0 + xa1) / 2, satY + 16.5);
+          }
+        }
+      } else {
+        // GP >= P
+        ctx.fillStyle = pal.roseFill;
+        ctx.fillRect(padL, satY + 1, plotW, satH - 2);
+        drawHatchRect(ctx, padL, satY + 1, plotW, satH - 2, pal.rose, 8);
+      }
+    }
+
+    // 3) Draw UE Bottom Rails (Near / Center / Far or Probe)
+    ueTracks.forEach((tr, idx) => {
+      const y = ueStartY + idx * (trackH + trackGap);
+      ctx.fillStyle = pal.card2;
+      ctx.fillRect(padL, y, plotW, trackH);
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL, y, plotW, trackH);
+
+      const tauVis = getVisualTau(tr.tau);
+      // In Mode 3, adjust UE UL timing using exact differential delay around aligned center!
+      const refRtt = state.trackAlign ? geom.rttCenterMs : geom.rttCenterNominalMs;
+
+      for (let k = firstK; k <= lastK; k++) {
+        const f0 = k * P;
+        if (state.mode === 'fdd') {
+          const x0 = tToX(f0 + tauVis), x1 = tToX(f0 + tauVis + P);
+          const bw = Math.max(0, x1 - x0 - 1.5);
+          ctx.fillStyle = pal.cyanFill;
+          ctx.fillRect(x0 + 0.5, y + 1, bw, trackH / 2 - 1.5);
+          ctx.strokeStyle = pal.cyan; ctx.lineWidth = 0.9;
+          ctx.strokeRect(x0 + 0.5, y + 1, bw, trackH / 2 - 1.5);
+          ctx.fillStyle = pal.emeraldFill;
+          ctx.fillRect(x0 + 0.5, y + trackH / 2 + 0.5, bw, trackH / 2 - 1.5);
+          ctx.strokeStyle = pal.emerald;
+          ctx.strokeRect(x0 + 0.5, y + trackH / 2 + 0.5, bw, trackH / 2 - 1.5);
+          continue;
+        }
+        if (frame.gpOverflowFrame) continue;
+
+        // UE DL RX interval: [f0 + tauVis, f0 + tauVis + tDL]
+        const rx0 = f0 + tauVis;
+        const rx1 = rx0 + frame.tDL;
+        const xRx0 = tToX(rx0), xRx1 = tToX(rx1);
+        ctx.fillStyle = pal.cyanFill;
+        ctx.fillRect(xRx0, y + 1, Math.max(0, xRx1 - xRx0), trackH - 2);
+        ctx.strokeStyle = pal.cyan; ctx.lineWidth = 1;
+        ctx.strokeRect(xRx0, y + 1, Math.max(0, xRx1 - xRx0), trackH - 2);
+
+        // UE UL TX interval
+        let tx0, tx1;
+        if (state.mode === 'tn_naive') {
+          tx0 = rx1 + T_SW_MS;
+          tx1 = tx0 + frame.tUL;
+        } else if (state.mode === 'ntn_ta_fixed') {
+          // UL TX = Sat UL [f0 + tDL + gpDu] - tau -> relative to rx0, shifted by -2*tau = -RTT!
+          tx0 = f0 + frame.tDL + frame.gpDu - tauVis;
+          tx1 = tx0 + frame.tUL;
+        } else {
+          // Mode 3: aligned around center UE
+          const gpMid = (frame.gpDu - frame.gpUd) / 2;
+          const phiAligned = (tr.rtt - refRtt) + gpMid;
+          tx0 = rx0 + frame.tDL + frame.gpDu - phiAligned;
+          tx1 = tx0 + frame.tUL;
+        }
+        const xTx0 = tToX(tx0), xTx1 = tToX(tx1);
+        ctx.fillStyle = pal.emeraldFill;
+        ctx.fillRect(xTx0, y + 2, Math.max(0, xTx1 - xTx0), trackH - 4);
+        ctx.strokeStyle = pal.emerald; ctx.lineWidth = 1;
+        ctx.strokeRect(xTx0, y + 2, Math.max(0, xTx1 - xTx0), trackH - 4);
+
+        // Exact Half-Duplex TX/RX overlap highlight on UE track!
+        if (state.mode !== 'tn_naive' && tr.ev.collisionMs > 1e-5) {
+          for (const seg of tr.ev.overlapSegments) {
+            const ov0 = rx0 + seg[0];
+            const ov1 = rx0 + seg[1];
+            const xo0 = tToX(ov0), xo1 = tToX(ov1);
+            if (xo1 - xo0 > 0.5) {
+              ctx.fillStyle = pal.roseFill;
+              ctx.fillRect(xo0, y + 1, xo1 - xo0, trackH - 2);
+              drawHatchRect(ctx, xo0, y + 1, xo1 - xo0, trackH - 2, pal.rose, 5);
+              ctx.strokeStyle = pal.rose; ctx.lineWidth = 1.6;
+              ctx.strokeRect(xo0, y + 1, xo1 - xo0, trackH - 2);
+              if (xo1 - xo0 > 34) {
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 9.2px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+                ctx.textAlign = 'center';
+                ctx.fillText('HD충돌!', (xo0 + xo1) / 2, y + trackH / 2 + 3);
+              }
+            }
+          }
+        }
+      }
+    });
+
+    // If compressed pipe (GEO/MEO huge RTT >> P), draw sleek "In-Flight Pipe" band across middle of space
+    if (compressedPipe) {
+      const midY = (spaceTop + spaceBot) / 2;
+      ctx.fillStyle = pal.isLight ? 'rgba(255,255,255,0.88)' : 'rgba(8,13,26,0.86)';
+      roundRect(ctx, padL + plotW * 0.16, midY - 14, plotW * 0.68, 28, 8);
+      ctx.fill();
+      ctx.strokeStyle = pal.amber;
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash([5, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = pal.amber;
+      ctx.font = '700 11px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+      ctx.textAlign = 'center';
+      ctx.fillText(`⚡ 초장지연 공간 파이프: RTT = ${geom.rttCenterMs.toFixed(1)} ms (${res.inFlightFrames.toFixed(1)}개 프레임 동시 체공 · 위상 mod P 정확 유지)`, padL + plotW / 2, midY + 4);
+    }
+
+    ctx.restore(); // end horizontal clip
+
+    // Left Rail Labels (unclipped)
+    ctx.save();
+    ctx.font = '700 11px ' + getComputedStyle(document.body).getPropertyValue('--sans');
+    ctx.textAlign = 'right';
+    ctx.fillStyle = pal.cyan;
+    ctx.fillText(geom.isTN ? '지상 gNB' : (state.payload === 'transparent' ? '위성+GW' : '위성 gNB'), padL - 8, satY + 12);
+    ctx.font = '600 9.5px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+    ctx.fillStyle = pal.dim;
+    ctx.fillText(geom.isTN ? 'h = 0 km' : `h = ${geom.hKm} km`, padL - 8, satY + 24);
+
+    // Space altitude arrow on left margin
+    const arrX = padL - 22;
+    ctx.strokeStyle = pal.dim;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(arrX, spaceTop + 4); ctx.lineTo(arrX, spaceBot - 4); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = pal.muted;
+    ctx.font = '600 9.5px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+    ctx.textAlign = 'right';
+    ctx.fillText(`τ=${geom.tauCenterMs.toFixed(2)}ms`, padL - 6, (spaceTop + spaceBot) / 2 - 4);
+    ctx.fillText(`c·τ`, padL - 6, (spaceTop + spaceBot) / 2 + 9);
+
+    ueTracks.forEach((tr, idx) => {
+      const y = ueStartY + idx * (trackH + trackGap);
+      ctx.fillStyle = tr.ev.safe ? pal.emerald : (tr.ev.warn ? pal.amber : pal.rose);
+      ctx.font = '700 10.5px ' + getComputedStyle(document.body).getPropertyValue('--sans');
+      ctx.textAlign = 'right';
+      ctx.fillText(tr.label, padL - 8, y + 11);
+      ctx.fillStyle = pal.dim;
+      ctx.font = '600 9.3px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+      ctx.fillText(tr.sub, padL - 8, y + 22);
+    });
+
+    // Top Legend Bar
+    const legends = [
+      { c: pal.cyan, t: 'DL (하향)' },
+      { c: pal.emerald, t: 'UL (상향)' },
+      { c: pal.dim, t: `GP (${frame.gpTotal.toFixed(2)}ms)` },
+      { c: pal.rose, t: state.mode === 'tn_naive' ? 'gNB 자기간섭 충돌' : 'UE 반이중(TX/RX) 충돌' }
+    ];
+    let lx = padL;
+    ctx.textAlign = 'left';
+    ctx.font = '650 10.5px ' + getComputedStyle(document.body).getPropertyValue('--sans');
+    for (const lg of legends) {
+      ctx.fillStyle = lg.c;
+      ctx.fillRect(lx, 12, 10, 10);
+      ctx.fillStyle = pal.muted;
+      ctx.fillText(lg.t, lx + 14, 21);
+      lx += ctx.measureText(lg.t).width + 26;
+    }
+
+    // In-flight frames pill at top right
+    const badgeTxt = `체공 프레임: ${res.inFlightFrames.toFixed(2)}개 · ΔRTT: ${geom.deltaRttMs.toFixed(2)} ms`;
+    ctx.font = '700 10.5px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+    const bw = ctx.measureText(badgeTxt).width + 16;
+    ctx.fillStyle = pal.card2;
+    roundRect(ctx, w - padR - bw, 7, bw, 20, 6);
+    ctx.fill();
+    ctx.strokeStyle = pal.border; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = pal.text;
+    ctx.textAlign = 'right';
+    ctx.fillText(badgeTxt, w - padR - 8, 20.5);
+    ctx.restore();
+
+    // Status strip
+    const ss = document.getElementById('spaceStatus');
+    ss.children[0].textContent =
+      `P=${P.toFixed(1)}ms | DL=${frame.tDL.toFixed(2)}ms · GP=${frame.gpDu.toFixed(2)}+${frame.gpUd.toFixed(2)}ms · UL=${frame.tUL.toFixed(2)}ms | Center 충돌=${res.centerEval.collisionMs.toFixed(2)}ms (${res.centerEval.collisionPct.toFixed(0)}%)`;
+  }
+
+  /* ================= PANEL 2: MODULO-P PHASE WHEEL, FOOTPRINT & CLI ================= */
+  const phaseCanvas = document.getElementById('phaseCanvas');
+  const phaseTooltip = document.getElementById('phaseTooltip');
+  let footprintBox = null; // { cx, cy, r } for probe click/drag
+
+  function drawPhaseAndFootprint(res) {
+    const { ctx, w, h } = setupCanvas(phaseCanvas);
+    const pal = getPalette();
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    footprintBox = null;
+
+    if (state.rightTab === 'cli') {
+      drawCliView(ctx, w, h, res, pal);
+      return;
+    }
+
+    if (state.rightTab === 'wheel') {
+      drawPhaseWheel(ctx, 0, 0, w, h, res, pal);
+    } else if (state.rightTab === 'footprint') {
+      drawFootprintMap(ctx, 0, 0, w, h, res, pal);
+    } else {
+      // Split: top = Phase Wheel, bottom = Spot-beam Footprint
+      const splitY = Math.round(h * 0.50);
+      drawPhaseWheel(ctx, 0, 0, w, splitY, res, pal);
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(12, splitY); ctx.lineTo(w - 12, splitY); ctx.stroke();
+      drawFootprintMap(ctx, 0, splitY, w, h - splitY, res, pal);
+    }
+
+    const ps = document.getElementById('phaseStatus');
+    ps.children[0].textContent =
+      `프로브 (${(state.probeNormX * state.cellDiamKm / 2).toFixed(0)}, ${(state.probeNormY * state.cellDiamKm / 2).toFixed(0)}) km · RTT=${res.probePt.rttMs.toFixed(2)}ms · φ=${res.probeEval.phiMs.toFixed(2)}ms · ${res.probeEval.reason}`;
+  }
+
+  function drawPhaseWheel(ctx, ox, oy, bw, bh, res, pal) {
+    const { geom, frame } = res;
+    const P = frame.P;
+    const cx = ox + bw * 0.35;
+    const cy = oy + bh * 0.55;
+    const R = Math.max(44, Math.min(bw * 0.25, bh * 0.36));
+
+    // Title
+    ctx.fillStyle = pal.text;
+    ctx.font = '700 11.5px ' + getComputedStyle(document.body).getPropertyValue('--sans');
+    ctx.textAlign = 'left';
+    ctx.fillText('Modulo-P 원형 위상 시계 (φ = RTT mod P)', ox + 14, oy + 19);
+
+    const ang = tMs => -Math.PI / 2 + (posMod(tMs, P) / P) * Math.PI * 2;
+
+    if (state.mode === 'fdd') {
+      // Draw two concentric orthogonal rings for FDD
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 11; ctx.globalAlpha = 0.65; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, R - 16, 0, Math.PI * 2);
+      ctx.strokeStyle = pal.emerald; ctx.lineWidth = 11; ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = pal.emerald;
+      ctx.font = '800 13px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+      ctx.textAlign = 'center';
+      ctx.fillText('FDD 직교 분리', cx, cy - 3);
+      ctx.fillStyle = pal.muted;
+      ctx.font = '600 10.5px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+      ctx.fillText('f_DL ⊥ f_UL · 충돌 0%', cx, cy + 13);
+    } else if (!frame.gpOverflowFrame) {
+      // Outer Ring: Fixed UE DL RX arc [0, tDL] + Safe GP Arc [tDL, tDL+gpDu] & [P-gpUd, P]
+      // Base circle
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.strokeStyle = pal.border; ctx.lineWidth = 12; ctx.stroke();
+
+      // Safe Phase Window for φ = RTT mod P: [0, gpDu] U [P - gpUd, P]
+      // Shown on outer halo ring (R + 11)
+      ctx.beginPath();
+      ctx.arc(cx, cy, R + 12, ang(P - frame.gpUd), ang(frame.gpDu));
+      ctx.strokeStyle = pal.emerald; ctx.lineWidth = 5; ctx.stroke();
+
+      // Outer Ring: DL RX [0, tDL]
+      ctx.beginPath(); ctx.arc(cx, cy, R, ang(0), ang(frame.tDL));
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 12; ctx.globalAlpha = 0.78; ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // Inner Ring (R - 15): Center UE's UL TX arc (rotated backward by φ!)
+      const evC = res.centerEval;
+      const ulStart = (state.mode === 'tn_naive') ? evC.gnbUlArrivalStart : evC.ueTxStart;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R - 15, ang(ulStart), ang(ulStart) + (frame.tUL / P) * Math.PI * 2);
+      ctx.strokeStyle = evC.safe ? pal.emerald : (evC.warn ? pal.amber : pal.rose);
+      ctx.lineWidth = 10; ctx.globalAlpha = 0.85; ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // Highlight exact overlap arcs in bright Rose on middle ring (R - 7)
+      if (evC.overlapSegments && evC.overlapSegments.length > 0 && !evC.safe) {
+        for (const seg of evC.overlapSegments) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, R - 7, ang(seg[0]), ang(seg[1]));
+          ctx.strokeStyle = pal.rose; ctx.lineWidth = 5; ctx.stroke();
+        }
+      }
+
+      // Plot Beam ΔRTT phase spread arc on outer halo (R + 12)
+      const phiNear = res.nearEval.phiMs;
+      const phiFar = res.farEval.phiMs;
+      const phiSpan = Math.min(P, geom.deltaRttMs);
+      if (phiSpan > 0.002) {
+        const a0 = ang(phiNear);
+        const a1 = a0 + (phiSpan / P) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R + 12, a0, a1);
+        ctx.strokeStyle = pal.amber; ctx.lineWidth = 3.5; ctx.stroke();
+      }
+
+      // Markers for Near, Center, Far, Probe UE φ
+      const markers = [
+        { phi: res.nearEval.phiMs, c: pal.cyan, lbl: 'N' },
+        { phi: res.centerEval.phiMs, c: pal.violet, lbl: 'C' },
+        { phi: res.farEval.phiMs, c: pal.amber, lbl: 'F' },
+        { phi: res.probeEval.phiMs, c: pal.gold, lbl: 'P' }
+      ];
+      for (const m of markers) {
+        const a = ang(m.phi);
+        const mx = cx + Math.cos(a) * (R + 12);
+        const my = cy + Math.sin(a) * (R + 12);
+        ctx.beginPath(); ctx.arc(mx, my, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = m.c; ctx.fill();
+        ctx.strokeStyle = pal.bg; ctx.lineWidth = 1.2; ctx.stroke();
+      }
+
+      // Center readout inside wheel
+      ctx.textAlign = 'center';
+      ctx.fillStyle = evC.safe ? pal.emerald : (evC.warn ? pal.amber : pal.rose);
+      ctx.font = '800 13px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+      ctx.fillText(evC.safe ? 'HD SAFE' : (evC.warn ? 'MARGIN!' : 'COLLISION!'), cx, cy - 6);
+      ctx.fillStyle = pal.text;
+      ctx.font = '700 10.5px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+      ctx.fillText(`φ=${evC.phiMs.toFixed(2)}ms`, cx, cy + 8);
+      ctx.fillStyle = pal.dim;
+      ctx.font = '600 9.5px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+      ctx.fillText(`안전창 ${frame.gpTotal.toFixed(2)}/${P.toFixed(1)}ms`, cx, cy + 21);
+    } else {
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.strokeStyle = pal.rose; ctx.lineWidth = 12; ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = pal.rose;
+      ctx.font = '800 12px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+      ctx.fillText('GP ≥ P (0%)', cx, cy + 4);
+    }
+
+    // Right side legend / quantitative readout column
+    const rx = ox + bw * 0.68;
+    let ry = oy + 42;
+    const lineH = 18;
+    ctx.textAlign = 'left';
+    const items = [
+      { c: pal.cyan, t: `외측 링: DL RX (${frame.tDL.toFixed(2)}ms)` },
+      { c: pal.emerald, t: `안전창: GP (${frame.gpTotal.toFixed(2)}ms)` },
+      { c: res.centerEval.safe ? pal.emerald : pal.rose, t: `내측 링: UL TX (${frame.tUL.toFixed(2)}ms)` },
+      { c: pal.amber, t: `빔 퍼짐 ΔRTT: ${geom.deltaRttMs.toFixed(2)}ms` },
+      { c: pal.violet, t: `중심 φ: ${res.centerEval.phiMs.toFixed(2)}ms` },
+      { c: pal.gold, t: `프로브 φ: ${res.probeEval.phiMs.toFixed(2)}ms` }
+    ];
+    ctx.font = '600 10.2px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+    for (const it of items) {
+      if (ry > oy + bh - 12) break;
+      ctx.fillStyle = it.c;
+      ctx.fillRect(rx - 10, ry - 7.5, 6.5, 6.5);
+      ctx.fillStyle = pal.muted;
+      ctx.fillText(it.t, rx, ry);
+      ry += lineH;
+    }
+  }
+
+  function drawFootprintMap(ctx, ox, oy, bw, bh, res, pal) {
+    const { geom } = res;
+    const cx = ox + bw * 0.35;
+    const cy = oy + bh * 0.55;
+    const R = Math.max(44, Math.min(bw * 0.23, bh * 0.36));
+    footprintBox = { cx, cy, r: R };
+
+    ctx.fillStyle = pal.text;
+    ctx.font = '700 11.5px ' + getComputedStyle(document.body).getPropertyValue('--sans');
+    ctx.textAlign = 'left';
+    ctx.fillText(`스폿빔 셀 풋프린트 반이중(HD) 충돌 지도 (D = ${state.cellDiamKm} km)`, ox + 14, oy + 19);
+
+    // Pixelated/cell-grid heatmap inside circular beam
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+    const gridN = 28;
+    const step = (2 * R) / gridN;
+    for (let ix = 0; ix < gridN; ix++) {
+      for (let iy = 0; iy < gridN; iy++) {
+        const px = cx - R + (ix + 0.5) * step;
+        const py = cy - R + (iy + 0.5) * step;
+        const nx = (px - cx) / R;
+        const ny = (py - cy) / R;
+        if (nx * nx + ny * ny > 1.05) continue;
+        const pt = uePointDelay(state, geom, nx, ny);
+        const ev = evalUeStatus(state, geom, res.frame, pt.rttMs);
+        if (ev.safe) {
+          ctx.fillStyle = pal.isLight ? 'rgba(5, 150, 105, 0.46)' : 'rgba(52, 211, 153, 0.40)';
+        } else if (ev.warn) {
+          ctx.fillStyle = pal.isLight ? 'rgba(234, 88, 12, 0.52)' : 'rgba(251, 146, 60, 0.48)';
+        } else {
+          const intensity = 0.28 + 0.52 * (ev.collisionPct / 100);
+          ctx.fillStyle = pal.isLight
+            ? `rgba(225, 29, 72, ${intensity.toFixed(2)})`
+            : `rgba(251, 113, 133, ${intensity.toFixed(2)})`;
+        }
+        ctx.fillRect(cx - R + ix * step, cy - R + iy * step, step + 0.6, step + 0.6);
+      }
+    }
+    ctx.restore();
+
+    // Footprint border & crosshairs
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.strokeStyle = pal.axis; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+
+    // Direction arrow: Left = Near Satellite (Nadir direction), Right = Far Edge
+    ctx.font = '700 9.4px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+    ctx.fillStyle = pal.cyan; ctx.textAlign = 'right';
+    ctx.fillText(geom.isTN ? '← gNB' : '← Near', cx - R - 6, cy + 3);
+    ctx.fillStyle = pal.amber; ctx.textAlign = 'left';
+    ctx.fillText('Far →', cx + R + 6, cy + 3);
+
+    // Draw interactive Probe UE marker
+    const prX = cx + state.probeNormX * R;
+    const prY = cy + state.probeNormY * R;
+    ctx.beginPath(); ctx.arc(prX, prY, 7.5, 0, Math.PI * 2);
+    ctx.fillStyle = pal.gold; ctx.fill();
+    ctx.strokeStyle = '#080d1a'; ctx.lineWidth = 2; ctx.stroke();
+
+    // Right column summary
+    const rx = ox + bw * 0.68;
+    let ry = oy + 44;
+    ctx.textAlign = 'left';
+    const lines = [
+      { c: pal.emerald, t: `안전 영역: ${(res.safeFraction * 100).toFixed(1)}%` },
+      { c: pal.rose, t: `충돌 영역: ${((1 - res.safeFraction - res.warnFraction) * 100).toFixed(1)}%` },
+      { c: pal.cyan, t: `Near RTT: ${geom.rttNearMs.toFixed(2)}ms` },
+      { c: pal.amber, t: `Far RTT:  ${geom.rttFarMs.toFixed(2)}ms` },
+      { c: pal.gold, t: `Probe:    ${res.probePt.rttMs.toFixed(2)}ms` },
+      { c: res.probeEval.safe ? pal.emerald : pal.rose, t: `상태: ${res.probeEval.safe ? 'SAFE' : res.probeEval.collisionPct.toFixed(0) + '% 충돌'}` }
+    ];
+    ctx.font = '600 10.2px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+    for (const ln of lines) {
+      if (ry > oy + bh - 12) break;
+      ctx.fillStyle = ln.c;
+      ctx.fillRect(rx - 10, ry - 7.5, 6.5, 6.5);
+      ctx.fillStyle = pal.muted;
+      ctx.fillText(ln.t, rx, ry);
+      ry += 18;
+    }
+  }
+
+  function drawCliView(ctx, w, h, res, pal) {
+    const { geom, frame } = res;
+    const P = frame.P;
+    const padL = 115, padR = 24, padT = 52;
+    const plotW = w - padL - padR;
+    const span = 2.5 * P;
+    const tToX = t => padL + (t / span) * plotW;
+
+    ctx.fillStyle = pal.text;
+    ctx.font = '700 13px ' + getComputedStyle(document.body).getPropertyValue('--sans');
+    ctx.textAlign = 'left';
+    ctx.fillText('지상 5G NR TDD(GPS 동기) vs NTN 위성 TDD 교차링크 간섭(CLI)', 16, 24);
+    ctx.fillStyle = pal.muted;
+    ctx.font = '600 11px ' + getComputedStyle(document.body).getPropertyValue('--sans');
+    ctx.fillText('GPS 시각이 동기화되어도 편도 전파지연 τ만큼 지연 도착한 NTN DL이 지상 TDD의 UL 수신 슬롯을 강타합니다.', 16, 41);
+
+    const rows = [
+      { name: '지상 5G TDD', sub: 'GPS t = 0 기준', shift: 0 },
+      { name: 'NTN 지상 도착', sub: `+${res.cliNtnDlShift.toFixed(2)}ms (mod P)`, shift: res.cliNtnDlShift },
+      { name: '인접 위성 빔', sub: `상이한 고도/앙각`, shift: geom.tauFarMs + 0.65 * P }
+    ];
+
+    const rowH = 44, rowGap = 28;
+    const startY = padT + 26;
+
+    rows.forEach((r, idx) => {
+      const y = startY + idx * (rowH + rowGap);
+      ctx.fillStyle = pal.text;
+      ctx.font = '700 11px ' + getComputedStyle(document.body).getPropertyValue('--sans');
+      ctx.textAlign = 'right';
+      ctx.fillText(r.name, padL - 10, y + 18);
+      ctx.fillStyle = pal.dim;
+      ctx.font = '600 9.6px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+      ctx.fillText(r.sub, padL - 10, y + 32);
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(padL, y, plotW, rowH); ctx.clip();
+      ctx.fillStyle = pal.card2; ctx.fillRect(padL, y, plotW, rowH);
+
+      if (state.mode === 'fdd' && idx > 0) {
+        ctx.fillStyle = pal.emeraldFill;
+        ctx.fillRect(padL, y + 2, plotW, rowH - 4);
+        ctx.fillStyle = pal.emerald;
+        ctx.font = '700 11px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+        ctx.textAlign = 'center';
+        ctx.fillText('FDD 전용 대역 (n255/n256) — 지상 TDD 대역과 CLI 간섭 없음', padL + plotW / 2, y + 26);
+      } else if (!frame.gpOverflowFrame) {
+        for (let k = -2; k <= 5; k++) {
+          const base = k * P + posMod(r.shift, P);
+          const xDl0 = tToX(base), xDl1 = tToX(base + frame.tDL);
+          const xUl0 = tToX(base + frame.tDL + frame.gpDu), xUl1 = tToX(base + P - frame.gpUd);
+          ctx.fillStyle = pal.cyanFill;
+          ctx.fillRect(xDl0, y + 2, Math.max(0, xDl1 - xDl0), rowH - 4);
+          ctx.strokeStyle = pal.cyan; ctx.strokeRect(xDl0, y + 2, Math.max(0, xDl1 - xDl0), rowH - 4);
+
+          ctx.fillStyle = pal.emeraldFill;
+          ctx.fillRect(xUl0, y + 2, Math.max(0, xUl1 - xUl0), rowH - 4);
+          ctx.strokeStyle = pal.emerald; ctx.strokeRect(xUl0, y + 2, Math.max(0, xUl1 - xUl0), rowH - 4);
+
+          if (xDl1 - xDl0 > 30) {
+            ctx.fillStyle = pal.cyan; ctx.font = '700 10px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+            ctx.textAlign = 'center'; ctx.fillText('DL', (xDl0 + xDl1) / 2, y + 25);
+          }
+          if (xUl1 - xUl0 > 26) {
+            ctx.fillStyle = pal.emerald; ctx.font = '700 10px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+            ctx.textAlign = 'center'; ctx.fillText('UL', (xUl0 + xUl1) / 2, y + 25);
+          }
+        }
+        // Highlight CLI zones where Row 1 NTN DL overlaps Row 0 TN UL!
+        if (idx === 1) {
+          const ov = circularOverlap(frame.tDL + frame.gpDu, frame.tUL, posMod(r.shift, P), frame.tDL, P);
+          for (let k = 0; k <= 3; k++) {
+            for (const seg of ov.segments) {
+              const xo0 = tToX(k * P + seg[0]), xo1 = tToX(k * P + seg[1]);
+              ctx.fillStyle = pal.roseFill;
+              ctx.fillRect(xo0, y + 2, xo1 - xo0, rowH - 4);
+              drawHatchRect(ctx, xo0, y + 2, xo1 - xo0, rowH - 4, pal.rose, 6);
+              ctx.strokeStyle = pal.rose; ctx.lineWidth = 1.6;
+              ctx.strokeRect(xo0, y + 2, xo1 - xo0, rowH - 4);
+              if (xo1 - xo0 > 46) {
+                ctx.fillStyle = '#ffffff'; ctx.font = '800 9.5px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+                ctx.textAlign = 'center'; ctx.fillText('CLI 간섭!', (xo0 + xo1) / 2, y + 25);
+              }
+            }
+          }
+        }
+      }
+      ctx.restore();
+      ctx.strokeStyle = pal.border; ctx.strokeRect(padL, y, plotW, rowH);
+    });
+
+    // Summary box at bottom of CLI view
+    const boxY = startY + 3 * (rowH + rowGap) + 12;
+    ctx.fillStyle = pal.card2;
+    roundRect(ctx, 16, boxY, w - 32, Math.max(82, h - boxY - 16), 10);
+    ctx.fill();
+    ctx.strokeStyle = res.cliOverlapPct > 1 ? pal.rose : pal.emerald;
+    ctx.lineWidth = 1.3; ctx.stroke();
+
+    ctx.fillStyle = res.cliOverlapPct > 1 ? pal.rose : pal.emerald;
+    ctx.font = '800 12px ' + getComputedStyle(document.body).getPropertyValue('--sans');
+    ctx.textAlign = 'left';
+    ctx.fillText(`교차링크 간섭(CLI) 판정: ${res.cliRisk} (TN UL 슬롯 중 ${res.cliOverlapPct.toFixed(1)}%가 NTN DL과 중첩)`, 28, boxY + 24);
+    ctx.fillStyle = pal.muted;
+    ctx.font = '500 11px ' + getComputedStyle(document.body).getPropertyValue('--sans');
+    ctx.fillText('• 지상망 TDD는 전국 기지국을 GPS 1PPS로 동기화해 DL-to-UL 간섭을 차단합니다.', 28, boxY + 46);
+    ctx.fillText('• 그러나 NTN은 위성마다 편도지연 τ(2~270ms)가 다르고 프레임 정렬(Mode ③) 시 송신 위상까지 변동하므로', 28, boxY + 64);
+    ctx.fillText('  동일/인접 TDD 대역의 지상 기지국·단말 및 인접 위성 간 심각한 DL→UL 간섭을 유발합니다.', 28, boxY + 80);
+  }
+
+  /* ================= 4 ANALYTICAL CHARTS ================= */
+  const c1Canvas = document.getElementById('chart1Canvas');
+  const c2Canvas = document.getElementById('chart2Canvas');
+  const c3Canvas = document.getElementById('chart3Canvas');
+  const c4Canvas = document.getElementById('chart4Canvas');
+  let c1Cache = null, c2Cache = null, c3Cache = null, c4Cache = null;
+
+  // CHART 1: TDD Efficiency vs Orbit Altitude (log) OR Elevation (10-90 deg)
+  function drawChart1(res) {
+    const { ctx, w, h } = setupCanvas(c1Canvas);
+    const pal = getPalette();
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 54, r: 18, t: 28, b: 36 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const P = res.frame.P;
+
+    const pts = [];
+    const byAlt = (state.c1Axis === 'alt');
+    if (byAlt) {
+      document.getElementById('c1Title').textContent = '1. 궤도 고도별 TDD 유효 효율 vs FDD (GP 오버헤드 붕괴)';
+      const n = 90;
+      const logMin = Math.log10(1);       // 1 km (TN-like)
+      const logMax = Math.log10(40000);   // 40,000 km (GEO)
+      for (let i = 0; i <= n; i++) {
+        const alt = Math.pow(10, logMin + (i / n) * (logMax - logMin));
+        const g = computeDynamicGeometry({ ...state, altKm: alt, passTimeS: 0 });
+        const etaNaive = clamp((1 - (g.rttFarMs + T_SW_MS) / P) * 100, 0, 100);
+        const etaAlign = clamp((1 - (g.deltaRttMs + 2 * T_SW_MS) / P) * 100, 0, 100);
+        pts.push({ xVal: alt, xNorm: i / n, etaNaive, etaAlign, rtt: g.rttCenterMs, drtt: g.deltaRttMs });
+      }
+    } else {
+      document.getElementById('c1Title').textContent = '1. 앙각(θ_el)별 TDD 유효 효율 vs FDD (저앙각 ΔRTT 악화)';
+      const altEff = state.altKm > 0 ? state.altKm : 600;
+      for (let el = 10; el <= 90; el += 1) {
+        const g = computeDynamicGeometry({ ...state, altKm: altEff, elDeg: el, passTimeS: 0 });
+        const etaNaive = clamp((1 - (g.rttFarMs + T_SW_MS) / P) * 100, 0, 100);
+        const etaAlign = clamp((1 - (g.deltaRttMs + 2 * T_SW_MS) / P) * 100, 0, 100);
+        pts.push({ xVal: el, xNorm: (el - 10) / 80, etaNaive, etaAlign, rtt: g.rttCenterMs, drtt: g.deltaRttMs });
+      }
+    }
+
+    const xOf = norm => pad.l + norm * pw;
+    const yOf = pct => pad.t + (1 - pct / 105) * ph;
+
+    // Grid & Y labels
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+    ctx.font = '600 10px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+    for (let pct = 0; pct <= 100; pct += 25) {
+      const y = yOf(pct);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = pal.dim; ctx.textAlign = 'right';
+      ctx.fillText(`${pct}%`, pad.l - 7, y + 3.5);
+    }
+
+    // X ticks
+    ctx.textAlign = 'center';
+    if (byAlt) {
+      const marks = [
+        { v: 1, l: '1km(TN)' }, { v: 10, l: '10km' }, { v: 100, l: '100' },
+        { v: 600, l: 'LEO600' }, { v: 8062, l: 'MEO' }, { v: 35786, l: 'GEO' }
+      ];
+      for (const m of marks) {
+        const xn = (Math.log10(m.v) - Math.log10(1)) / (Math.log10(40000) - Math.log10(1));
+        const x = xOf(xn);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+        ctx.fillStyle = pal.dim; ctx.fillText(m.l, x, h - pad.b + 14);
+      }
+    } else {
+      for (let el = 10; el <= 90; el += 20) {
+        const x = xOf((el - 10) / 80);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+        ctx.fillStyle = pal.dim; ctx.fillText(`${el}°`, x, h - pad.b + 14);
+      }
+    }
+
+    // FDD Baseline (100% dashed emerald)
+    ctx.save();
+    ctx.strokeStyle = pal.emerald; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yOf(100)); ctx.lineTo(w - pad.r, yOf(100)); ctx.stroke();
+    ctx.setLineDash([]); ctx.restore();
+
+    // Curve B: Frame-Aligned Ideal TDD upper bound (violet/amber)
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = xOf(p.xNorm), y = yOf(p.etaAlign);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = pal.violet; ctx.lineWidth = 2.2; ctx.stroke();
+
+    // Curve A: Naive TN-TDD (rose)
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = xOf(p.xNorm), y = yOf(p.etaNaive);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = pal.rose; ctx.lineWidth = 2.4; ctx.stroke();
+
+    // Fill collapse area under Naive curve
+    ctx.lineTo(xOf(1), yOf(0)); ctx.lineTo(xOf(0), yOf(0)); ctx.closePath();
+    ctx.fillStyle = pal.isLight ? 'rgba(225,29,72,0.08)' : 'rgba(251,113,133,0.10)';
+    ctx.fill();
+
+    // Current Operating Point vertical line & dot
+    const curNorm = byAlt
+      ? clamp((Math.log10(Math.max(1, state.altKm || 1)) - Math.log10(1)) / (Math.log10(40000) - Math.log10(1)), 0, 1)
+      : clamp((res.geom.elCenterDeg - 10) / 80, 0, 1);
+    const cxCur = xOf(curNorm);
+    const cyCur = yOf(res.effEta * 100);
+    ctx.save();
+    ctx.strokeStyle = pal.gold; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(cxCur, pad.t); ctx.lineTo(cxCur, h - pad.b); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(cxCur, cyCur, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = pal.gold; ctx.fill();
+    ctx.strokeStyle = pal.bg; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+
+    // Legend top
+    const lg = [
+      { c: pal.emerald, t: 'FDD 100%' },
+      { c: pal.violet, t: '정렬TDD 상한(1-ΔRTT/P)' },
+      { c: pal.rose, t: 'TN식 TDD(1-RTT/P)' },
+      { c: pal.gold, t: '현재 설정' }
+    ];
+    let lx = pad.l;
+    ctx.font = '650 9.8px ' + getComputedStyle(document.body).getPropertyValue('--sans');
+    ctx.textAlign = 'left';
+    for (const item of lg) {
+      ctx.fillStyle = item.c; ctx.fillRect(lx, 8, 9, 9);
+      ctx.fillStyle = pal.muted; ctx.fillText(item.t, lx + 12, 16);
+      lx += ctx.measureText(item.t).width + 20;
+    }
+
+    document.getElementById('c1Readout').textContent = `현재 효율 ${(res.effEta * 100).toFixed(1)}% (FDD 대비 ${(res.effEta * 100 - 100).toFixed(1)}%p)`;
+    c1Cache = { pad, pw, ph, pts, byAlt };
+  }
+
+  // CHART 2: Dynamic LEO Pass RTT Drift & Cell Safe Fraction
+  function drawChart2(res) {
+    const { ctx, w, h } = setupCanvas(c2Canvas);
+    const pal = getPalette();
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 54, r: 44, t: 28, b: 36 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const tMin = -240, tMax = 240;
+    const samples = 120;
+    const pts = [];
+    let rttMinY = Infinity, rttMaxY = -Infinity;
+
+    for (let i = 0; i <= samples; i++) {
+      const tS = tMin + (i / samples) * (tMax - tMin);
+      const cfgT = { ...state, passTimeS: tS };
+      const g = computeDynamicGeometry(cfgT);
+      const fr = res.frame;
+      // Fast 5-point radial check along beam for smooth pass plot
+      let safeCnt = 0;
+      const testRtts = [
+        g.rttNearMs,
+        g.rttNearMs * 0.5 + g.rttCenterMs * 0.5,
+        g.rttCenterMs,
+        g.rttCenterMs * 0.5 + g.rttFarMs * 0.5,
+        g.rttFarMs
+      ];
+      for (const r of testRtts) {
+        if (evalUeStatus(cfgT, g, fr, r).safe) safeCnt++;
+      }
+      const safePct = (safeCnt / testRtts.length) * 100;
+      rttMinY = Math.min(rttMinY, g.rttCenterMs);
+      rttMaxY = Math.max(rttMaxY, g.rttCenterMs);
+      pts.push({ tS, rtt: g.rttCenterMs, el: g.elCenterDeg, safePct, drtt: g.deltaRttMs });
+    }
+
+    if (rttMaxY - rttMinY < 0.5) { rttMinY = Math.max(0, rttMinY - 1); rttMaxY += 1; }
+    const xOf = tS => pad.l + ((tS - tMin) / (tMax - tMin)) * pw;
+    const yRtt = r => pad.t + (1 - (r - rttMinY) / (rttMaxY - rttMinY)) * ph;
+    const yPct = p => pad.t + (1 - p / 105) * ph;
+
+    // Draw background collision vs safe stripes
+    const barW = pw / samples + 1;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      const x = xOf(p.tS) - barW / 2;
+      if (p.safePct >= 95) {
+        ctx.fillStyle = pal.isLight ? 'rgba(5,150,105,0.14)' : 'rgba(52,211,153,0.14)';
+      } else if (p.safePct > 10) {
+        ctx.fillStyle = pal.isLight ? 'rgba(234,88,12,0.14)' : 'rgba(251,146,60,0.14)';
+      } else {
+        ctx.fillStyle = pal.isLight ? 'rgba(225,29,72,0.14)' : 'rgba(251,113,133,0.16)';
+      }
+      ctx.fillRect(clamp(x, pad.l, w - pad.r), pad.t, barW, ph);
+    }
+
+    // Grid & axes
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+    ctx.font = '600 10px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+    for (let k = 0; k <= 4; k++) {
+      const y = pad.t + (k / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      const rv = rttMaxY - (k / 4) * (rttMaxY - rttMinY);
+      ctx.fillStyle = pal.cyan; ctx.textAlign = 'right';
+      ctx.fillText(rv < 10 ? rv.toFixed(2) : rv.toFixed(1), pad.l - 6, y + 3.5);
+      ctx.fillStyle = pal.emerald; ctx.textAlign = 'left';
+      ctx.fillText(`${100 - k * 25}%`, w - pad.r + 5, y + 3.5);
+    }
+    ctx.textAlign = 'center';
+    for (let t = -240; t <= 240; t += 120) {
+      const x = xOf(t);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+      ctx.fillStyle = pal.dim; ctx.fillText(`${t > 0 ? '+' : ''}${t}s`, x, h - pad.b + 14);
+    }
+
+    // Safe Fraction curve (emerald)
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = xOf(p.tS), y = yPct(p.safePct);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = pal.emerald; ctx.lineWidth = 1.9; ctx.stroke();
+
+    // RTT curve (cyan)
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = xOf(p.tS), y = yRtt(p.rtt);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.3; ctx.stroke();
+
+    // Current passTimeS marker
+    const curX = xOf(state.passTimeS);
+    ctx.save();
+    ctx.strokeStyle = pal.gold; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(curX, pad.t); ctx.lineTo(curX, h - pad.b); ctx.stroke();
+    ctx.beginPath(); ctx.arc(curX, yRtt(res.geom.rttCenterMs), 5, 0, Math.PI * 2);
+    ctx.fillStyle = pal.gold; ctx.fill();
+    ctx.restore();
+
+    // Legend
+    ctx.font = '650 9.8px ' + getComputedStyle(document.body).getPropertyValue('--sans');
+    ctx.textAlign = 'left';
+    const lg = [
+      { c: pal.cyan, t: '좌축: RTT(t) [ms]' },
+      { c: pal.emerald, t: '우축: 무충돌 단말 %' },
+      { c: pal.rose, t: '배경 적색: HD 충돌 구간' }
+    ];
+    let lx = pad.l;
+    for (const item of lg) {
+      ctx.fillStyle = item.c; ctx.fillRect(lx, 8, 9, 9);
+      ctx.fillStyle = pal.muted; ctx.fillText(item.t, lx + 12, 16);
+      lx += ctx.measureText(item.t).width + 20;
+    }
+
+    const avgSafePass = pts.reduce((a, b) => a + b.safePct, 0) / pts.length;
+    document.getElementById('c2Readout').textContent = `통과 평균 무충돌 ${avgSafePass.toFixed(1)}% · t=${state.passTimeS}s`;
+    c2Cache = { pad, pw, ph, tMin, tMax, pts };
+  }
+
+  // CHART 3: Feasibility Heatmap (P vs D_cell)
+  function drawChart3(res) {
+    const { ctx, w, h } = setupCanvas(c3Canvas);
+    const pal = getPalette();
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 58, r: 62, t: 28, b: 36 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const pMin = 2, pMax = 100;       // log scale P [ms]
+    const dMin = 10, dMax = 1000;    // linear D_cell [km]
+    const altEff = state.altKm > 0 ? state.altKm : 600;
+    const cols = 48, rows = 36;
+    const cw = pw / cols, ch = ph / rows;
+
+    const pOfCol = c => Math.pow(10, Math.log10(pMin) + (c / cols) * (Math.log10(pMax) - Math.log10(pMin)));
+    const xOfP = P => pad.l + ((Math.log10(clamp(P, pMin, pMax)) - Math.log10(pMin)) / (Math.log10(pMax) - Math.log10(pMin))) * pw;
+    const yOfD = D => pad.t + (1 - (clamp(D, dMin, dMax) - dMin) / (dMax - dMin)) * ph;
+
+    // Precompute deltaRtt for each row (independent of P!)
+    const rowDrtt = [];
+    for (let r = 0; r < rows; r++) {
+      const D = dMin + ((r + 0.5) / rows) * (dMax - dMin);
+      const g = computeDynamicGeometry({ ...state, altKm: altEff, cellDiamKm: D, passTimeS: 0 });
+      rowDrtt.push(g.deltaRttMs);
+    }
+
+    // Draw heatmap cells: Max ideal frame-aligned TDD efficiency = 1 - (deltaRtt + 2*t_sw)/P
+    for (let c = 0; c < cols; c++) {
+      const P = pOfCol(c + 0.5);
+      const x = pad.l + c * cw;
+      for (let r = 0; r < rows; r++) {
+        const drtt = rowDrtt[r];
+        const reqGp = drtt + 2 * T_SW_MS;
+        const eta = 1 - reqGp / P;
+        const y = pad.t + (rows - 1 - r) * ch;
+        if (eta <= 0) {
+          ctx.fillStyle = pal.isLight ? '#9f1239' : '#4c0519';
+        } else if (eta < 0.5) {
+          ctx.fillStyle = pal.isLight ? `rgba(225,29,72,${(0.35 + (0.5 - eta) * 0.9).toFixed(2)})` : `rgba(251,113,133,${(0.30 + (0.5 - eta) * 0.8).toFixed(2)})`;
+        } else if (eta < 0.8) {
+          ctx.fillStyle = pal.isLight ? `rgba(234,88,12,${(0.25 + (0.8 - eta) * 1.0).toFixed(2)})` : `rgba(251,146,60,${(0.28 + (0.8 - eta) * 0.9).toFixed(2)})`;
+        } else {
+          const gAlpha = 0.25 + ((eta - 0.8) / 0.2) * 0.55;
+          ctx.fillStyle = pal.isLight ? `rgba(5,150,105,${gAlpha.toFixed(2)})` : `rgba(52,211,153,${gAlpha.toFixed(2)})`;
+        }
+        ctx.fillRect(x, y, cw + 0.6, ch + 0.6);
+      }
+    }
+
+    // Draw standard 5G NR vertical marker at P = 5ms
+    const x5 = xOfP(5.0);
+    ctx.save();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(x5, pad.t); ctx.lineTo(x5, h - pad.b); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 9.5px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+    ctx.textAlign = 'left';
+    ctx.fillText('5G NR 5ms', x5 + 4, pad.t + 13);
+    ctx.restore();
+
+    // Axes & labels
+    ctx.strokeStyle = pal.axis; ctx.lineWidth = 1;
+    ctx.strokeRect(pad.l, pad.t, pw, ph);
+    ctx.font = '600 10px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+    ctx.textAlign = 'center';
+    for (const pm of [2.5, 5, 10, 20, 40, 100]) {
+      const x = xOfP(pm);
+      ctx.fillStyle = pal.dim;
+      ctx.fillText(`${pm}ms`, x, h - pad.b + 14);
+    }
+    ctx.textAlign = 'right';
+    for (const dm of [10, 250, 500, 750, 1000]) {
+      const y = yOfD(dm);
+      ctx.fillStyle = pal.dim;
+      ctx.fillText(`${dm}km`, pad.l - 6, y + 3.5);
+    }
+
+    // Current Operating Point Crosshair
+    const curX = xOfP(state.periodMs);
+    const curY = yOfD(state.cellDiamKm);
+    ctx.save();
+    ctx.strokeStyle = pal.gold; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(curX - 9, curY); ctx.lineTo(curX + 9, curY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(curX, curY - 9); ctx.lineTo(curX, curY + 9); ctx.stroke();
+    ctx.beginPath(); ctx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = pal.gold; ctx.fill();
+    ctx.strokeStyle = '#080d1a'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+
+    // Right Colorbar legend
+    const cbX = w - pad.r + 12, cbW = 11, cbH = ph - 12;
+    const grad = ctx.createLinearGradient(0, pad.t + 6, 0, pad.t + 6 + cbH);
+    grad.addColorStop(0, pal.emerald);
+    grad.addColorStop(0.35, pal.amber);
+    grad.addColorStop(0.75, pal.rose);
+    grad.addColorStop(1, '#4c0519');
+    ctx.fillStyle = grad;
+    ctx.fillRect(cbX, pad.t + 6, cbW, cbH);
+    ctx.strokeStyle = pal.border; ctx.strokeRect(cbX, pad.t + 6, cbW, cbH);
+    ctx.fillStyle = pal.dim; ctx.textAlign = 'left';
+    ctx.font = '600 9px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+    ctx.fillText('95%', cbX + 14, pad.t + 13);
+    ctx.fillText('70%', cbX + 14, pad.t + cbH * 0.40);
+    ctx.fillText('30%', cbX + 14, pad.t + cbH * 0.72);
+    ctx.fillText('불가', cbX + 14, pad.t + cbH + 4);
+
+    // Top mini caption
+    ctx.fillStyle = pal.muted; ctx.textAlign = 'left';
+    ctx.font = '600 9.8px ' + getComputedStyle(document.body).getPropertyValue('--sans');
+    ctx.fillText(`h=${altEff}km · θ=${res.geom.elCenterDeg.toFixed(0)}° 기준 이상적 정렬TDD 상한 η = 1 − (ΔRTT+2t_sw)/P`, pad.l, 16);
+
+    const idealCap = Math.max(0, 1 - (res.geom.deltaRttMs + 2 * T_SW_MS) / state.periodMs) * 100;
+    document.getElementById('c3Readout').textContent = `상한 η=${idealCap.toFixed(1)}% (P=${state.periodMs}ms, D=${state.cellDiamKm}km)`;
+    c3Cache = { pad, pw, ph, pMin, pMax, dMin, dMax, altEff };
+  }
+
+  // CHART 4: Channel Reciprocity Breakdown (RTT vs Coherence Time Tc across fc)
+  function drawChart4(res) {
+    const { ctx, w, h } = setupCanvas(c4Canvas);
+    const pal = getPalette();
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 60, r: 18, t: 28, b: 36 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const fcMin = 0.7, fcMax = 30.0;  // log GHz
+    const yLogMin = -3.2;             // ~0.0006 ms (0.6 us)
+    const yLogMax = 3.0;              // 1000 ms (1 s)
+
+    const xOfFc = fc => pad.l + ((Math.log10(fc) - Math.log10(fcMin)) / (Math.log10(fcMax) - Math.log10(fcMin))) * pw;
+    const yOfMs = ms => pad.t + (1 - (clamp(Math.log10(Math.max(1e-4, ms)), yLogMin, yLogMax) - yLogMin) / (yLogMax - yLogMin)) * ph;
+
+    // Grid
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+    ctx.font = '600 9.8px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+    const yTicks = [
+      { v: 0.001, l: '1 μs' }, { v: 0.01, l: '10 μs' }, { v: 0.1, l: '0.1 ms' },
+      { v: 1, l: '1 ms' }, { v: 10, l: '10 ms' }, { v: 100, l: '100 ms' }, { v: 1000, l: '1 s' }
+    ];
+    for (const tk of yTicks) {
+      const y = yOfMs(tk.v);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = pal.dim; ctx.textAlign = 'right';
+      ctx.fillText(tk.l, pad.l - 6, y + 3.5);
+    }
+    ctx.textAlign = 'center';
+    for (const fm of [1, 2, 3.5, 12, 20, 28]) {
+      const x = xOfFc(fm);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+      ctx.fillStyle = pal.dim; ctx.fillText(`${fm}G`, x, h - pad.b + 14);
+    }
+
+    const n = 80;
+    const pts = [];
+    const vRadLeo = (state.altKm > 0 && !res.geom.isGeo) ? Math.abs(res.geom.vRadialKmS) : (7.56 * 0.914 * Math.cos(30 * DEG));
+    const vUeKmS = (state.ueSpeedKmh / 3.6) / 1000;
+
+    for (let i = 0; i <= n; i++) {
+      const fc = Math.pow(10, Math.log10(fcMin) + (i / n) * (Math.log10(fcMax) - Math.log10(fcMin)));
+      const fDLeo = (fc * 1e9) * (vRadLeo / C_KMS);
+      const fDTn = Math.max(1, (fc * 1e9) * (vUeKmS / C_KMS));
+      const tcLeoMs = (0.423 / Math.max(1, fDLeo)) * 1000;
+      const tcTnMs = (0.423 / fDTn) * 1000;
+      pts.push({ fc, tcLeoMs, tcTnMs });
+    }
+
+    // Shade reciprocity dead zone above Tc_LEO up to current RTT
+    const curRtt = Math.max(0.002, res.geom.rttCenterMs);
+    if (!res.geom.isTN) {
+      ctx.beginPath();
+      ctx.moveTo(xOfFc(fcMin), yOfMs(curRtt));
+      ctx.lineTo(xOfFc(fcMax), yOfMs(curRtt));
+      for (let i = pts.length - 1; i >= 0; i--) {
+        ctx.lineTo(xOfFc(pts[i].fc), yOfMs(pts[i].tcLeoMs));
+      }
+      ctx.closePath();
+      ctx.fillStyle = pal.isLight ? 'rgba(225,29,72,0.11)' : 'rgba(251,113,133,0.13)';
+      ctx.fill();
+    }
+
+    // TN Tc curve (emerald dashed)
+    ctx.save();
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = xOfFc(p.fc), y = yOfMs(p.tcTnMs);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = pal.emerald; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.stroke();
+    ctx.setLineDash([]); ctx.restore();
+
+    // LEO Tc curve (cyan)
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = xOfFc(p.fc), y = yOfMs(p.tcLeoMs);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.3; ctx.stroke();
+
+    // Current RTT horizontal line (rose)
+    const yRttLine = yOfMs(curRtt);
+    ctx.strokeStyle = pal.rose; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, yRttLine); ctx.lineTo(w - pad.r, yRttLine); ctx.stroke();
+
+    // Vertical marker at current fc
+    const curX = xOfFc(clamp(state.fcGHz, fcMin, fcMax));
+    const curTcY = yOfMs(res.tcMs);
+    ctx.save();
+    ctx.strokeStyle = pal.gold; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(curX, yRttLine); ctx.lineTo(curX, curTcY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(curX, curTcY, 5, 0, Math.PI * 2); ctx.fillStyle = pal.cyan; ctx.fill();
+    ctx.beginPath(); ctx.arc(curX, yRttLine, 5, 0, Math.PI * 2); ctx.fillStyle = pal.rose; ctx.fill();
+    // Gap label
+    const midGapY = (yRttLine + curTcY) / 2;
+    ctx.fillStyle = pal.gold;
+    ctx.font = '800 10.5px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+    ctx.textAlign = curX > w * 0.65 ? 'right' : 'left';
+    const gapLabel = res.recipRatio >= 10 ? `RTT ≈ ${Math.round(res.recipRatio).toLocaleString()}× T_c` : `RTT = ${res.recipRatio.toFixed(2)}× T_c`;
+    ctx.fillText(gapLabel, curX + (curX > w * 0.65 ? -8 : 8), midGapY + 3);
+    ctx.restore();
+
+    // Legend
+    const lg = [
+      { c: pal.rose, t: `현재 RTT (${curRtt.toFixed(2)}ms)` },
+      { c: pal.cyan, t: 'LEO T_c (도플러)' },
+      { c: pal.emerald, t: `TN T_c (${state.ueSpeedKmh}km/h)` }
+    ];
+    let lx = pad.l;
+    ctx.font = '650 9.8px ' + getComputedStyle(document.body).getPropertyValue('--sans');
+    ctx.textAlign = 'left';
+    for (const item of lg) {
+      ctx.fillStyle = item.c; ctx.fillRect(lx, 8, 9, 9);
+      ctx.fillStyle = pal.muted; ctx.fillText(item.t, lx + 12, 16);
+      lx += ctx.measureText(item.t).width + 20;
+    }
+
+    document.getElementById('c4Readout').textContent =
+      `T_c = ${res.tcMs < 0.1 ? (res.tcMs * 1000).toFixed(1) + ' μs' : res.tcMs.toFixed(2) + ' ms'} · 위성 1RTT 이동 ${res.geom.satMovePerRttM.toFixed(1)} m`;
+    c4Cache = { pad, pw, ph, fcMin, fcMax, yLogMin, yLogMax, pts, curRtt };
+  }
+
+  /* ================= KPI, VERDICT & TABLE UPDATES ================= */
+  function updateDashboard(res) {
+    const { geom, frame } = res;
+
+    // Panel metas
+    document.getElementById('panel1Meta').textContent =
+      geom.isTN
+        ? `TN 지상 매크로 (D=${state.cellDiamKm}km) · d_max=${geom.dFarKm.toFixed(1)}km · RTT_max=${geom.rttFarMs.toFixed(3)}ms`
+        : `h=${geom.hKm}km (${state.payload === 'transparent' ? '투명' : '재생'}) · θ=${geom.elCenterDeg.toFixed(1)}° · d=${geom.dCenterKm.toFixed(0)}km · τ_feeder=${geom.tauFeederMs.toFixed(2)}ms`;
+
+    document.getElementById('panel2Meta').textContent =
+      state.mode === 'fdd'
+        ? `FDD 직교 이중화 · f_DL/f_UL 분리 · GP 오버헤드 0%`
+        : `P=${frame.P.toFixed(1)}ms · DL=${frame.tDL.toFixed(2)}ms · GP=${frame.gpDu.toFixed(2)}+${frame.gpUd.toFixed(2)}ms · UL=${frame.tUL.toFixed(2)}ms · R_max(TN식)=${res.maxTnRadiusKm.toFixed(1)}km`;
+
+    document.getElementById('metaOrbit').textContent =
+      geom.isTN ? 'v_orb = 0 (지상 기지국)' : `v_orb = ${geom.vOrbKmS.toFixed(2)} km/s · d_center = ${geom.dCenterKm.toFixed(1)} km`;
+    document.getElementById('metaCell').textContent =
+      `d_near=${geom.dNearKm.toFixed(1)}km · d_far=${geom.dFarKm.toFixed(1)}km · ΔRTT=${geom.deltaRttMs.toFixed(3)}ms`;
+    document.getElementById('metaRecip').textContent =
+      `f_D=${(geom.dopplerHz >= 1000 ? (geom.dopplerHz / 1000).toFixed(1) + ' kHz' : geom.dopplerHz.toFixed(0) + ' Hz')} · T_c=${res.tcMs < 0.1 ? (res.tcMs * 1000).toFixed(1) + ' μs' : res.tcMs.toFixed(2) + ' ms'}`;
+    document.getElementById('metaDrift').textContent =
+      state.mode === 'fdd'
+        ? `d(RTT)/dt = ${geom.rttDriftUsPerS.toFixed(1)} μs/s · FDD (위상창 제약 없음)`
+        : (geom.rttDriftUsPerS > 0.05
+          ? `d(RTT)/dt = ${geom.rttDriftUsPerS.toFixed(1)} μs/s · GP 통과 ${res.dwellTimeS.toFixed(1)} s`
+          : (geom.isGeo ? 'GEO 정지궤도 (위상 드리프트 ≈ 0)' : '지상망 고정 기지국 (드리프트 0)'));
+
+    const modeNames = { tn_naive: '① TN식 TDD', ntn_ta_fixed: '② NTN TA TDD', ntn_aligned: '③ 프레임정렬 TDD', fdd: '④ FDD (Rel-17)' };
+    document.getElementById('metaModeTag').textContent = modeNames[state.mode];
+    document.getElementById('probeMeta').textContent =
+      `프로브 RTT ${res.probePt.rttMs.toFixed(2)}ms (${res.probeEval.safe ? 'SAFE' : '충돌 ' + res.probeEval.collisionPct.toFixed(0) + '%'})`;
+
+    // Verdict banner
+    const vb = document.getElementById('verdictBanner');
+    vb.className = 'verdict-banner ' + res.verdictLevel;
+    document.getElementById('verdictText').innerHTML = `<strong>[${res.verdictShort}]</strong> ${res.verdictHeadline}`;
+    document.getElementById('verdictBadges').innerHTML = `
+      <span class="status-pill ${res.verdictLevel}">${res.bottleneck}</span>
+      <span class="status-pill ${res.cliOverlapPct > 1 ? 'fail' : 'safe'}">CLI: ${res.cliRisk}</span>
+    `;
+
+    // KPI 1: Feasibility Verdict
+    const kc1 = document.getElementById('kpiCard1');
+    const cMap = { safe: 'var(--emerald)', warn: 'var(--amber)', fail: 'var(--rose)' };
+    kc1.style.setProperty('--accent', cMap[res.verdictLevel]);
+    const k1p = document.getElementById('kpi1Pill');
+    k1p.className = 'status-pill ' + res.verdictLevel;
+    k1p.textContent = res.verdictLevel === 'safe' ? 'SAFE' : (res.verdictLevel === 'warn' ? 'LIMITED' : 'FAIL');
+    document.getElementById('kpi1Val').textContent = res.verdictShort;
+    document.getElementById('kpi1Sub').textContent = res.bottleneck;
+
+    // KPI 2: RTT & In-flight frames
+    document.getElementById('kpi2Val').innerHTML =
+      `${geom.rttCenterMs < 1 ? geom.rttCenterMs.toFixed(3) : geom.rttCenterMs.toFixed(2)}<span class="kpi-unit">ms</span>`;
+    document.getElementById('kpi2Pill').textContent = `체공 ${res.inFlightFrames.toFixed(2)}프레임`;
+    document.getElementById('kpi2Sub').textContent = `ΔRTT ${geom.deltaRttMs.toFixed(2)} ms · 편도 τ ${geom.tauCenterMs.toFixed(2)} ms`;
+
+    // KPI 3: Safe UE Fraction
+    const safePct = res.safeFraction * 100;
+    const kc3 = document.getElementById('kpiCard3');
+    const lvl3 = safePct >= 99 ? 'safe' : (safePct >= 40 ? 'warn' : 'fail');
+    kc3.style.setProperty('--accent', cMap[lvl3]);
+    const k3p = document.getElementById('kpi3Pill');
+    k3p.className = 'status-pill ' + lvl3;
+    k3p.textContent = safePct >= 99 ? '전 단말 안전' : '셀 충돌';
+    document.getElementById('kpi3Val').innerHTML = `${safePct.toFixed(1)}<span class="kpi-unit">%</span>`;
+    document.getElementById('kpi3Sub').textContent = `필요 GP ≥ ${res.reqGpMs.toFixed(2)} ms (현재 ${frame.gpTotal.toFixed(2)} ms)`;
+
+    // KPI 4: Effective Efficiency
+    const etaPct = res.effEta * 100;
+    const lvl4 = etaPct >= 82 ? 'safe' : (etaPct >= 45 ? 'warn' : 'fail');
+    document.getElementById('kpiCard4').style.setProperty('--accent', cMap[lvl4]);
+    const k4p = document.getElementById('kpi4Pill');
+    k4p.className = 'status-pill ' + lvl4;
+    k4p.textContent = state.mode === 'fdd' ? 'GP 0%' : `GP 손실 ${((1 - frame.etaRaw) * 100).toFixed(1)}%`;
+    document.getElementById('kpi4Val').innerHTML = `${etaPct.toFixed(1)}<span class="kpi-unit">%</span>`;
+    document.getElementById('kpi4Sub').textContent = `FDD 100% 대비 손실 ${(100 - etaPct).toFixed(1)}%p`;
+
+    // KPI 5: Drift Rate
+    document.getElementById('kpi5Val').innerHTML =
+      `${geom.rttDriftUsPerS.toFixed(1)}<span class="kpi-unit">μs/s</span>`;
+    const k5p = document.getElementById('kpi5Pill');
+    k5p.className = 'status-pill ' + (geom.rttDriftUsPerS > 10 && state.mode !== 'fdd' ? 'fail' : 'info');
+    k5p.textContent = isFinite(res.dwellTimeS) ? `체류 ${res.dwellTimeS.toFixed(1)}s` : '정지/무관';
+    document.getElementById('kpi5Sub').textContent =
+      `방사속도 ${Math.abs(geom.vRadialKmS).toFixed(2)} km/s · CLI ${res.cliOverlapPct.toFixed(0)}%`;
+
+    // KPI 6: Reciprocity Ratio
+    const recOk = res.recipRatio < 0.25;
+    const k6p = document.getElementById('kpi6Pill');
+    k6p.className = 'status-pill ' + (recOk ? 'safe' : 'fail');
+    k6p.textContent = recOk ? '상호성 유효' : '상호성 붕괴';
+    document.getElementById('kpi6Val').innerHTML =
+      res.recipRatio >= 100
+        ? `${Math.round(res.recipRatio).toLocaleString()}<span class="kpi-unit">×</span>`
+        : `${res.recipRatio.toFixed(2)}<span class="kpi-unit">×</span>`;
+    document.getElementById('kpi6Sub').textContent =
+      `T_c=${res.tcMs < 0.1 ? (res.tcMs * 1000).toFixed(1) + 'μs' : res.tcMs.toFixed(2) + 'ms'} · 1RTT 이동 ${geom.satMovePerRttM.toFixed(0)}m`;
+  }
+
+  function renderComparisonTable() {
+    const tbody = document.getElementById('compareTableBody');
+    const keys = Object.keys(PRESETS);
+    let html = '';
+    const modeShort = { tn_naive: 'TN TDD', ntn_ta_fixed: 'TA TDD', ntn_aligned: '정렬 TDD', fdd: 'FDD' };
+    for (const k of keys) {
+      const p = PRESETS[k];
+      const r = evaluateSystem(p, 0, 0);
+      const pillCls = r.verdictLevel === 'safe' ? 'emerald' : (r.verdictLevel === 'warn' ? 'amber' : 'rose');
+      const recStr = r.recipRatio >= 100 ? `${Math.round(r.recipRatio).toLocaleString()}×` : `${r.recipRatio.toFixed(2)}×`;
+      html += `
+        <tr data-preset="${k}" class="${state.activePreset === k ? 'active-row' : ''}">
+          <td>${p.name}</td>
+          <td><span class="pill-tag ${p.mode === 'fdd' ? 'emerald' : (p.mode === 'ntn_aligned' ? 'violet' : 'cyan')}">${modeShort[p.mode]}</span></td>
+          <td>${r.geom.rttCenterMs < 1 ? r.geom.rttCenterMs.toFixed(3) : r.geom.rttCenterMs.toFixed(2)}</td>
+          <td>${r.geom.deltaRttMs.toFixed(2)}</td>
+          <td>${r.inFlightFrames.toFixed(2)}</td>
+          <td>${r.reqGpMs.toFixed(2)} ms</td>
+          <td>${(r.safeFraction * 100).toFixed(0)}%</td>
+          <td>${(r.effEta * 100).toFixed(1)}%</td>
+          <td>${recStr}</td>
+          <td><span class="pill-tag ${pillCls}">${r.verdictShort}</span></td>
+        </tr>
+      `;
+    }
+    tbody.innerHTML = html;
+    tbody.querySelectorAll('tr').forEach(tr => {
+      tr.addEventListener('click', () => loadPreset(tr.dataset.preset));
+    });
+  }
+
+  /* ================= SYNC CONTROLS & RENDER ================= */
+  function syncControlsFromState() {
+    const setPair = (idR, idN, val) => {
+      const r = document.getElementById(idR), n = document.getElementById(idN);
+      if (r) r.value = val;
+      if (n) n.value = val;
+    };
+    document.getElementById('payloadSel').value = state.payload;
+    setPair('elR', 'elN', state.elDeg);
+    setPair('cellDiamR', 'cellDiamN', state.cellDiamKm);
+    setPair('gwElR', 'gwElN', state.gwElDeg);
+    document.getElementById('fcN').value = state.fcGHz;
+    setPair('ueSpeedR', 'ueSpeedN', state.ueSpeedKmh);
+    setPair('passTimeR', 'passTimeN', Math.round(state.passTimeS));
+    document.getElementById('chkTrackAlign').checked = state.trackAlign;
+    setPair('periodR', 'periodN', state.periodMs);
+    setPair('dlRatioR', 'dlRatioN', state.dlRatioPct);
+    setPair('gpDuR', 'gpDuN', state.gpDuMs);
+    setPair('gpUdR', 'gpUdN', state.gpUdMs);
+
+    // Chip active states
+    document.querySelectorAll('#scenarioPresets .preset-chip').forEach(b => b.classList.toggle('active', b.dataset.preset === state.activePreset));
+    document.querySelectorAll('#orbitChips .preset-chip').forEach(b => b.classList.toggle('active', Number(b.dataset.alt) === state.altKm));
+    document.querySelectorAll('#cellChips .preset-chip').forEach(b => b.classList.toggle('active', Number(b.dataset.diam) === state.cellDiamKm));
+    document.querySelectorAll('#fcChips .preset-chip').forEach(b => b.classList.toggle('active', Math.abs(Number(b.dataset.fc) - state.fcGHz) < 0.05));
+    document.querySelectorAll('#modeBtns .mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+    document.querySelectorAll('#periodChips .preset-chip').forEach(b => b.classList.toggle('active', Math.abs(Number(b.dataset.p) - state.periodMs) < 0.05));
+    document.querySelectorAll('#gpChips .preset-chip').forEach(b => b.classList.toggle('active', Math.abs(Number(b.dataset.gp) - state.gpDuMs) < 0.015));
+
+    // Disable GW elevation if regenerative or TN
+    const gwDisabled = (state.payload !== 'transparent' || state.altKm <= 0);
+    document.getElementById('gwElR').disabled = gwDisabled;
+    document.getElementById('gwElN').disabled = gwDisabled;
+  }
+
+  let lastResult = null;
+  function renderAll(skipTable = false) {
+    lastResult = evaluateSystem(state, state.probeNormX, state.probeNormY);
+    updateDashboard(lastResult);
+    drawSpacetime(lastResult);
+    drawPhaseAndFootprint(lastResult);
+    drawChart1(lastResult);
+    drawChart2(lastResult);
+    drawChart3(lastResult);
+    drawChart4(lastResult);
+    if (!skipTable) renderComparisonTable();
+  }
+
+  function loadPreset(key) {
+    if (!PRESETS[key]) return;
+    state.activePreset = key;
+    Object.assign(state, PRESETS[key]);
+    state.simClockMs = 0;
+    syncControlsFromState();
+    renderAll();
+  }
+
+  /* ================= EVENT BINDINGS ================= */
+  function bindSliderNumber(idR, idN, prop, parseFn = parseFloat) {
+    const r = document.getElementById(idR), n = document.getElementById(idN);
+    const update = v => {
+      if (isNaN(v)) return;
+      state.activePreset = '';
+      state[prop] = v;
+      syncControlsFromState();
+      renderAll(true);
+    };
+    r.addEventListener('input', () => update(parseFn(r.value)));
+    n.addEventListener('change', () => update(parseFn(n.value)));
+  }
+
+  bindSliderNumber('elR', 'elN', 'elDeg');
+  bindSliderNumber('cellDiamR', 'cellDiamN', 'cellDiamKm');
+  bindSliderNumber('gwElR', 'gwElN', 'gwElDeg');
+  bindSliderNumber('ueSpeedR', 'ueSpeedN', 'ueSpeedKmh');
+  bindSliderNumber('passTimeR', 'passTimeN', 'passTimeS');
+  bindSliderNumber('periodR', 'periodN', 'periodMs');
+  bindSliderNumber('dlRatioR', 'dlRatioN', 'dlRatioPct');
+  bindSliderNumber('gpDuR', 'gpDuN', 'gpDuMs');
+  bindSliderNumber('gpUdR', 'gpUdN', 'gpUdMs');
+
+  document.getElementById('fcN').addEventListener('change', e => {
+    const v = clamp(parseFloat(e.target.value) || 2.0, 0.5, 60);
+    state.activePreset = ''; state.fcGHz = v;
+    syncControlsFromState(); renderAll(true);
+  });
+  document.getElementById('payloadSel').addEventListener('change', e => {
+    state.activePreset = ''; state.payload = e.target.value;
+    syncControlsFromState(); renderAll(true);
+  });
+  document.getElementById('chkTrackAlign').addEventListener('change', e => {
+    state.trackAlign = e.target.checked;
+    renderAll(true);
+  });
+
+  document.querySelectorAll('#scenarioPresets .preset-chip').forEach(b =>
+    b.addEventListener('click', () => loadPreset(b.dataset.preset))
+  );
+  document.querySelectorAll('#orbitChips .preset-chip').forEach(b =>
+    b.addEventListener('click', () => {
+      state.activePreset = '';
+      state.altKm = Number(b.dataset.alt);
+      if (state.altKm === 0) state.cellDiamKm = Math.min(state.cellDiamKm, 20);
+      syncControlsFromState(); renderAll(true);
+    })
+  );
+  document.querySelectorAll('#cellChips .preset-chip').forEach(b =>
+    b.addEventListener('click', () => {
+      state.activePreset = ''; state.cellDiamKm = Number(b.dataset.diam);
+      syncControlsFromState(); renderAll(true);
+    })
+  );
+  document.querySelectorAll('#fcChips .preset-chip').forEach(b =>
+    b.addEventListener('click', () => {
+      state.activePreset = ''; state.fcGHz = Number(b.dataset.fc);
+      syncControlsFromState(); renderAll(true);
+    })
+  );
+  document.querySelectorAll('#modeBtns .mode-btn').forEach(b =>
+    b.addEventListener('click', () => {
+      state.activePreset = ''; state.mode = b.dataset.mode;
+      syncControlsFromState(); renderAll(true);
+    })
+  );
+  document.querySelectorAll('#periodChips .preset-chip').forEach(b =>
+    b.addEventListener('click', () => {
+      state.activePreset = ''; state.periodMs = Number(b.dataset.p);
+      syncControlsFromState(); renderAll(true);
+    })
+  );
+  document.querySelectorAll('#gpChips .preset-chip').forEach(b =>
+    b.addEventListener('click', () => {
+      state.activePreset = ''; state.gpDuMs = Number(b.dataset.gp);
+      syncControlsFromState(); renderAll(true);
+    })
+  );
+
+  // Playback & Tabs
+  const btnAnim = document.getElementById('btnAnimToggle');
+  btnAnim.addEventListener('click', () => {
+    state.animPlaying = !state.animPlaying;
+    btnAnim.textContent = state.animPlaying ? '⏸ 일시정지' : '▶ 재생';
+  });
+  document.querySelectorAll('#speedBtns .tab-pill').forEach(b =>
+    b.addEventListener('click', () => {
+      state.animSpeed = Number(b.dataset.speed);
+      document.querySelectorAll('#speedBtns .tab-pill').forEach(x => x.classList.toggle('active', x === b));
+    })
+  );
+  document.querySelectorAll('#ueFocusBtns .tab-pill').forEach(b =>
+    b.addEventListener('click', () => {
+      state.ueView = b.dataset.ueview;
+      document.querySelectorAll('#ueFocusBtns .tab-pill').forEach(x => x.classList.toggle('active', x === b));
+      if (lastResult) drawSpacetime(lastResult);
+    })
+  );
+  document.querySelectorAll('#rightTabBtns .tab-pill').forEach(b =>
+    b.addEventListener('click', () => {
+      state.rightTab = b.dataset.rtab;
+      document.querySelectorAll('#rightTabBtns .tab-pill').forEach(x => x.classList.toggle('active', x === b));
+      if (lastResult) drawPhaseAndFootprint(lastResult);
+    })
+  );
+
+  const btnPassPlay = document.getElementById('btnPassPlay');
+  btnPassPlay.addEventListener('click', () => {
+    state.passPlaying = !state.passPlaying;
+    btnPassPlay.textContent = state.passPlaying ? '⏸ 궤도 통과 중지' : '▶ 궤도 드리프트 재생';
+  });
+
+  const btnToggleC1 = document.getElementById('btnToggleC1Axis');
+  btnToggleC1.addEventListener('click', () => {
+    state.c1Axis = state.c1Axis === 'alt' ? 'el' : 'alt';
+    btnToggleC1.textContent = state.c1Axis === 'alt'
+      ? '차트1 X축: 궤도 고도 (전환→앙각)'
+      : '차트1 X축: 앙각 (전환→궤도 고도)';
+    if (lastResult) drawChart1(lastResult);
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    state.probeNormX = 0; state.probeNormY = 0;
+    state.passPlaying = false;
+    btnPassPlay.textContent = '▶ 궤도 드리프트 재생';
+    loadPreset('leoTaCollision');
+  });
+
+  /* ================= CANVAS DIRECT INTERACTIONS & TOOLTIPS ================= */
+  function positionTooltip(tip, stageRect, mx, my) {
+    tip.style.display = 'block';
+    const tw = tip.offsetWidth || 180;
+    const th = tip.offsetHeight || 70;
+    let left = mx + 14, top = my + 14;
+    if (left + tw > stageRect.width - 8) left = mx - tw - 14;
+    if (top + th > stageRect.height - 8) top = my - th - 14;
+    tip.style.left = Math.max(6, left) + 'px';
+    tip.style.top = Math.max(6, top) + 'px';
+  }
+
+  // Spacetime hover tooltip
+  spaceCanvas.addEventListener('mousemove', e => {
+    if (!spaceMeta || !lastResult) return;
+    const rect = spaceCanvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    if (mx < spaceMeta.padL || mx > rect.width - spaceMeta.padR) {
+      spaceTooltip.style.display = 'none'; return;
+    }
+    const tMs = spaceMeta.tStart + ((mx - spaceMeta.padL) / spaceMeta.plotW) * spaceMeta.tSpan;
+    const fIdx = Math.floor(tMs / spaceMeta.P);
+    const inFrame = posMod(tMs, spaceMeta.P);
+    const fr = lastResult.frame;
+    const slotType = (state.mode === 'fdd')
+      ? 'FDD (f_DL / f_UL 동시)'
+      : (inFrame < fr.tDL ? 'DL TX 구간' : (inFrame < fr.tDL + fr.gpDu ? 'Guard Period (DL→UL)' : (inFrame < fr.P - fr.gpUd ? 'UL RX 구간' : 'Guard (UL→DL)')));
+    spaceTooltip.innerHTML =
+      `<strong>시각 t = ${tMs.toFixed(2)} ms (프레임 #${fIdx})</strong><br>` +
+      `프레임 내 위치: ${inFrame.toFixed(2)} / ${fr.P.toFixed(1)} ms (${slotType})<br>` +
+      `Center RTT: ${lastResult.geom.rttCenterMs.toFixed(2)} ms · ΔRTT: ${lastResult.geom.deltaRttMs.toFixed(2)} ms<br>` +
+      `판정: ${lastResult.centerEval.reason} (충돌 ${lastResult.centerEval.collisionMs.toFixed(2)} ms)`;
+    positionTooltip(spaceTooltip, rect, mx, my);
+  });
+  spaceCanvas.addEventListener('mouseleave', () => { spaceTooltip.style.display = 'none'; });
+
+  // Footprint click / drag probe
+  function updateProbeFromPointer(e) {
+    if (!footprintBox) return false;
+    const rect = phaseCanvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const dx = (mx - footprintBox.cx) / footprintBox.r;
+    const dy = (my - footprintBox.cy) / footprintBox.r;
+    const dist = Math.hypot(dx, dy);
+    if (!state.draggingProbe && dist > 1.15) return false;
+    const sc = dist > 1 ? 1 / dist : 1;
+    state.probeNormX = dx * sc;
+    state.probeNormY = dy * sc;
+    renderAll(true);
+    return true;
+  }
+  phaseCanvas.addEventListener('pointerdown', e => {
+    if (footprintBox) {
+      const rect = phaseCanvas.getBoundingClientRect();
+      const d = Math.hypot(e.clientX - rect.left - footprintBox.cx, e.clientY - rect.top - footprintBox.cy);
+      if (d <= footprintBox.r * 1.12) {
+        state.draggingProbe = true;
+        phaseCanvas.setPointerCapture(e.pointerId);
+        updateProbeFromPointer(e);
+      }
+    }
+  });
+  phaseCanvas.addEventListener('pointermove', e => {
+    if (state.draggingProbe) {
+      updateProbeFromPointer(e);
+      return;
+    }
+    if (!footprintBox || !lastResult) { phaseTooltip.style.display = 'none'; return; }
+    const rect = phaseCanvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const dx = (mx - footprintBox.cx) / footprintBox.r;
+    const dy = (my - footprintBox.cy) / footprintBox.r;
+    if (Math.hypot(dx, dy) <= 1.02) {
+      const pt = uePointDelay(state, lastResult.geom, dx, dy);
+      const ev = evalUeStatus(state, lastResult.geom, lastResult.frame, pt.rttMs);
+      phaseTooltip.innerHTML =
+        `<strong>지상 UE 위치 (${(dx * state.cellDiamKm / 2).toFixed(0)}, ${(dy * state.cellDiamKm / 2).toFixed(0)}) km</strong><br>` +
+        `경사거리: ${pt.dKm.toFixed(1)} km · RTT: ${pt.rttMs.toFixed(2)} ms<br>` +
+        `위상 φ = ${ev.phiMs.toFixed(2)} ms · 충돌: ${ev.collisionMs.toFixed(2)} ms (${ev.collisionPct.toFixed(0)}%)<br>` +
+        `상태: ${ev.reason}`;
+      positionTooltip(phaseTooltip, rect, mx, my);
+    } else {
+      phaseTooltip.style.display = 'none';
+    }
+  });
+  phaseCanvas.addEventListener('pointerup', () => { state.draggingProbe = false; });
+  phaseCanvas.addEventListener('mouseleave', () => { state.draggingProbe = false; phaseTooltip.style.display = 'none'; });
+
+  // Chart 1 hover
+  c1Canvas.addEventListener('mousemove', e => {
+    if (!c1Cache) return;
+    const rect = c1Canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const norm = clamp((mx - c1Cache.pad.l) / c1Cache.pw, 0, 1);
+    const idx = Math.round(norm * (c1Cache.pts.length - 1));
+    const p = c1Cache.pts[idx];
+    const tip = document.getElementById('chart1Tooltip');
+    tip.innerHTML =
+      `<strong>${c1Cache.byAlt ? '고도 ' + p.xVal.toFixed(p.xVal < 20 ? 1 : 0) + ' km' : '앙각 ' + p.xVal.toFixed(0) + '°'}</strong><br>` +
+      `RTT: ${p.rtt.toFixed(2)} ms · ΔRTT: ${p.drtt.toFixed(2)} ms<br>` +
+      `TN식 TDD 효율: ${p.etaNaive.toFixed(1)}%<br>` +
+      `정렬 TDD 상한: ${p.etaAlign.toFixed(1)}% · FDD: 100%`;
+    positionTooltip(tip, rect, mx, my);
+  });
+  c1Canvas.addEventListener('mouseleave', () => { document.getElementById('chart1Tooltip').style.display = 'none'; });
+
+  // Chart 2 hover & click-to-seek passTimeS
+  c2Canvas.addEventListener('mousemove', e => {
+    if (!c2Cache) return;
+    const rect = c2Canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const norm = clamp((mx - c2Cache.pad.l) / c2Cache.pw, 0, 1);
+    const idx = Math.round(norm * (c2Cache.pts.length - 1));
+    const p = c2Cache.pts[idx];
+    const tip = document.getElementById('chart2Tooltip');
+    tip.innerHTML =
+      `<strong>통과 시각 t = ${p.tS.toFixed(0)} s (앙각 ${p.el.toFixed(1)}°)</strong><br>` +
+      `RTT: ${p.rtt.toFixed(2)} ms · ΔRTT: ${p.drtt.toFixed(2)} ms<br>` +
+      `셀 내 무충돌 단말: ${p.safePct.toFixed(0)}% (클릭하여 이동)`;
+    positionTooltip(tip, rect, mx, my);
+  });
+  c2Canvas.addEventListener('click', e => {
+    if (!c2Cache) return;
+    const rect = c2Canvas.getBoundingClientRect();
+    const norm = clamp((e.clientX - rect.left - c2Cache.pad.l) / c2Cache.pw, 0, 1);
+    state.passTimeS = Math.round(c2Cache.tMin + norm * (c2Cache.tMax - c2Cache.tMin));
+    syncControlsFromState(); renderAll(true);
+  });
+  c2Canvas.addEventListener('mouseleave', () => { document.getElementById('chart2Tooltip').style.display = 'none'; });
+
+  // Chart 3 hover & click-to-set (P, D_cell)
+  c3Canvas.addEventListener('mousemove', e => {
+    if (!c3Cache) return;
+    const rect = c3Canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const nx = clamp((mx - c3Cache.pad.l) / c3Cache.pw, 0, 1);
+    const ny = clamp(1 - (my - c3Cache.pad.t) / c3Cache.ph, 0, 1);
+    const P = Math.pow(10, Math.log10(c3Cache.pMin) + nx * (Math.log10(c3Cache.pMax) - Math.log10(c3Cache.pMin)));
+    const D = c3Cache.dMin + ny * (c3Cache.dMax - c3Cache.dMin);
+    const g = computeDynamicGeometry({ ...state, altKm: c3Cache.altEff, cellDiamKm: D, passTimeS: 0 });
+    const eta = Math.max(0, 1 - (g.deltaRttMs + 2 * T_SW_MS) / P) * 100;
+    const tip = document.getElementById('chart3Tooltip');
+    tip.innerHTML =
+      `<strong>P = ${P.toFixed(1)} ms · D_cell = ${D.toFixed(0)} km</strong><br>` +
+      `ΔRTT = ${g.deltaRttMs.toFixed(2)} ms · 필요 GP ≥ ${(g.deltaRttMs + 2 * T_SW_MS).toFixed(2)} ms<br>` +
+      `이상적 정렬 TDD 상한 효율: ${eta <= 0 ? '불가능 (0%)' : eta.toFixed(1) + '%'} (클릭→적용)`;
+    positionTooltip(tip, rect, mx, my);
+  });
+  c3Canvas.addEventListener('click', e => {
+    if (!c3Cache) return;
+    const rect = c3Canvas.getBoundingClientRect();
+    const nx = clamp((e.clientX - rect.left - c3Cache.pad.l) / c3Cache.pw, 0, 1);
+    const ny = clamp(1 - (e.clientY - rect.top - c3Cache.pad.t) / c3Cache.ph, 0, 1);
+    const P = Math.pow(10, Math.log10(c3Cache.pMin) + nx * (Math.log10(c3Cache.pMax) - Math.log10(c3Cache.pMin)));
+    const D = c3Cache.dMin + ny * (c3Cache.dMax - c3Cache.dMin);
+    state.activePreset = '';
+    state.periodMs = Math.round(P * 2) / 2;
+    state.cellDiamKm = Math.round(D / 2) * 2;
+    syncControlsFromState(); renderAll(true);
+  });
+  c3Canvas.addEventListener('mouseleave', () => { document.getElementById('chart3Tooltip').style.display = 'none'; });
+
+  // Chart 4 hover
+  c4Canvas.addEventListener('mousemove', e => {
+    if (!c4Cache) return;
+    const rect = c4Canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const nx = clamp((mx - c4Cache.pad.l) / c4Cache.pw, 0, 1);
+    const idx = Math.round(nx * (c4Cache.pts.length - 1));
+    const p = c4Cache.pts[idx];
+    const ratio = c4Cache.curRtt / Math.max(1e-6, p.tcLeoMs);
+    const tip = document.getElementById('chart4Tooltip');
+    tip.innerHTML =
+      `<strong>반송파 f_c = ${p.fc.toFixed(2)} GHz</strong><br>` +
+      `LEO T_c: ${(p.tcLeoMs * 1000).toFixed(1)} μs · TN T_c: ${p.tcTnMs.toFixed(2)} ms<br>` +
+      `현재 RTT / LEO T_c = ${ratio >= 10 ? Math.round(ratio).toLocaleString() + '×' : ratio.toFixed(2) + '×'}`;
+    positionTooltip(tip, rect, mx, my);
+  });
+  c4Canvas.addEventListener('mouseleave', () => { document.getElementById('chart4Tooltip').style.display = 'none'; });
+
+  /* ================= PNG & CSV EXPORTS ================= */
+  function downloadCanvasPng(canvas, filename) {
+    const a = document.createElement('a');
+    a.download = filename;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  }
+  document.getElementById('btnPngSpace').addEventListener('click', () => downloadCanvasPng(spaceCanvas, 'ntn-tdd-spacetime.png'));
+  document.getElementById('btnPngPhase').addEventListener('click', () => downloadCanvasPng(phaseCanvas, 'ntn-tdd-phase-footprint.png'));
+  document.querySelectorAll('[data-png]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const c = document.getElementById(btn.dataset.png);
+      if (c) downloadCanvasPng(c, `${btn.dataset.png}.png`);
+    });
+  });
+
+  document.getElementById('btnExportCsv').addEventListener('click', () => {
+    const rows = [
+      ['Scenario', 'Mode', 'Alt_km', 'Payload', 'El_deg', 'CellDiam_km', 'Period_ms', 'GP_total_ms', 'RTT_center_ms', 'DeltaRTT_ms', 'InFlight_Frames', 'Req_GP_ms', 'Safe_UE_pct', 'Eff_Eta_pct', 'RTT_over_Tc', 'Verdict']
+    ];
+    // Current active config first
+    if (lastResult) {
+      const r = lastResult;
+      rows.push([
+        'CURRENT_CONFIG', state.mode, state.altKm, state.payload, r.geom.elCenterDeg.toFixed(2),
+        state.cellDiamKm, state.periodMs, r.frame.gpTotal.toFixed(3),
+        r.geom.rttCenterMs.toFixed(4), r.geom.deltaRttMs.toFixed(4), r.inFlightFrames.toFixed(3),
+        r.reqGpMs.toFixed(4), (r.safeFraction * 100).toFixed(2), (r.effEta * 100).toFixed(2),
+        r.recipRatio.toFixed(2), r.verdictShort
+      ]);
+    }
+    for (const k of Object.keys(PRESETS)) {
+      const p = PRESETS[k];
+      const r = evaluateSystem(p, 0, 0);
+      rows.push([
+        p.name, p.mode, p.altKm, p.payload, r.geom.elCenterDeg.toFixed(2),
+        p.cellDiamKm, p.periodMs, r.frame.gpTotal.toFixed(3),
+        r.geom.rttCenterMs.toFixed(4), r.geom.deltaRttMs.toFixed(4), r.inFlightFrames.toFixed(3),
+        r.reqGpMs.toFixed(4), (r.safeFraction * 100).toFixed(2), (r.effEta * 100).toFixed(2),
+        r.recipRatio.toFixed(2), r.verdictShort
+      ]);
+    }
+    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ntn-tdd-delay-analysis.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  /* ================= ANIMATION LOOP & RESIZE ================= */
+  let lastTs = performance.now();
+  function tick(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    let needFull = false;
+    if (state.passPlaying && state.altKm > 0 && Math.abs(state.altKm - 35786) > 200) {
+      state.passTimeS += dt * 28; // 28 sec/s orbital pass speedup
+      if (state.passTimeS > 240) state.passTimeS = -240;
+      document.getElementById('passTimeR').value = Math.round(state.passTimeS);
+      document.getElementById('passTimeN').value = Math.round(state.passTimeS);
+      needFull = true;
+    }
+
+    if (state.animPlaying) {
+      const P = Math.max(0.5, state.periodMs);
+      state.simClockMs += dt * P * state.animSpeed * 0.55;
+      if (state.simClockMs > 1000 * P) state.simClockMs -= 1000 * P;
+      if (!needFull && lastResult) drawSpacetime(lastResult);
+    }
+
+    if (needFull) renderAll(true);
+    requestAnimationFrame(tick);
+  }
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => renderAll(true), 60);
+  });
+
+  /* ================= INIT ================= */
+  syncControlsFromState();
+  applyTheme(theme);
+  renderComparisonTable();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
